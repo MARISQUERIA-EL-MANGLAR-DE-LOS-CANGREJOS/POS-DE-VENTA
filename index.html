@@ -89,6 +89,17 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;ove
 .btn-tarjeta{background:var(--azul);}
 .btn-transf{background:#7c3aed;}
 .btn-deuna{background:#db2777;}
+.carrito-head{padding:8px 12px !important;gap:6px !important;}
+.carrito-head h3{margin:0;font-size:1rem;}
+.cuenta-tabs{margin:4px 0 !important;gap:5px !important;}
+.cuenta-tab{padding:3px 9px !important;font-size:.72rem !important;}
+.firma-chip{padding:3px 9px !important;font-size:.72rem !important;}
+.carrito-items{padding:10px 12px !important;}
+.item-row{padding:7px 9px !important;margin-bottom:6px !important;}
+.carrito-foot{padding:10px 12px !important;}
+.btn-pago{padding:9px 4px !important;}
+.item-nota{width:100%;margin-top:4px;font-size:.72rem;padding:4px 6px;border:1px solid var(--borde);border-radius:6px;}
+.admin-row select{padding:5px 6px;border:1px solid var(--borde);border-radius:6px;font-size:.78rem;background:white;}
 .toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:.8rem;font-weight:bold;color:var(--texto);}
 .toggle input{width:16px;height:16px;}
 
@@ -442,7 +453,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                     <div class="acordeon-cuerpo"><div id="mesas-estado" class="mesa-status"></div></div>
                 </details>
 
-            </div>
+                </div>
             <div class="carrito">
                 <div class="carrito-head">
                     <h3>🛒 Pedido</h3>
@@ -476,7 +487,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                         <button class="btn-mini azul" onclick="abrirModalParcial()">🧩 Pago combinado</button>
                         <button class="btn-mini gris" onclick="abrirUltimoTicket()">🖨 Último Ticket</button>
-                        <button class="btn-mini" style="background:#ef6c00;color:#fff;" onclick="abrirUber()">🟠 Uber</button>
+                        
                     </div>
                 </div>
             </div>
@@ -496,8 +507,6 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                 </div>
             </div>
 
-            <h3 style="margin:8px 0 10px;color:#ef6c00;">🟠 Pedidos Uber (prioridad · ETA 25 min)</h3>
-            <div id="cola-uber" class="cola"></div>
             <h3 style="margin:8px 0 10px;">Cola de Comandas (FIFO)</h3>
             <div id="cola-cocina" class="cola"></div>
 
@@ -773,6 +782,10 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                             <label class="toggle" style="font-weight:bold;"><input type="checkbox" id="lote-toggle" checked> Agrupar platos duplicados en Producción en Lote (On/Off)</label>
                         </div>
                         <div class="grupo">
+                            <label>Minutos entre sopa y segundo (KDS):</label>
+                            <input type="number" id="t-segundo" min="1" max="30" step="1" value="5">
+                        </div>
+                        <div class="grupo">
                             <label class="toggle" style="font-weight:bold;"><input type="checkbox" id="kds-sonido" checked> 🔔 Sonido al recibir una comanda nueva</label>
                         </div>
                         <button onclick="guardarKds()" class="btn btn-azul" style="width:100%;">💾 Guardar Configuración de Cocina</button>
@@ -840,30 +853,6 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                 </details>
 
                 <details class="acordeon">
-                    <summary>🏢 Convenio de Empresa (firma del comensal y cobro mensual)</summary>
-                    <div class="acordeon-cuerpo">
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                            <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;">
-                                <strong>Empresas del convenio</strong>
-                                <div class="grupo"><input type="text" id="cv-nombre" placeholder="Empresa, ej. Hotel Occidente"></div>
-                                <div class="grupo"><label>Precio por ración $</label><input type="number" id="cv-precio" step="0.01" min="0" value="3"></div>
-                                <button onclick="agregarConvenio()" class="btn btn-verde" style="width:100%;font-size:.78rem;">➕ Agregar empresa</button>
-                                <div id="lista-convenios" style="margin-top:8px;"></div>
-                            </div>
-                            <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;">
-                                <strong>✍ Registrar ración (firma quien recibe)</strong>
-                                <div class="grupo"><label>Empresa:</label><select id="cv-empresa"></select></div>
-                                <div class="grupo"><label>Comensal que firma:</label><input type="text" id="cv-comensal" list="lista-comensales-nombres" placeholder="Nombre de la persona"><datalist id="lista-comensales-nombres"></datalist></div>
-                                <div class="grupo"><label>Tipo de ración:</label><select id="cv-momento"><option>Almuerzo</option><option>Desayuno</option></select></div>
-                                <label style="font-size:.8rem;display:block;margin:4px 0;"><input type="checkbox" id="cv-tarrina"> 🥡 Tarrina pendiente (se cobra al cierre de mes)</label>
-                                <button onclick="registrarConvenio()" class="btn btn-azul" style="width:100%;font-size:.78rem;">✍ Registrar y firmar</button>
-                            </div>
-                        </div>
-                        <div id="stats-convenio" style="margin-top:12px;"></div>
-                    </div>
-                </details>
-
-                <details class="acordeon">
                     <summary>🧂 Insumos y Recetas</summary>
                     <div class="acordeon-cuerpo">
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
@@ -917,19 +906,6 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
         </div>
     </div>
 </main>
-
-<!-- MODAL UBER (ingreso manual, $0) -->
-<div id="modal-uber" class="modal-fondo">
-    <div class="modal-box">
-        <div class="modal-head"><h3>🟠 Pedido Uber Eats (ingreso manual)</h3><button onclick="cerrarUber()" class="btn-cerrar">&times;</button></div>
-        <div class="grupo"><label>Cliente (opcional):</label><input type="text" id="ub-cliente" placeholder="Nombre o referencia de entrega"></div>
-        <div class="grupo"><label>Platos (cantidad y nombre):</label><textarea id="ub-items" rows="2" placeholder="Ej: 2× Almuerzo Ejecutivo (sopa bagre, segundo pescado), 1× Limonada"></textarea></div>
-        <div class="grupo"><label>Cantidad de platos:</label><input type="number" id="ub-cant" min="1" step="1" value="1"></div>
-        <div class="grupo"><label>Observaciones / dirección:</label><input type="text" id="ub-obs" placeholder="Sin cebolla, entregar en puerta…"></div>
-        <button onclick="agregarUber()" class="btn btn-rojo" style="width:100%;margin-top:10px;">⤴ Enviar a cocina con prioridad (ETA 25 min)</button>
-        <button onclick="cerrarUber()" class="btn btn-gris" style="width:100%;margin-top:8px;">Cancelar</button>
-    </div>
-</div>
 
 <!-- MODAL MESAS -->
 <div id="modal-mesas" class="modal-fondo">
@@ -1301,12 +1277,10 @@ let usuarios = [
     {id:5, nombre:'Cocinero A',     inicial:'A', rol:'Cocina'}
 ];
 let historialJornadas = [];
-let menuDia = {sopas: [], segundos: []};   // Menú del día: opciones disponibles de sopas y segundos para almuerzos
+let menuDia = {sopas: [], segundos: []};
+let menuDiaBasura = {sopas: [], segundos: []};   // Menú del día: opciones disponibles de sopas y segundos para almuerzos
 let preciosAlmuerzo = {completo: 0, soloSopa: 0, soloSegundo: 0}; // 0 = usa el precio del plato
-let convenios = [];          // {id, nombre, precio}
-let comensales = [];         // {id, nombre, empresaId}
-let registrosConvenio = [];  // firmas del mes: {empresaId, comensal, momento, monto, tarrinaPendiente, pagado}
-let pedidosUber = [];        // ingreso manual $0: {items, cant, obs, estado}
+let minSegundo = 5;          // min que la comanda del segundo espera tras la sopa
 let mesasElegidas = [];
 let pagoEnCurso = false;
 let pagoPendienteBanco = false;
@@ -1361,11 +1335,9 @@ function guardarEstado() {
         proveedores: proveedores,
         clientes: clientes,
         menuDia: menuDia,
+        menuDiaBasura: menuDiaBasura,
         preciosAlmuerzo: preciosAlmuerzo,
-        convenios: convenios,
-        comensales: comensales,
-        registrosConvenio: registrosConvenio,
-        pedidosUber: pedidosUber,
+        minSegundo: minSegundo,
         caja: caja,
         horario: horarioPrecios,
         impresion: ajustesImpresion,
@@ -1404,7 +1376,7 @@ function cargarEstado() {
                         if (c.stock !== undefined && c.stock !== null) p.stock = c.stock;
                         if (c.eliminado !== undefined) p.eliminado = !!c.eliminado;
                     } else {
-                        nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:c.precio || 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado});
+                        nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || ''});
                     }
                 });
                 if (nuevos.length) menuItems = menuItems.concat(nuevos);
@@ -1417,16 +1389,16 @@ function cargarEstado() {
             recetas = Array.isArray(d.recetas) ? d.recetas : [];
             proveedores = Array.isArray(d.proveedores) ? d.proveedores : [];
             clientes = Array.isArray(d.clientes) ? d.clientes : [];
-            if (d.menuDia && Array.isArray(d.menuDia.sopas) && Array.isArray(d.menuDia.segundos)) menuDia = d.menuDia;
+            if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.sopas)) menuDiaBasura.sopas = d.menuDiaBasura.sopas;
+            if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.segundos)) menuDiaBasura.segundos = d.menuDiaBasura.segundos;
+            if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
+        if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
-            if (Array.isArray(d.convenios)) convenios = d.convenios;
-            if (Array.isArray(d.comensales)) comensales = d.comensales;
-            if (Array.isArray(d.registrosConvenio)) registrosConvenio = d.registrosConvenio;
-            if (Array.isArray(d.pedidosUber)) pedidosUber = d.pedidosUber;
+            if (typeof d.minSegundo === 'number' && d.minSegundo > 0) minSegundo = d.minSegundo;
             caja = d.caja || null;
             if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
             if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
-            if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = d.categorias;
+            if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = mergeArrById(CATEGORIAS, d.categorias);
             if (typeof d.sonido === 'boolean') sonidoComanda = d.sonido;
         }
     } catch(e) {}
@@ -1557,8 +1529,9 @@ function snapshotEstado() {
         pedidos: dedupePorGid(pedidosCocina.filter(p => p && !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid))), cerradosGids: [...cerradosGids],
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
-        insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes, menuDia: menuDia, preciosAlmuerzo: preciosAlmuerzo, convenios: convenios, comensales: comensales, registrosConvenio: registrosConvenio, pedidosUber: pedidosUber,
-        caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: sonidoComanda, ts: Date.now(), resetTs: resetMarca
+        insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes, menuDia: menuDia,
+        menuDiaBasura: menuDiaBasura, preciosAlmuerzo: preciosAlmuerzo,
+        caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: sonidoComanda, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca
     };
 }
 function fetchConTimeout(url, opts, ms) {
@@ -1661,16 +1634,53 @@ function subirJornadasFirebase() {
     if (!fbDb) return;
     try { fbDb.ref('caja-cocina/jornadas').set(historialJornadas); } catch(e) {}
 }
+function ajustesActivo() { const v = document.getElementById('ajustes'); return !!(v && v.classList && v.classList.contains('activa')); }
+function mergeArrById(localArr, remoteArr, key) {
+    key = key || 'id';
+    const mapa = new Map();
+    (localArr || []).forEach(x => { if (x && x[key] != null) mapa.set(x[key], Object.assign({}, x)); });
+    (remoteArr || []).forEach(x => {
+        if (!x || x[key] == null) return;
+        const prev = mapa.get(x[key]);
+        if (!prev) { mapa.set(x[key], Object.assign({}, x)); return; }
+        const fusion = Object.assign({}, x, prev);
+        ['compras','abonos','insumos'].forEach(k => {
+            if (Array.isArray(prev[k]) || Array.isArray(x[k])) {
+                const a = prev[k] || []; const b = x[k] || [];
+                const vistos = new Set(a.map(q => JSON.stringify(q)));
+                fusion[k] = a.concat(b.filter(q => !vistos.has(JSON.stringify(q))));
+            }
+        });
+        mapa.set(x[key], fusion);
+    });
+    return [...mapa.values()];
+}
+function mergeRecetas(localRec, remoteRec) {
+    const mapa = new Map();
+    (localRec || []).forEach(r => mapa.set(r.platoId, {platoId: r.platoId, insumos: (r.insumos || []).slice()}));
+    (remoteRec || []).forEach(r => {
+        if (!r || r.platoId == null) return;
+        const prev = mapa.get(r.platoId);
+        if (!prev) { mapa.set(r.platoId, {platoId: r.platoId, insumos: (r.insumos || []).slice()}); return; }
+        (r.insumos || []).forEach(i => { if (!prev.insumos.some(p => p.insumoId === i.insumoId)) prev.insumos.push(i); });
+    });
+    return [...mapa.values()];
+}
+function mergeStrings(a, b) { return unicosLista((a || []).concat(b || [])); }
+function mergeMenuLista(localArr, remoteArr, basura) {
+    const limpia = (arr) => (arr || []).map(s => String(s).trim()).filter(x => x && !(basura || []).some(b => b.toLowerCase() === x.toLowerCase()));
+    return unicosLista(limpia(localArr).concat(limpia(remoteArr)));
+}
 function aplicarMenuCfgRemoto(cfg) {
     const nuevos = [];
     Object.entries(cfg || {}).forEach(([idStr, c]) => {
         const id = parseInt(idStr, 10);
         const p = menuItems.find(x => x.id === id);
         if (!p) {
-            nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:c.precio || 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado});
+            nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || ''});
             return;
         }
-        ['categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo'].forEach(k => { if (c[k] !== undefined) p[k] = c[k]; });
+        ['categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo'].forEach(k => { if (p[k] === undefined && c[k] !== undefined) p[k] = c[k]; });
     });
     if (nuevos.length) menuItems = menuItems.concat(nuevos);
 }
@@ -1761,7 +1771,8 @@ function aplicarRemoto(d) {
         if (esReset) {
             resetMarca = Number(d.resetTs);
             activarBloqueoRemoto(9000);
-            historialVentas = []; gastos = []; pedidosCocina = []; historialJornadas = [];
+            historialVentas = [];
+    menuDiaBasura = {sopas: [], segundos: []}; gastos = []; pedidosCocina = []; historialJornadas = [];
             caja = null; cerradosGids.clear(); numDiario = 1;
             try { localStorage.removeItem(LS_JORNADAS); } catch(e) {}
         }
@@ -1796,26 +1807,25 @@ function aplicarRemoto(d) {
             if (typeof d.ajustes.lote === 'boolean') loteHabilitado = d.ajustes.lote;
             if (typeof d.ajustes.empq === 'number') valorEmpaque = d.ajustes.empq;
             if (Array.isArray(d.ajustes.exentas)) exentasEmpaque = d.ajustes.exentas;
+        if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.sopas) && Array.isArray(d.menuDiaBasura.segundos)) menuDiaBasura = d.menuDiaBasura;
+        if (typeof d.minSegundo === 'number' && d.minSegundo > 0) minSegundo = d.minSegundo;
         }
-        if (Array.isArray(d.insumos)) insumos = d.insumos;
-        if (Array.isArray(d.recetas)) recetas = d.recetas;
-        if (Array.isArray(d.proveedores)) proveedores = d.proveedores;
-        if (Array.isArray(d.clientes)) clientes = d.clientes;
-        if (d.menuDia && Array.isArray(d.menuDia.sopas) && Array.isArray(d.menuDia.segundos)) menuDia = d.menuDia;
+        if (Array.isArray(d.insumos)) insumos = mergeArrById(insumos, d.insumos);
+        if (Array.isArray(d.recetas)) recetas = mergeRecetas(recetas, d.recetas);
+        if (Array.isArray(d.proveedores)) proveedores = mergeArrById(proveedores, d.proveedores);
+        if (Array.isArray(d.clientes)) clientes = mergeArrById(clientes, d.clientes);
+        if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
+        if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
         if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
-        if (Array.isArray(d.convenios)) convenios = d.convenios;
-        if (Array.isArray(d.comensales)) comensales = d.comensales;
-        if (Array.isArray(d.registrosConvenio)) registrosConvenio = d.registrosConvenio;
-        if (Array.isArray(d.pedidosUber)) pedidosUber = d.pedidosUber;
         if (!esReset && d.caja) caja = d.caja;
         if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
         if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
-        if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = d.categorias;
+        if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = mergeArrById(CATEGORIAS, d.categorias);
         if (typeof d.sonido === 'boolean') sonidoComanda = d.sonido;
         try { actualizarVistaCocina(); renderMesasEstado(); } catch(e) { console.warn('Vista de cola remota omitida:', e.message); }
         renderAjustesImpresion(); actualizarSonidoKds();
-        renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderMenuDia(); renderConvenio(); renderCajaPanel();
-        renderMenuAdmin(); renderExentas(); cargarCategoria(categoriaActiva);
+        if (!ajustesActivo()) { renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderMenuDia(); } renderCajaPanel();
+        if (!ajustesActivo()) { renderMenuAdmin(); renderExentas(); } cargarCategoria(categoriaActiva);
         try { actualizarReportes(); } catch(e) { console.warn('Reporte remoto omitido:', e.message); }
         actualizarPanelCaja();
         try { guardarEstado(); } catch(e) { console.warn('Guardado remoto omitido:', e.message); }
@@ -1839,6 +1849,7 @@ window.onload = function() {
     actualizarEstadoSync(null);
     pollFirebaseEstado();
     setInterval(pollFirebaseEstado, 3500);
+    setInterval(() => { try { actualizarVistaCocina(); } catch(e) {} }, 20000);
     window.addEventListener('online', () => pollFirebaseEstado());
     window.addEventListener('offline', () => actualizarEstadoSync(false, 'sin conexión (red desconectada)'));
 
@@ -1847,10 +1858,11 @@ window.onload = function() {
     try { document.getElementById('t-rojo').value = tiempoLimiteRojo; } catch(e) {}
     try { document.getElementById('lote-toggle').checked = loteHabilitado; } catch(e) {}
     try { document.getElementById('cfg-empq').value = valorEmpaque; } catch(e) {}
+    try { document.getElementById('t-segundo').value = minSegundo; } catch(e) {}
     const pasos = [
         actualizarSonidoKds, renderExentas, renderMenuAdmin, renderCategoriaAdmin, renderInventario,
         renderUsuarios, renderHistorialJornadas, renderInsumos, renderRecetasAdmin, renderProveedores,
-        renderClientes, renderMenuDia, renderConvenio, renderCajaPanel, cargarHorarioUI, renderAjustesImpresion, generarMesas, actualizarReportes
+        renderClientes, renderMenuDia, renderCajaPanel, cargarHorarioUI, renderAjustesImpresion, generarMesas, actualizarReportes
     ];
     pasos.forEach(fn => { try { fn(); } catch(e) { console.warn('Paso de inicio omitido (' + fn.name + '):', e.message); } });
     try { cargarCategoria(categoriaActiva); } catch(e) { console.warn('cargarCategoria:', e.message); }
@@ -2142,6 +2154,8 @@ function toggleSopaLlevar(idx, checked) { carritoActivo()[idx].sopaLlevar = chec
 function toggleSegundoLlevar(idx, checked) { carritoActivo()[idx].segundoLlevar = checked; actualizarCarrito(); }
 function toggleIncluyeSopa(idx, checked) { const it = carritoActivo()[idx]; if (!it) return; it.incluyeSopa = checked; actualizarCarrito(); }
 function toggleIncluyeSegundo(idx, checked) { const it = carritoActivo()[idx]; if (!it) return; it.incluyeSegundo = checked; actualizarCarrito(); }
+function setNotaItem(idx, valor) { const it = carritoActivo()[idx]; if (!it) return; it.nota = (valor || '').trim(); actualizarTotales(); }
+
 function toggleTodoLlevar(checked) {
     carritoActivo().forEach(it => {
         if (exenta(it.categoria)) return;
@@ -2201,6 +2215,7 @@ function actualizarCarrito() {
                 <span class="emp-costo" style="color:var(--azul);font-weight:600;">🍲 Sopa fija: Encebollado</span>
                 <label><input type="checkbox" ${it.incluyeSegundo ? 'checked' : ''} onchange="toggleIncluyeSegundo(${idx},this.checked)"> 🍛 Con segundo</label>
                 ${selG}
+                <label><input type="checkbox" ${it.sopaLlevar ? 'checked' : ''} onchange="toggleSopaLlevar(${idx},this.checked)"> 📦 Sopa llevar</label>
                 <label><input type="checkbox" ${it.segundoLlevar ? 'checked' : ''} onchange="toggleSegundoLlevar(${idx},this.checked)"> 📦 Segundo llevar</label>
                 <span class="emp-costo">+$${costoEmpaqueItem(it).toFixed(2)}</span></div>`;
             } else {
@@ -2235,8 +2250,11 @@ function actualizarCarrito() {
                 subTxt = detalleLargo(it.nombre);
             }
             const sub = subTxt ? `<br><small style="color:var(--texto-claro);">${subTxt}</small>` : '';
+        const notaVal = (it.nota || '').replace(/"/g, '&quot;');
         return `<div class="item-row">
-            <div><strong>${nombreCorto(it.nombre)}</strong>${sub}<br><small>$${precioVenta(it).toFixed(2)} c/u</small>${controles}</div>
+            <div><strong>${nombreCorto(it.nombre)}</strong>${sub}<br><small>$${precioVenta(it).toFixed(2)} c/u</small>${controles}
+                <input class="item-nota" maxlength="70" placeholder="📝 Nota del plato (sin cebolla, aparte la salsa…)", value="${notaVal}" onchange="setNotaItem(${idx},this.value)">
+            </div>
             <div class="cant-controls">
                 <button class="btn-cant" onclick="cambiarCantidad(${idx},-1)">−</button>
                 <span>${it.cantidad}</span>
@@ -2326,6 +2344,7 @@ function esNoche() { const h = new Date().getHours(); return h >= 18 && h < 23; 
 function esFeriado() { const iso = new Date().toISOString().slice(0, 10); return (horarioPrecios.feriados || []).some(f => f === iso); }
 function precioVenta(it) {
     let p = it.precio;
+    
     const h = new Date().getHours();
     if (it.categoria === 'almuerzos') {
         const soloS = it.incluyeSopa !== false && it.incluyeSegundo === false;
@@ -2448,7 +2467,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
             horaInicio: new Date(), horaFin: null, estado: 'completada',
             cajero: usuarioActual ? usuarioActual.inicial : '—',
             cajeroNombre: usuarioActual ? usuarioActual.nombre : '—',
-            despachos: {}
+            despachos: {},
         };
         lista.forEach(it => {
             if (it.esEmpaque) return;
@@ -2514,7 +2533,7 @@ function badgeEmpaqueKDS(it, mesa) {
 }
 
 function actualizarVistaCocina() {
-    renderUberKds();
+    
     const cola = document.getElementById('cola-cocina');
     const pendientes = pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid));
     revisarNuevasComandas(pendientes);
@@ -2532,14 +2551,29 @@ function actualizarVistaCocina() {
             const key = p.gid + '-' + it.id;
             const hecho = tachados.has(key);
             const desp = despachoPorItem[key] ? `<div class="tkt-despacho">Despachado por ${despachoPorItem[key]}</div>` : '';
-            const mpk = menuItems.find(x => x.id === it.id);
-            const esEnc = /encebollado/i.test(it.nombre || '');
-            const conOpciones = it.categoria === 'almuerzos' || menuDia.sopas.length || menuDia.segundos.length || !!(mpk && (listaOpciones(mpk.opcionesSopa).length || listaOpciones(mpk.opcionesSegundo).length));
-            if (esEnc && !it.sopaElegida) it.sopaElegida = 'Encebollado';
-            let opc = etiquetaAlmuerzo(it);
-            if (!opc && conOpciones) opc = esEnc ? 'Segundo por elegir (sopa fija: encebollado)' : 'Sopa por elegir · Segundo por elegir';
-            else if (!opc) opc = detalleLargo(it.nombre);
-            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},${it.id})">${it.cantidad}× ${nombreCorto(it.nombre)}${opc ? ` <span class="tkt-tag">(${opc})</span>` : ''}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
+            if (/encebollado/i.test(it.nombre || '') && !it.sopaElegida) it.sopaElegida = 'Encebollado';
+            const notaTxt = it.nota ? ` <span class="tkt-tag" style="background:#fff3e0;color:#8a4b00;">📝 ${it.nota}</span>` : '';
+            
+            const clic = `abrirIniciales(${p.gid},${it.id})`;
+            if (it.categoria === 'almuerzos') {
+                const min = Math.floor((Date.now() - new Date(p.horaInicio)) / 60000);
+                const faltaG = Math.max(0, minSegundo - min);
+                let h = '';
+                if (it.incluyeSopa !== false) {
+                    const s = it.sopaElegida || 'Sopa por elegir';
+                    h += `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="${clic}">${it.cantidad}× 🍲 ${s}${notaTxt}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
+                }
+                if (it.incluyeSegundo !== false) {
+                    if (faltaG <= 0) {
+                        const g = it.segundoElegida || 'Segundo por elegir';
+                        h += `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="${clic}">${it.cantidad}× 🍛 ${g}${notaTxt}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
+                    } else {
+                        h += `<div class="tkt-item" style="opacity:.55;font-style:italic;">⏳ ${it.cantidad}× 🍛 Segundo en espera · sale en ~${faltaG} min</div>`;
+                    }
+                }
+                return h;
+            }
+            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="${clic}">${it.cantidad}× ${nombreCorto(it.nombre)}${notaTxt}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
         }).join('');
         const etiquetaMesa = (typeof p.mesa === 'number' || String(p.mesa).indexOf('Mesa') === 0) ? '📍 ' + p.mesa : '🛍️ ' + p.mesa;
         return `<div class="ticket-kds ${color}">
@@ -2864,13 +2898,16 @@ function ticketHTML(p, modo) {
     const mesa = typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : (p.mesa || 'Mostrador');
     const lineas = (p.itemsCocina || p.items || []).filter(i => !i.esEmpaque)
         .map(i => {
-            const mpT = menuItems.find(x => x.id === i.id);
-            const esEncT = /encebollado/i.test(i.nombre || '');
-            const conOpT = i.categoria === 'almuerzos' || menuDia.sopas.length || menuDia.segundos.length || !!(mpT && (listaOpciones(mpT.opcionesSopa).length || listaOpciones(mpT.opcionesSegundo).length));
-            if (esEncT && !i.sopaElegida) i.sopaElegida = 'Encebollado';
-            let ext = etiquetaAlmuerzo(i);
-            if (!ext && conOpT) ext = esEncT ? 'Segundo: __ (sopa fija: encebollado)' : 'Sopa: __ · Segundo: __';
-            return `${i.cantidad}× ${nombreCorto(i.nombre)}${ext ? ' (' + ext + ')' : ''} ........ $${(precioVenta(i) * i.cantidad).toFixed(2)}`;
+            if (/encebollado/i.test(i.nombre || '') && !i.sopaElegida) i.sopaElegida = 'Encebollado';
+            const nota = i.nota ? '\n   📝 ' + i.nota : '';
+            const monto = (precioVenta(i) * i.cantidad).toFixed(2);
+            if (i.categoria === 'almuerzos') {
+                const ls = [];
+                if (i.incluyeSopa !== false) ls.push(`${i.cantidad}× 🍲 Sopa: ${i.sopaElegida || 'por elegir'}${i.sopaLlevar ? ' (📦 llevar)' : ''} ........ $${i.incluyeSegundo === false ? monto : '0.00'}`);
+                if (i.incluyeSegundo !== false) ls.push(`${i.cantidad}× 🍛 Segundo: ${i.segundoElegida || 'por elegir'}${i.segundoLlevar ? ' (📦 llevar)' : ''} (sale tras la sopa) ........ $${i.incluyeSopa === false ? monto : '0.00'}`);
+                return ls.join('\n') + nota;
+            }
+            return `${i.cantidad}× ${nombreCorto(i.nombre)} ........ $${monto}${nota}`;
         }).join('\n');
     const pagosTxt = (p.pagos && p.pagos.length)
         ? p.pagos.map(x => `${x.forma}: $${x.monto.toFixed(2)}${x.exacto ? ' (sin vuelto)' : ''}${x.vuelto != null && !x.exacto ? ` (vuelto $${(x.vuelto || 0).toFixed(2)})` : ''}`).join('\n')
@@ -2963,7 +3000,8 @@ function renderRecetasAdmin() {
     }).join('');
 }
 function asignarReceta() {
-    const platoId = parseInt(document.getElementById('rec-plato').value, 10);
+    const selPl = document.getElementById('rec-plato');
+    const platoId = parseInt(selPl.value, 10);
     const insumoId = parseInt(document.getElementById('rec-insumo').value, 10);
     const cantidad = parseFloat(document.getElementById('rec-cant').value);
     if (!insumoId || !(cantidad > 0)) { alert('Seleccione el insumo e ingrese una cantidad mayor a cero.'); return; }
@@ -2972,7 +3010,9 @@ function asignarReceta() {
     const exist = rec.insumos.find(ins => ins.insumoId === insumoId);
     if (exist) exist.cantidad = cantidad; else rec.insumos.push({insumoId: insumoId, cantidad: cantidad});
     document.getElementById('rec-cant').value = '';
-    renderRecetasAdmin(); guardarEstado();
+    renderRecetasAdmin();
+    if (selPl) selPl.value = String(platoId);
+    guardarEstado();
 }
 function quitarRecetaItem(platoId, insumoId) {
     const rec = recetas.find(r => r.platoId === platoId);
@@ -3373,6 +3413,8 @@ function actualizarReportes() {
     renderVentasPorHora();
     renderComparativo();
     rankPlatos();
+    
+    
     renderCajaPanel();
     actualizarPanelCaja();
 }
@@ -3624,6 +3666,7 @@ function archivarJornada() {
     try { localStorage.setItem(LS_JORNADAS, JSON.stringify(historialJornadas)); } catch(e) {}
     subirJornadasFirebase(snapshot);
     historialVentas = [];
+    menuDiaBasura = {sopas: [], segundos: []};
     gastos = [];
     pedidosCocina = [];
     numDiario = 1;
@@ -3851,11 +3894,10 @@ function confirmarReset() {
         return;
     }
     historialVentas = [];
+    menuDiaBasura = {sopas: [], segundos: []};
     gastos = [];
     pedidosCocina = [];
     historialJornadas = [];
-    registrosConvenio = [];
-    pedidosUber = [];
     numDiario = 1;
     caja = null;
     tachados.clear();
@@ -3882,6 +3924,8 @@ function agregarSopaDia() {
     const inp = document.getElementById('md-sopa-nombre');
     const v = (inp.value || '').trim();
     if (!v) return;
+    const bk = menuDiaBasura.sopas.findIndex(b => b.toLowerCase() === v.toLowerCase());
+    if (bk >= 0) menuDiaBasura.sopas.splice(bk, 1);
     if (!menuDia.sopas.some(s => s.toLowerCase() === v.toLowerCase())) menuDia.sopas.push(v);
     inp.value = ''; guardarEstado(); renderMenuDia();
 }
@@ -3889,13 +3933,25 @@ function agregarSegundoDia() {
     const inp = document.getElementById('md-seg-nombre');
     const v = (inp.value || '').trim();
     if (!v) return;
+    const bk = menuDiaBasura.segundos.findIndex(b => b.toLowerCase() === v.toLowerCase());
+    if (bk >= 0) menuDiaBasura.segundos.splice(bk, 1);
     if (!menuDia.segundos.some(s => s.toLowerCase() === v.toLowerCase())) menuDia.segundos.push(v);
     inp.value = ''; guardarEstado(); renderMenuDia();
 }
-function quitarSopaDia(i) { menuDia.sopas.splice(i, 1); guardarEstado(); renderMenuDia(); }
-function quitarSegundoDia(i) { menuDia.segundos.splice(i, 1); guardarEstado(); renderMenuDia(); }
+function quitarSopaDia(i) {
+    const v = menuDia.sopas.splice(i, 1)[0];
+    if (v && !menuDiaBasura.sopas.some(b => b.toLowerCase() === v.toLowerCase())) menuDiaBasura.sopas.push(v);
+    guardarEstado(); renderMenuDia();
+}
+function quitarSegundoDia(i) {
+    const v = menuDia.segundos.splice(i, 1)[0];
+    if (v && !menuDiaBasura.segundos.some(b => b.toLowerCase() === v.toLowerCase())) menuDiaBasura.segundos.push(v);
+    guardarEstado(); renderMenuDia();
+}
 function limpiarListasDia() {
     if (!confirm('¿Vaciar las listas de sopas y segundos del día? Las ventas y el historial NO se borran.')) return;
+    menuDia.sopas.forEach(v => { if (!menuDiaBasura.sopas.some(b => b.toLowerCase() === v.toLowerCase())) menuDiaBasura.sopas.push(v); });
+    menuDia.segundos.forEach(v => { if (!menuDiaBasura.segundos.some(b => b.toLowerCase() === v.toLowerCase())) menuDiaBasura.segundos.push(v); });
     menuDia.sopas = []; menuDia.segundos = []; guardarEstado(); renderMenuDia();
 }
 function contarOpcionesAlmuerzo(listaVentas, sopas, segs, hoySopas, hoySegs, hoy) {
@@ -3961,142 +4017,6 @@ function guardarPreciosAlmuerzo() {
     alert('💲 Precios de almuerzo guardados (0 = usa el precio del plato).');
 }
 
-// ================= CONVENIO EMPRESARIAL (mensual, con firma) ==================
-function agregarConvenio() {
-    const nombre = (document.getElementById('cv-nombre').value || '').trim();
-    const precio = parseFloat(document.getElementById('cv-precio').value);
-    if (!nombre) { alert('Escriba el nombre de la empresa.'); return; }
-    if (!(precio > 0)) { alert('Precio por ración válido (mayor a 0).'); return; }
-    convenios.push({id: Date.now(), nombre: nombre, precio: precio});
-    document.getElementById('cv-nombre').value = '';
-    document.getElementById('cv-precio').value = '';
-    guardarEstado(); renderConvenio();
-}
-function eliminarConvenio(id) {
-    if (!confirm('¿Quitar la empresa del convenio? Los registros ya firmados no se borran.')) return;
-    convenios = convenios.filter(c => c.id !== id);
-    guardarEstado(); renderConvenio();
-}
-function registrarConvenio() {
-    const sel = document.getElementById('cv-empresa');
-    const emp = convenios.find(c => c.id === parseInt(sel.value));
-    if (!emp) { alert('Primero agregue una empresa con su precio por ración.'); return; }
-    const nombre = (document.getElementById('cv-comensal').value || '').trim();
-    if (!nombre) { alert('Escriba el nombre del comensal que firma.'); return; }
-    let com = comensales.find(c => c.empresaId === emp.id && c.nombre.toLowerCase() === nombre.toLowerCase());
-    if (!com) { com = {id: Date.now(), nombre: nombre, empresaId: emp.id}; comensales.push(com); }
-    const mom = document.getElementById('cv-momento').value;
-    const tar = document.getElementById('cv-tarrina').checked;
-    registrosConvenio.push({id: Date.now(), ts: new Date().toISOString(), empresaId: emp.id, empresa: emp.nombre,
-        comensalId: com.id, comensal: nombre, momento: mom, monto: Number(emp.precio) || 0, tarrinaPendiente: tar, pagado: false});
-    document.getElementById('cv-comensal').value = '';
-    document.getElementById('cv-tarrina').checked = false;
-    guardarEstado(); renderConvenio(); actualizarReportes();
-    alert('✅ Ración firmada por ' + nombre + ' (' + mom + ' · $' + Number(emp.precio).toFixed(2) + ')' + (tar ? ' · 🥡 tarrina pendiente' : ''));
-}
-function cobrarMes(empId) {
-    const emp = convenios.find(c => c.id === empId);
-    if (!emp) return;
-    const pend = registrosConvenio.filter(r => r.empresaId === empId && !r.pagado);
-    if (!pend.length) { alert('No hay raciones pendientes para ' + emp.nombre + '.'); return; }
-    const total = pend.reduce((s, r) => s + r.monto, 0);
-    const tar = pend.filter(r => r.tarrinaPendiente).length;
-    if (!confirm('Cobrar mes de ' + emp.nombre + '\nRaciones firmadas: ' + pend.length + '\nTotal: $' + total.toFixed(2) + (tar ? '\nTarrinas pendientes: ' + tar : '') + '\n\n¿Marcar todo como pagado?')) return;
-    pend.forEach(r => r.pagado = true);
-    historialVentas.push({num: numDiario++, gid: Date.now(), mesa: 'Convenio ' + emp.nombre, formaPago: 'Convenio',
-        estado: 'completada', horaInicio: new Date().toISOString(), horaFin: new Date().toISOString(),
-        cajero: usuarioActual ? usuarioActual.inicial : 'Admin',
-        items: [{id: null, nombre: 'Raciones convenio ' + emp.nombre, categoria: 'otros', cantidad: pend.length, precio: total / Math.max(1, pend.length), total: total}],
-        subtotal: total, empaque: 0, total: total, despachos: {}});
-    guardarEstado(); renderConvenio(); actualizarReportes();
-    alert('💰 Cobrado: ' + pend.length + ' raciones de ' + emp.nombre + ' · Total $' + total.toFixed(2));
-}
-function renderConvenio() {
-    const sel = document.getElementById('cv-empresa');
-    if (sel) sel.innerHTML = convenios.map(c => '<option value="' + c.id + '">' + c.nombre + ' · $' + Number(c.precio).toFixed(2) + '/ración</option>').join('') || '<option value="">Agregue una empresa primero</option>';
-    const dl = document.getElementById('lista-comensales-nombres');
-    if (dl) dl.innerHTML = comensales.map(c => '<option value="' + c.nombre + '">').join('');
-    const lista = document.getElementById('lista-convenios');
-    if (lista) lista.innerHTML = convenios.length ? convenios.map(c => {
-        const pend = registrosConvenio.filter(r => r.empresaId === c.id && !r.pagado);
-        const adeudo = pend.reduce((s, r) => s + r.monto, 0);
-        const tar = pend.filter(r => r.tarrinaPendiente).length;
-        return '<div style="border:1px solid var(--borde);border-radius:8px;padding:8px;margin-bottom:6px;font-size:.82rem;">' +
-            '<strong>' + c.nombre + '</strong> · $' + Number(c.precio).toFixed(2) + ' · ' + pend.length + ' raciones pend. · adeudo $' + adeudo.toFixed(2) + (tar ? ' · 🥡 ' + tar + ' tarrina(s)' : '') + '<br>' +
-            '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-            '<button class="btn btn-verde" style="font-size:.72rem;padding:3px 8px;" onclick="cobrarMes(' + c.id + ')">💰 Cobrar mes</button>' +
-            '<button class="btn btn-rojo" style="font-size:.72rem;padding:3px 8px;" onclick="eliminarConvenio(' + c.id + ')">🗑 Quitar</button></div></div>';
-    }).join('') : '<small style="color:var(--texto-claro);">Sin empresas registradas.</small>';
-    const st = document.getElementById('stats-convenio');
-    if (st) {
-        const porCom = {};
-        registrosConvenio.forEach(r => {
-            const k = r.comensal + '|' + r.empresa;
-            porCom[k] = porCom[k] || {nombre: r.comensal, empresa: r.empresa, raciones: 0, monto: 0, desayunos: 0, almuerzos: 0, tarrinas: 0, pend: 0};
-            porCom[k].raciones++; porCom[k].monto += r.monto;
-            if (r.momento === 'Desayuno') porCom[k].desayunos++; else porCom[k].almuerzos++;
-            if (r.tarrinaPendiente) porCom[k].tarrinas++;
-            if (!r.pagado) porCom[k].pend++;
-        });
-        const ranking = Object.values(porCom).sort((a, b) => b.raciones - a.raciones);
-        const pendientes = registrosConvenio.filter(r => !r.pagado);
-        const totalPend = pendientes.reduce((s, r) => s + r.monto, 0);
-        const tarPend = pendientes.filter(r => r.tarrinaPendiente);
-        const desay = registrosConvenio.filter(r => r.momento === 'Desayuno').length;
-        const alm = registrosConvenio.filter(r => r.momento === 'Almuerzo').length;
-        let filas = '';
-        if (ranking.length) {
-            filas = '<table class="tabla-rank" style="margin-top:6px;"><thead><tr><th>Comensal</th><th>Empresa</th><th>Raciones</th><th>Monto</th><th>Des/Alm</th><th>Tarrina</th></tr></thead><tbody>' +
-                ranking.map(r => '<tr><td>' + r.nombre + '</td><td>' + r.empresa + '</td><td>' + r.raciones + (r.pend ? ' (' + r.pend + ' por pagar)' : '') + '</td><td>$' + r.monto.toFixed(2) + '</td><td>' + r.desayunos + ' / ' + r.almuerzos + '</td><td>' + (r.tarrinas || '—') + '</td></tr>').join('') + '</tbody></table>';
-        } else { filas = '<small style="color:var(--texto-claro);">Sin raciones registradas todavía.</small>'; }
-        st.innerHTML = '<div style="border:1px solid var(--borde);border-radius:10px;padding:10px;font-size:.82rem;">' +
-            '<strong>📊 Resumen del convenio</strong>' +
-            '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0;">' +
-            '<div>Raciones: <strong>' + registrosConvenio.length + '</strong><br>(' + alm + ' almuerzos · ' + desay + ' desayunos)</div>' +
-            '<div>Pendiente de pago: <strong>$' + totalPend.toFixed(2) + '</strong><br>' + pendientes.length + ' raciones</div>' +
-            '<div>Tarrinas pendientes: <strong>' + tarPend.length + '</strong></div>' +
-            '<div>Comensales: <strong>' + comensales.length + '</strong></div></div>' +
-            '<strong>Quién acumula más raciones:</strong>' + filas +
-            (tarPend.length ? '<div style="margin-top:8px;color:var(--rojo);">🥡 Tarrinas por cobrar: ' + tarPend.map(t => t.comensal + ' (' + t.empresa + ')').join(', ') + '</div>' : '') +
-            '</div>';
-    }
-}
-
-// ================= UBER EATS (INGRESO MANUAL, $0) ==================
-function abrirUber() { document.getElementById('modal-uber').style.display = 'flex'; }
-function cerrarUber() { document.getElementById('modal-uber').style.display = 'none'; }
-function agregarUber() {
-    const items = (document.getElementById('ub-items').value || '').trim();
-    if (!items) { alert('Escriba los platos del pedido Uber.'); return; }
-    const cant = parseInt(document.getElementById('ub-cant').value) || 1;
-    pedidosUber.push({id: Date.now(), ts: new Date().toISOString(),
-        cliente: (document.getElementById('ub-cliente').value || '').trim(),
-        items: items, cant: cant, obs: (document.getElementById('ub-obs').value || '').trim(), estado: 'pendiente'});
-    ['ub-cliente', 'ub-items', 'ub-obs'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-    cerrarUber(); guardarEstado(); actualizarVistaCocina();
-    mostrarToast('🟠 Pedido Uber enviado a cocina (ETA 25 min)');
-}
-function listoUber(id) { const p = pedidosUber.find(x => x.id === id); if (p) { p.estado = 'listo'; guardarEstado(); actualizarVistaCocina(); } }
-function borrarUber(id) { if (!confirm('¿Quitar este pedido Uber de la cola?')) return; pedidosUber = pedidosUber.filter(x => x.id !== id); guardarEstado(); actualizarVistaCocina(); }
-function renderUberKds() {
-    const cont = document.getElementById('cola-uber');
-    if (!cont) return;
-    const pend = pedidosUber.filter(p => p.estado !== 'listo');
-    if (!pend.length) { cont.innerHTML = '<small style="color:var(--texto-claro);font-size:.8rem;">Sin pedidos Uber pendientes</small>'; return; }
-    cont.innerHTML = pend.map(p => {
-        const min = Math.floor((Date.now() - new Date(p.ts)) / 60000);
-        const rest = Math.max(0, 25 - min);
-        const color = rest <= 5 ? 'rojo' : (rest <= 12 ? 'amarillo' : 'verde');
-        return '<div class="ticket-kds ' + color + '" style="border-left:4px solid #ef6c00;margin-bottom:8px;">' +
-            '<div class="tkt-head"><strong>🟠 Uber · ' + min + ' min en cola</strong><small>ETA ' + rest + ' min</small></div>' +
-            '<div class="tkt-body"><div class="tkt-item">' + p.cant + '× ' + p.items +
-            (p.cliente ? '<br><small>👤 ' + p.cliente + '</small>' : '') +
-            (p.obs ? '<br><small>📝 ' + p.obs + '</small>' : '') + '</div></div>' +
-            '<div class="tkt-foot"><button class="btn-listo" onclick="listoUber(' + p.id + ')">✅ Listo para Uber</button> ' +
-            '<button class="btn btn-gris" style="font-size:.7rem;padding:3px 8px;" onclick="borrarUber(' + p.id + ')">🗑</button></div></div>';
-    }).join('');
-}
-
 // ================= AJUSTES: MANTENIMIENTO DE MENÚ =================
 function renderMenuAdmin() {
     const sel = document.getElementById('np-cat');
@@ -4105,16 +4025,31 @@ function renderMenuAdmin() {
     }
     renderCategoriaAdmin();
     const activos = menuItems.filter(p => !p.eliminado);
-    document.getElementById('menu-admin-list').innerHTML = activos.map(p => `
-        <div class="admin-row">
-            <input data-id="${p.id}" data-k="nombre" value="${p.nombre.replace(/"/g, '&quot;')}">
-            <input data-id="${p.id}" data-k="precio" type="number" step="0.01" min="0" value="${p.precio}">
+    document.getElementById('menu-admin-list').innerHTML = activos.map(p => {
+        const optsCat = CATEGORIAS.map(c => `<option value="${c.id}" ${p.categoria === c.id ? 'selected' : ''}>${c.icon} ${c.nombre}</option>`).join('');
+        return `<div class="admin-row">
+            <select data-id="${p.id}" data-k="categoria" onchange="guardarFilaAdmin(this)" title="Categoría">${optsCat}</select>
+            <input data-id="${p.id}" data-k="nombre" value="${p.nombre.replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">
+            <input data-id="${p.id}" data-k="precio" type="number" step="0.01" min="0" value="${p.precio}" onchange="guardarFilaAdmin(this)">
             ${p.categoria === 'almuerzos' ? `
-            <input data-id="${p.id}" data-k="opcionesSopa" placeholder="Sopas a elegir (separadas por coma)" value="${(p.opcionesSopa || '').replace(/"/g, '&quot;')}">
-            <input data-id="${p.id}" data-k="opcionesSegundo" placeholder="Segundos a elegir (separados por coma)" value="${(p.opcionesSegundo || '').replace(/"/g, '&quot;')}">` : ''}
-            <label style="text-align:center;"><input type="checkbox" data-id="${p.id}" data-k="activo" ${p.activo ? 'checked' : ''}> Activo</label>
+            <input data-id="${p.id}" data-k="opcionesSopa" placeholder="Sopas a elegir (separadas por coma)" value="${(p.opcionesSopa || '').replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">
+            <input data-id="${p.id}" data-k="opcionesSegundo" placeholder="Segundos a elegir (separados por coma)" value="${(p.opcionesSegundo || '').replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">` : ''}
+            <label style="text-align:center;"><input type="checkbox" data-id="${p.id}" data-k="activo" ${p.activo ? 'checked' : ''} onchange="guardarFilaAdmin(this)"> Activo</label>
             <button class="btn btn-rojo" style="padding:4px 10px;font-size:.75rem;" onclick="eliminarPlato(${p.id})" title="Eliminar del menú">🗑️</button>
-        </div>`).join('');
+        </div>`;
+    }).join('');
+}
+function guardarFilaAdmin(inp) {
+    const p = menuItems.find(x => x.id === parseInt(inp.dataset.id));
+    if (!p) return;
+    const k = inp.dataset.k;
+    if (k === 'nombre') p.nombre = inp.value.trim() || p.nombre;
+    else if (k === 'precio') p.precio = Math.max(0, parseFloat(inp.value) || 0);
+    else if (k === 'categoria') p.categoria = inp.value;
+    else if (k === 'activo') p.activo = inp.checked;
+    else if (k === 'opcionesSopa') p.opcionesSopa = inp.value;
+    else if (k === 'opcionesSegundo') p.opcionesSegundo = inp.value;
+    guardarEstado(); cargarCategoria(categoriaActiva);
 }
 function guardarMenuAdmin() {
     document.querySelectorAll('#menu-admin-list input').forEach(inp => {
@@ -4125,6 +4060,7 @@ function guardarMenuAdmin() {
         if (inp.dataset.k === 'activo') p.activo = inp.checked;
         if (inp.dataset.k === 'opcionesSopa') p.opcionesSopa = inp.value;
         if (inp.dataset.k === 'opcionesSegundo') p.opcionesSegundo = inp.value;
+        if (inp.dataset.k === 'categoria') p.categoria = inp.value;
     });
     guardarEstado();
     cargarCategoria(categoriaActiva);
@@ -4141,10 +4077,12 @@ function agregarPlato() {
     document.getElementById('np-nombre').value = '';
     document.getElementById('np-precio').value = '';
     document.getElementById('np-tiempo').value = '10';
+    categoriaActiva = cat;
     guardarEstado();
     renderMenuAdmin();
-    cargarCategoria(categoriaActiva);
-    alert('✅ Plato agregado al menú.');
+    cargarCategoria(cat);
+    const nc = (CATEGORIAS.find(c => c.id === cat) || {}).nombre || cat;
+    alert('✅ Plato agregado en la categoría: ' + nc);
 }
 function eliminarPlato(id) {
     const p = menuItems.find(x => x.id === id);
@@ -4228,6 +4166,7 @@ function guardarKds() {
     tiempoLimiteRojo = parseInt(document.getElementById('t-rojo').value) || 17;
     loteHabilitado = document.getElementById('lote-toggle').checked;
     sonidoComanda = document.getElementById('kds-sonido').checked;
+    minSegundo = parseInt(document.getElementById('t-segundo').value, 10) || 5;
     localStorage.setItem('tiempoAmarillo', tiempoLimiteAmarillo);
     localStorage.setItem('tiempoRojo', tiempoLimiteRojo);
     guardarEstado();
