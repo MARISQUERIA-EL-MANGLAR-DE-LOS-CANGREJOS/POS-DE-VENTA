@@ -578,13 +578,13 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 
             <details class="acordeon">
                 <summary>📅 Comparativo</summary>
-                <div class="acordeon-cuerpo"><div id="panel-comparativo"></div></div>
+                <div class="acordeon-cuerpo"><div id="chart-comparativo" style="margin-bottom:12px;"></div><div id="panel-comparativo"></div></div>
             </details>
 
             <details class="acordeon">
                 <summary>🏆 Platos Más Vendidos</summary>
                 <div class="acordeon-cuerpo">
-                    <table class="tabla-mini"><thead><tr><th>#</th><th>Plato</th><th>Cantidad</th><th>Ingresos</th></tr></thead><tbody id="rank-platos"></tbody></table>
+                    <div id="rank-platos-chart" style="margin-bottom:12px;"></div><table class="tabla-mini"><thead><tr><th>#</th><th>Plato</th><th>Cantidad</th><th>Ingresos</th></tr></thead><tbody id="rank-platos"></tbody></table>
                 </div>
             </details>
 
@@ -610,7 +610,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
             </details>
 
             <details class="acordeon">
-                <summary>👨‍🍳 Productividad</summary>
+                <summary>👨‍🍳 Apoyo por Personal (Caja y Cocina)</summary>
                 <div class="acordeon-cuerpo"><div id="prod-personal"></div></div>
             </details>
 
@@ -902,6 +902,10 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                 <h3 style="margin-bottom:12px;color:var(--rojo);">🗄️ Zona de Riesgo del Administrador</h3>
                 <button onclick="pedirReset()" class="btn btn-rojo" style="width:100%;">🗑️ Eliminar Todo (Ventas, Reportes y Historial a Cero)</button>
                 <small style="color:var(--texto-claro);font-size:.8rem;display:block;margin-top:8px;">Borra ventas, egresos, pedidos, caja y historial de jornadas (reportes y cuadres a $0.00); conserva menú, personal, stock y GID. Requiere PIN de Administrador.</small>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                    <button onclick="exportarRespaldo()" class="btn btn-gris" style="flex:1;min-width:150px;">⬇️ Respaldo JSON del sistema</button>
+                    <label class="btn btn-gris" style="flex:1;min-width:150px;margin:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">⬆️ Importar respaldo<input type="file" accept="application/json,.json" style="display:none;" onchange="importarRespaldo(this)"></label>
+                </div>
             </div>
         </div>
     </div>
@@ -1244,8 +1248,22 @@ const BASE_PLATOS = [
 
 let menuItems = BASE_PLATOS.map((f, i) => ({
     id: i + 1, categoria: f[0], nombre: f[1], precio: f[2], tiempo: f[3],
-    stock: null, activo: true
+    stock: (f.length > 4 ? f[4] : null), activo: true
 }));
+function normalizarNombrePlato(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+}
+function asegurarMenuBase() {
+    BASE_PLATOS.forEach(f => {
+        const clave = normalizarNombrePlato(f[1]);
+        if (!menuItems.some(p => normalizarNombrePlato(p.nombre) === clave)) {
+            const id = Math.max(0, ...menuItems.map(p => p.id || 0)) + 1;
+            menuItems.push({id: id, categoria: f[0], nombre: f[1], precio: f[2], tiempo: f[3],
+                stock: (f.length > 4 ? f[4] : null), activo: true, eliminado: false});
+        }
+    });
+};
 
 // Insumos de empaque (registro de inventario, no salen en la carta; stock inicia en cero)
 menuItems.push(
@@ -1270,6 +1288,7 @@ let exentasEmpaque = ['bebidas'];
 let numDiario = 1;                 // Nº visual diario (se reinicia al archivar jornada)
 let idGlobal = 1;                  // ID maestro perpetuo (nunca se reinicia)
 let rolActual = null;
+let kioscoCocina = false; // Tablet dedicada a Cocina (se abre con ?cocina=1)
 let usuarioActual = null;
 let usuarios = [
     {id:1, nombre:'Responsable R',  inicial:'R', rol:'Salon'},
@@ -1862,10 +1881,15 @@ window.onload = function() {
     const pasos = [
         actualizarSonidoKds, renderExentas, renderMenuAdmin, renderCategoriaAdmin, renderInventario,
         renderUsuarios, renderHistorialJornadas, renderInsumos, renderRecetasAdmin, renderProveedores,
-        renderClientes, renderMenuDia, renderCajaPanel, cargarHorarioUI, renderAjustesImpresion, generarMesas, actualizarReportes
+        renderClientes, renderMenuDia, asegurarMenuBase, renderCajaPanel, cargarHorarioUI, renderAjustesImpresion, generarMesas, actualizarReportes
     ];
     pasos.forEach(fn => { try { fn(); } catch(e) { console.warn('Paso de inicio omitido (' + fn.name + '):', e.message); } });
+    try { guardarEstado(); } catch(e) {}
     try { cargarCategoria(categoriaActiva); } catch(e) { console.warn('cargarCategoria:', e.message); }
+    if (location.search.indexOf('cocina=1') >= 0) {
+        kioscoCocina = true;
+        try { ingresarAlSistema('Cocina'); } catch(e) { console.warn('kiosco cocina:', e.message); }
+    }
     if (location.search.indexOf('diag=1') >= 0) iniciarPanelDiagnostico();
 };
 
@@ -1906,7 +1930,7 @@ function ingresarAlSistema(rol) {
         document.getElementById(id).style.display = visibles.includes(id) ? 'inline-block' : 'none';
     });
     document.getElementById('btn-salir').style.display = 'inline-block';
-    document.getElementById('btn-cocina-inicio').style.display = rol === 'Cocina' ? 'inline-block' : 'none';
+    document.getElementById('btn-cocina-inicio').style.display = (rol === 'Cocina' && !kioscoCocina) ? 'inline-block' : 'none';
     actualizarChipFirma();
     if (rol === 'Admin' || rol === 'Salon') cambiarVista('caja');
     if (rol === 'Cocina') cambiarVista('cocina');
@@ -3244,13 +3268,12 @@ function renderVentasPorHora() {
 }
 function renderComparativo() {
     const cont = document.getElementById('panel-comparativo');
-    if (!cont) return;
+    const chart = document.getElementById('chart-comparativo');
     const hoy = new Date();
     const d0 = new Date(hoy); d0.setHours(0, 0, 0, 0);
     const ayer = new Date(d0); ayer.setDate(ayer.getDate() - 1);
     const finAyer = new Date(d0);
     const iniSem = new Date(d0); iniSem.setDate(d0.getDate() - d0.getDay());
-    const finSem = new Date(iniSem); finSem.setDate(iniSem.getDate() + 7);
     const iniSemAnt = new Date(iniSem); iniSemAnt.setDate(iniSemAnt.getDate() - 7);
     const iniMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
     const iniAnio = new Date(hoy.getFullYear(), 0, 1);
@@ -3262,6 +3285,13 @@ function renderComparativo() {
         ['Mes actual', ventasEnRango(iniMes)],
         ['Año actual', ventasEnRango(iniAnio)]
     ];
+    if (chart) {
+        const datos = periodos.map(([nombre, lista]) => ({nombre, r: resumenVentas(lista)}));
+        const max = Math.max(1, ...datos.map(d => d.r.monto));
+        chart.innerHTML = '<strong style="font-size:.82rem;display:block;margin-bottom:6px;">📈 Ventas ($) por período</strong>' +
+            datos.map(d => `<div class="bar-row"><span>${d.nombre}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d.r.monto / max * 100)}%;background:var(--verde);"></div></div><strong>$${d.r.monto.toFixed(2)}</strong></div>`).join('');
+    }
+    if (!cont) return;
     cont.innerHTML = '<table class="tabla-mini"><thead><tr><th>Período</th><th>Tickets</th><th>Platos</th><th>Ventas ($)</th></tr></thead><tbody>' +
         periodos.map(([nombre, lista]) => {
             const r = resumenVentas(lista);
@@ -3270,7 +3300,7 @@ function renderComparativo() {
 }
 function rankPlatos() {
     const cont = document.getElementById('rank-platos');
-    if (!cont) return;
+    const chart = document.getElementById('rank-platos-chart');
     const agg = {};
     ventasEnRango().forEach(v => (v.items || []).forEach(i => {
         agg[i.id] = agg[i.id] || {nombre: i.nombre, cant: 0, monto: 0};
@@ -3278,6 +3308,18 @@ function rankPlatos() {
         agg[i.id].monto += precioVenta(i) * i.cantidad;
     }));
     const filas = Object.values(agg).sort((a, b) => b.cant - a.cant);
+    if (chart) {
+        if (!filas.length) {
+            chart.innerHTML = '<p style="color:var(--texto-claro);font-size:.85rem;">Sin ventas registradas hoy.</p>';
+        } else {
+            const maxC = Math.max(1, ...filas.map(f => f.cant));
+            chart.innerHTML = '<strong style="font-size:.82rem;display:block;margin-bottom:6px;">📊 Platos más vendidos (gráfico por cantidad)</strong>' +
+                filas.slice(0, 10).map((f, i) =>
+                    `<div class="bar-row"><span>${i + 1}. ${nombreCorto(f.nombre)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(f.cant / maxC * 100)}%;background:var(--naranja,var(--azul));"></div></div><strong>×${f.cant} · $${f.monto.toFixed(2)}</strong></div>`
+                ).join('');
+        }
+    }
+    if (!cont) return;
     if (!filas.length) { cont.innerHTML = '<tr><td colspan="4" style="color:var(--texto-claro);">Sin ventas registradas hoy</td></tr>'; return; }
     cont.innerHTML = filas.map((f, i) => `<tr><td>${i + 1}</td><td>${nombreCorto(f.nombre)}</td><td>${f.cant}</td><td>$${f.monto.toFixed(2)}</td></tr>`).join('');
 }
@@ -3462,15 +3504,33 @@ function renderDashboard(ventas) {
 }
 
 function renderProductividad(ventas) {
+    const cont = document.getElementById('prod-personal');
+    if (!cont) return;
     const porU = {};
-    usuarios.forEach(u => porU[u.inicial] = {nombre: u.nombre, rol: u.rol, ventas: 0, monto: 0, platos: 0});
-    ventas.forEach(v => { if (v.cajero && porU[v.cajero]) { porU[v.cajero].ventas++; porU[v.cajero].monto += v.total; } });
-    ventas.forEach(v => Object.values(v.despachos || {}).forEach(ini => { if (porU[ini]) porU[ini].platos++; }));
-    const filas = Object.values(porU).map(u =>
-        `<tr><td><strong>${u.inicial}</strong></td><td>${u.nombre} · ${u.rol === 'Cocina' ? 'Cocina' : 'Salón'}</td><td>${u.ventas}</td><td>$${u.monto.toFixed(2)}</td><td>${u.platos}</td></tr>`
-    ).join('');
-    document.getElementById('prod-personal').innerHTML =
-        '<table class="tabla-rank"><thead><tr><th>Inicial</th><th>Nombre / Rol</th><th>Ventas cobradas</th><th>Monto cobrado</th><th>Platos despachados</th></tr></thead><tbody>' + filas + '</tbody></table>';
+    usuarios.forEach(u => porU[u.inicial] = {nombre: u.nombre, rol: u.rol, ventas: 0, monto: 0, comandas: 0, platos: 0});
+    ventas.forEach(v => {
+        if (v.cajero && porU[v.cajero]) { porU[v.cajero].ventas++; porU[v.cajero].monto += numN(v.total); }
+        const desp = v.despachos || {};
+        Object.values(desp).forEach(ini => { if (porU[ini]) porU[ini].platos++; });
+        [...new Set(Object.values(desp))].forEach(ini => { if (porU[ini]) porU[ini].comandas++; });
+    });
+    const caja = Object.values(porU).filter(u => u.rol !== 'Cocina' && (u.ventas > 0 || u.monto > 0));
+    const cocina = Object.values(porU).filter(u => u.rol === 'Cocina' && (u.comandas > 0 || u.platos > 0));
+    const maxC = Math.max(1, ...caja.map(u => u.monto));
+    const maxK = Math.max(1, ...cocina.map(u => u.comandas));
+    let html = '<p style="font-size:.8rem;color:var(--texto-claro);margin-bottom:10px;">'
+        + 'Cuadro informativo del apoyo registrado: <strong>no es una calificación de la persona</strong>; solo muestra tickets cobrados y platos despachados en este equipo.</p>';
+    html += '<strong style="font-size:.85rem;">💵 Caja / Salón — tickets cobrados</strong>';
+    html += caja.map(u => `<div class="bar-row"><span>${u.inicial} · ${u.nombre}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(u.monto / maxC * 100)}%;background:var(--azul);"></div></div><strong>${u.ventas} tick · $${u.monto.toFixed(2)}</strong></div>`).join('')
+        || '<p style="color:var(--texto-claro);font-size:.85rem;margin-top:6px;">Sin cobros registrados.</p>';
+    html += '<strong style="font-size:.85rem;display:block;margin-top:14px;">🍳 Cocina — comandas y platos despachados</strong>';
+    html += cocina.map(u => `<div class="bar-row"><span>${u.inicial} · ${u.nombre}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(u.comandas / maxK * 100)}%;background:var(--verde);"></div></div><strong>${u.comandas} com · ${u.platos} platos</strong></div>`).join('')
+        || '<p style="color:var(--texto-claro);font-size:.85rem;margin-top:6px;">Sin despachos registrados.</p>';
+    html += '<table class="tabla-rank" style="margin-top:14px;"><thead><tr><th>Inicial</th><th>Nombre / Rol</th><th>Tickets</th><th>Monto cobrado</th><th>Comandas cocina</th><th>Platos despachados</th></tr></thead><tbody>'
+        + Object.values(porU).map(u =>
+            `<tr><td><strong>${u.inicial}</strong></td><td>${u.nombre} · ${u.rol === 'Cocina' ? 'Cocina' : 'Salón'}</td><td>${u.ventas}</td><td>$${u.monto.toFixed(2)}</td><td>${u.comandas}</td><td>${u.platos}</td></tr>`
+        ).join('') + '</tbody></table>';
+    cont.innerHTML = html;
 }
 
 function mesaCoincide(mesa, n) {
@@ -3752,6 +3812,32 @@ function descargarCSV(nombre, filas) {
     a.download = nombre;
     a.click();
 }
+function exportarRespaldo() {
+    try {
+        const data = Object.assign(snapshotEstado(), {exportado: new Date().toISOString(), version: APP_VERSION});
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'respaldo-pos-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+    } catch(e) { alert('No se pudo generar el respaldo: ' + e.message); }
+}
+function importarRespaldo(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        try {
+            const d = JSON.parse(rd.result);
+            if (!d || typeof d !== 'object') throw new Error('archivo no válido');
+            if (!confirm('¿Restaurar este respaldo? Los datos de este equipo se reemplazarán por el archivo.')) return;
+            localStorage.setItem(LS_ESTADO, JSON.stringify(d));
+            alert('Respaldo cargado. La aplicación se reiniciará.');
+            location.reload();
+        } catch(e) { alert('No se pudo leer el respaldo: ' + e.message); }
+    };
+    rd.readAsText(f);
+}
 function descargarCSVActual() {
     if (historialVentas.length === 0) { alert('No hay ventas hoy para exportar.'); return; }
     descargarCSV('ventas-' + new Date().toISOString().slice(0, 10) + '.csv', filasCSV(historialVentas));
@@ -3865,6 +3951,7 @@ function renderHistorial() {
 
 // ================= NAVEGACIÓN Y RESET =================
 function volverAlInicio() {
+    if (kioscoCocina) { alert('Equipo dedicado a Cocina: no se cambia de rol en esta tablet.'); return; }
     rolActual = null;
     usuarioActual = null;
     document.body.classList.remove('solo-cocina');
