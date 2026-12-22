@@ -145,6 +145,7 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;ove
 .tkt-head{padding:12px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
 .tkt-body{padding:12px;}
 .tkt-item{padding:6px 4px;cursor:pointer;border-radius:4px;}
+.tkt-alm-head{font-weight:700;font-size:.82rem;color:var(--azul,#1d4ed8);margin:2px 0 6px;padding:4px 8px;background:#eff6ff;border-radius:8px;border-left:3px solid #1d4ed8;}
 .tkt-item:hover{background:var(--fondo);}
 .tkt-item.hecho{text-decoration:line-through;opacity:.55;}
 .tkt-foot{padding:12px;border-top:1px solid var(--borde);}
@@ -427,6 +428,14 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .conv-opcion .grupo{display:flex;flex-direction:column;gap:4px;margin:6px 0;}
 .conv-opcion .grupo label{font-size:.82rem;font-weight:600;color:var(--texto-claro);}
 .conv-opcion .grupo input{padding:8px 10px;border:1px solid var(--borde);border-radius:10px;font-size:.95rem;background:#fff;min-width:0;}
+.panel-canal{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.panel-canal h3{margin:0;font-size:1rem;}
+.panel-canal .grupo{display:flex;flex-direction:column;gap:4px;}
+.panel-canal .grupo label{font-size:.8rem;font-weight:600;color:var(--texto-claro);}
+.panel-canal .grupo input,.panel-canal .grupo select{padding:8px 10px;border:1px solid var(--borde);border-radius:10px;font-size:.92rem;background:#fff;min-width:0;}
+.uber-lista{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;}
+.uber-fila{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.82rem;background:#f9fafb;border:1px solid var(--borde);border-radius:10px;padding:7px 9px;}
+.conv-summary{font-size:.82rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;line-height:1.5;}
 .foto-mini{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--borde);vertical-align:middle;}
 .lista-espera{margin-top:8px;}
 .badge-canal-chip{display:inline-block;font-size:.68rem;font-weight:bold;border-radius:999px;padding:2px 8px;margin-left:6px;}
@@ -497,17 +506,11 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                 </div>
                 <h3 class="menu-titulo">📋 Menú</h3>
                 <input id="menu-buscar" class="menu-buscar" placeholder="🔎 Buscar plato…" oninput="filtrarMenu(this.value)" autocomplete="off">
-                <div id="panel-conv-caja" class="panel-mini oculto">
-                    <strong>🏢 Convenio empresarial</strong>
-                    <div class="grupo"><label>Empresa:</label><select id="conv-empresa" onchange="renderConvParticipantes()"></select></div>
-                    <div class="grupo"><label>Participante (firma):</label><select id="conv-participante"></select></div>
-                    <small style="font-size:.74rem;color:var(--texto-claro);">Al tocar un plato: almuerzo = +1 firma ($0.00); a la carta calcula firmas y diferencia.</small>
-                </div>
                 <div id="cats" class="cat-grid"></div>
                 <div id="platos" class="platos-grid"></div>
                 </div>
             <div class="carrito">
-                <div class="carrito-head">
+                <div class="carrito-head" id="bloque-head">
                     <h3>🛒 Pedido</h3>
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                         <span class="firma-chip" id="firma-chip">👤 Sin firma</span>
@@ -526,10 +529,10 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                         <button onclick="vaciarCarrito()" class="btn-vaciar">Vaciar</button>
                     </div>
                 </div>
-                <div id="items-carrito" class="carrito-items">
+                <div id="items-carrito" class="carrito-items bloque-cart">
                     <p style="text-align:center;color:var(--texto-claro);margin-top:40px;">El carrito está vacío</p>
                 </div>
-                <div class="carrito-foot">
+                <div class="carrito-foot" id="bloque-foot">
                     <div class="fila-total"><span>Subtotal:</span><span id="subtotal">$0.00</span></div>
                     <div class="fila-total"><span>Empaque:</span><span id="empaque">$0.00</span></div>
                     <div class="fila-total grande"><span>TOTAL:</span><span id="total">$0.00</span></div>
@@ -544,8 +547,47 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                         <button class="btn-mini azul" onclick="abrirModalParcial()">🧩 Pago combinado</button>
                         <button class="btn-mini gris" onclick="abrirUltimoTicket()">🖨 Último Ticket</button>
                         <div id="pendientes-panel" style="flex-basis:100%;"></div>
-                        
+
                     </div>
+                </div>
+
+                <!-- PANEL UBER: sin carrito; pedido directo a cocina y deuda semanal en BP -->
+                <div id="panel-uber-form" class="panel-canal oculto">
+                    <h3>🛵 Uber Eats</h3>
+                    <small style="font-size:.76rem;color:var(--texto-claro);">Precios ya incluyen valor para llevar. No usa carrito ni efectivo en gaveta: la comanda va a cocina y el valor queda en deuda semanal que deposita <strong>Banco Pichincha (BP)</strong>.</small>
+                    <div id="uber-orden-lista" class="uber-lista"></div>
+                    <div class="fila-total"><span>Total del pedido:</span><strong id="uber-orden-total">$0.00</strong></div>
+                    <button class="btn btn-verde" onclick="enviarUberCocina()">🚀 Enviar comanda a cocina · Incluir en deuda BP</button>
+                    <button class="btn btn-gris" onclick="cambiarVista('reportes')">📒 Ver deuda y liquidación semanal Uber</button>
+                </div>
+
+                <!-- PANEL CONVENIOS: sin carrito; registro de firmas y saldo pendiente con cobro pequeño -->
+                <div id="panel-conv-form" class="panel-canal oculto">
+                    <h3>🏢 Convenio Empresarial</h3>
+                    <div class="grupo"><label>Empresa:</label><select id="conv-empresa" onchange="renderConvParticipantes()"></select></div>
+                    <div class="grupo"><label>Participante (firma física):</label><select id="conv-participante"></select></div>
+                    <div id="conv-summary" class="conv-summary">Seleccione empresa y participante.</div>
+                    <hr style="border:none;border-top:1px dashed var(--borde);margin:8px 0;">
+                    <small style="font-size:.76rem;color:var(--texto-claro);">Al tocar un plato del menú: almuerzo = firma física (+1, $0.00); a la carta suma firmas y diferencia. Aquí solo se registra la firma, el saldo pendiente y un cobro pequeño con su forma de pago.</small>
+                    <div class="grupo">
+                        <label>Monto a cobrar ahora ($):</label>
+                        <input type="number" id="conv-cobro-monto" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    <div class="grupo">
+                        <label>Forma de pago:</label>
+                        <select id="conv-cobro-forma">
+                            <option>Banco Pichincha (BP)</option>
+                            <option>Transferencia</option>
+                            <option>Efectivo</option>
+                            <option>Deuna!</option>
+                            <option>Tarjeta</option>
+                        </select>
+                    </div>
+                    <div class="grupo">
+                        <label>Observación opcional:</label>
+                        <input type="text" id="conv-cobro-nota" maxlength="90" placeholder="Ej: Cobro de excedente del mes">
+                    </div>
+                    <button class="btn btn-verde" onclick="cobrarSaldoConv()">✅ Cobrar ahora (registrar pago)</button>
                 </div>
             </div>
         </div>
@@ -1282,6 +1324,16 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
             <div class="grupo">
                 <label>Observación opcional (motivo del saldo o del cobro):</label>
                 <input type="text" id="conv-nota" maxlength="90" placeholder="Ej: Almuerzo + gaseosa; pendiente para fin de mes">
+            </div>
+            <div class="grupo" id="conv-forma-grupo" style="display:none;">
+                <label>Forma de pago:</label>
+                <select id="conv-forma">
+                    <option>Banco Pichincha (BP)</option>
+                    <option>Transferencia</option>
+                    <option>Efectivo</option>
+                    <option>Deuna!</option>
+                    <option>Tarjeta</option>
+                </select>
             </div>
             <button class="btn btn-verde" id="conv-btn-firma" style="display:none;" onclick="confirmarConvItem('firma')">🍽 Registrar firma física (+1 firma · almuerzo/desayuno · $0.00)</button>
             <button class="btn btn-gris" id="conv-btn-saldo" onclick="confirmarConvItem('saldo')">⏵ Dejar el valor en saldo pendiente (cobro de fin de mes)</button>
@@ -2329,16 +2381,34 @@ function reproducirAlarmaFuerte() {
     } catch(e) {}
 }
 // Síntesis de voz en español para anunciar el pedido nuevo en cocina (KDS).
+// Se reanuda la síntesis, se esperan las voces si aún no cargan y se evita el
+// cancelado inmediato que en algunos navegadores (Android/tabletas) cortaba la voz.
 function anunciarVozKds(texto) {
     if (!audioKdsActivo || !('speechSynthesis' in window)) return;
     try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(texto);
-        u.lang = 'es-ES'; u.rate = 1.05; u.pitch = 1; u.volume = 1;
-        const voces = window.speechSynthesis.getVoices() || [];
-        const voz = voces.find(v => /es(-|_)?(ES|419|MX|CO|EC)/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang));
-        if (voz) u.voice = voz;
-        window.speechSynthesis.speak(u);
+        const synth = window.speechSynthesis;
+        synth.resume();
+        const lanzar = () => {
+            try {
+                const voces = synth.getVoices() || [];
+                synth.cancel();
+                const u = new SpeechSynthesisUtterance(texto);
+                u.lang = 'es-EC'; u.rate = 1.02; u.pitch = 1; u.volume = 1;
+                const voz = voces.find(v => /es(-|_)?EC/i.test(v.lang))
+                         || voces.find(v => /es(-|_)?(ES|419|MX|CO)/i.test(v.lang))
+                         || voces.find(v => /^es/i.test(v.lang));
+                if (voz) u.voice = voz;
+                u.onend = () => {}; u.onerror = () => {};
+                synth.speak(u);
+            } catch(e) {}
+        };
+        if (!(synth.getVoices() || []).length) {
+            const handler = () => { synth.removeEventListener('voiceschanged', handler); lanzar(); };
+            synth.addEventListener('voiceschanged', handler);
+            setTimeout(lanzar, 250);
+        } else {
+            setTimeout(lanzar, 120);
+        }
     } catch(e) {}
 }
 function textoAnuncioPedido(p) {
@@ -2452,7 +2522,8 @@ function cargarCategoria(cat) {
         const foto = p.foto || fotosPlato[p.id] || '';
         const mediaHtml = foto ? `<img class="plato-foto" src="${foto}" alt="${nombreCorto(p.nombre)}">` : `<div class="plato-icon">${getIconoCategoria(p.categoria)}</div>`;
         const precioMostrar = cajaCanal === 'uber' ? precioUberPlato(p) : precioVenta(p);
-        const clickFn = agotado ? '' : (cajaCanal === 'convenio' ? `abrirConvItem(${p.id})` : `agregarAlCarrito(${p.id})`);
+        const clickFn = agotado ? '' : (cajaCanal === 'convenio' ? `abrirConvItem(${p.id})`
+            : cajaCanal === 'uber' ? `agregarUberOrden(${p.id})` : `agregarAlCarrito(${p.id})`);
         return `<div class="plato-card ${agotado ? 'agotado' : ''}" onclick="${clickFn}">
             ${mediaHtml}
             <h4>${nombreCorto(p.nombre)}${badge}</h4>
@@ -2858,8 +2929,13 @@ function setCajaCanal(canal) {
     });
     const bAct = document.getElementById('ch-' + (canal === 'salon' ? 'salon' : canal === 'uber' ? 'uber' : 'conv'));
     if (bAct) bAct.classList.add(canal === 'salon' ? 'activo-salon' : canal === 'uber' ? 'activo-uber' : 'activo-conv');
-    const pu = document.getElementById('panel-uber-caja');
-    const pc = document.getElementById('panel-conv-caja');
+    // Salón usa el carrito; Uber y Convenio usan paneles de formulario (sin carrito).
+    const esCart = canal === 'salon';
+    ['bloque-head','items-carrito','bloque-foot'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.classList.toggle('oculto', !esCart);
+    });
+    const pu = document.getElementById('panel-uber-form');
+    const pc = document.getElementById('panel-conv-form');
     if (pu) pu.classList.toggle('oculto', canal !== 'uber');
     if (pc) pc.classList.toggle('oculto', canal !== 'convenio');
     const chip = document.getElementById('canal-chip-carrito');
@@ -2868,6 +2944,7 @@ function setCajaCanal(canal) {
         chip.textContent = canal === 'uber' ? '🛵 Uber Eats' : canal === 'convenio' ? '🏢 Convenio' : '🏪 Salón';
     }
     if (canal === 'convenio') renderConvParticipantes();
+    if (canal === 'uber') renderUberPanel();
     cargarCategoria(categoriaActiva);
     actualizarCarrito();
     guardarEstado();
@@ -3188,7 +3265,8 @@ function actualizarVistaCocina() {
                 const mins = Math.max(0, Math.floor((Date.now() - new Date(p.horaInicio)) / 60000));
                 const faltaG = Math.max(0, minSegundo - mins);
                 const listoG = faltaG <= 0;
-                let html = '';
+                const esEncebollado = /encebollado/i.test(it.nombre || '') || /encebollado/i.test(it.sopaElegida || '');
+                let html = `<div class="tkt-alm-head">${esEncebollado ? '🍲 Almuerzo con Encebollado' : '🍽 Almuerzo Normal'}</div>`;
                 if (it.incluyeSopa !== false) {
                     const kS = p.gid + '-' + idx + '-s';
                     const hechoS = tachados.has(kS);
@@ -5037,8 +5115,10 @@ function sincronizarUIcanal() {
     ['salon','uber','conv'].forEach(id => { const b = document.getElementById('ch-' + id); if (b) b.classList.remove('activo-salon','activo-uber','activo-conv'); });
     const bAct = document.getElementById('ch-' + (cajaCanal === 'salon' ? 'salon' : cajaCanal === 'uber' ? 'uber' : 'conv'));
     if (bAct) bAct.classList.add(cajaCanal === 'salon' ? 'activo-salon' : cajaCanal === 'uber' ? 'activo-uber' : 'activo-conv');
-    const pu = document.getElementById('panel-uber-caja'); if (pu) pu.classList.toggle('oculto', cajaCanal !== 'uber');
-    const pc = document.getElementById('panel-conv-caja'); if (pc) pc.classList.toggle('oculto', cajaCanal !== 'convenio');
+    const esCart = cajaCanal === 'salon';
+    ['bloque-head','items-carrito','bloque-foot'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('oculto', !esCart); });
+    const pu = document.getElementById('panel-uber-form'); if (pu) pu.classList.toggle('oculto', cajaCanal !== 'uber');
+    const pc = document.getElementById('panel-conv-form'); if (pc) pc.classList.toggle('oculto', cajaCanal !== 'convenio');
     const chip = document.getElementById('canal-chip-carrito');
     if (chip) {
         chip.className = 'badge-canal-chip ' + cajaCanal;
@@ -5218,7 +5298,8 @@ function renderConvParticipantes() {
     const e = empresas.find(x => x.id === convSeleccion.empresaId);
     selP.innerHTML = '<option value="">— Seleccione participante —</option>' + (e ? (e.participantes || []).map(p => `<option value="${p.id}">${p.nombre} (${numN(p.firmas)} firmas)</option>`).join('') : '');
     if (e && convSeleccion.participanteId && (e.participantes || []).some(p => p.id === convSeleccion.participanteId)) selP.value = convSeleccion.participanteId;
-    selP.onchange = () => { convSeleccion.participanteId = selP.value || null; };
+    selP.onchange = () => { convSeleccion.participanteId = selP.value || null; renderConvSummary(); };
+    renderConvSummary();
 }
 function abrirConvItem(platoId) {
     const e = empresas.find(x => x.id === convSeleccion.empresaId);
@@ -5250,42 +5331,117 @@ function abrirConvItem(platoId) {
     document.getElementById('conv-btn-saldo').style.display = esFirma ? 'none' : 'block';
     document.getElementById('conv-btn-firma').style.display = esFirma ? 'block' : 'none';
     document.getElementById('conv-fila-monto').style.display = esFirma ? 'none' : 'block';
+    const fg = document.getElementById('conv-forma-grupo');
+    if (fg) fg.style.display = esFirma ? 'none' : 'flex';
     document.getElementById('modal-conv-item').style.display = 'flex';
 }
 function cerrarConvItem() { document.getElementById('modal-conv-item').style.display = 'none'; convItemEnCurso = null; }
+function convParticipanteActual() {
+    const e = empresas.find(x => x.id === convSeleccion.empresaId);
+    const p = e && (e.participantes || []).find(x => x.id === convSeleccion.participanteId);
+    return (e && p) ? {e, p} : null;
+}
+// Ticket físico en cocina para el plato de convenio (firma $0.00 o venta cobrada).
+function crearTicketConv(item, monto, forma, modo, e, p) {
+    const ped = {
+        num: numDiario++, gid: Date.now(), uid: generarUid(), canal: 'convenio',
+        mesa: '🏢 Convenio · ' + (p ? p.nombre : ''),
+        items: [item], itemsCocina: [item], subtotal: monto, total: monto,
+        formaPago: forma, banco: (forma === 'Efectivo') ? null : forma,
+        pagos: modo === 'pagar' ? [{forma: forma, monto: monto}] : [],
+        pendienteCobro: modo !== 'pagar', estado: modo === 'pagar' ? 'completada' : 'pendiente_pago',
+        horaInicio: new Date(), horaFin: modo === 'pagar' ? new Date() : null, despachos: {},
+        empresaId: e ? e.id : null, participanteId: p ? p.id : null, convModo: modo
+    };
+    pedidosCocina.push(ped);
+    return ped;
+}
+// Registro de venta/cobro de convenio (no entra al carrito; no usa efectivo salvo que se pague en efectivo).
+function registrarVentaConv(monto, forma, item, e, p, nota) {
+    if (!(monto > 0)) return;
+    const v = {
+        uid: generarUid(), gid: Date.now(), num: numDiario++, ts: new Date().toISOString(), canal: 'convenio',
+        mesa: 'Cobro convenio · ' + (p ? p.nombre : ''), items: [item], subtotal: monto, total: monto,
+        formaPago: forma, banco: forma, pagos: [{forma: forma, monto: monto}],
+        estado: 'completada', horaInicio: new Date(), horaFin: new Date(), despachos: {},
+        empresaId: e ? e.id : null, participanteId: p ? p.id : null, convNota: nota || '',
+        cajero: usuarioActual ? usuarioActual.inicial : '—', cajeroNombre: usuarioActual ? usuarioActual.nombre : '—'
+    };
+    historialVentas.push(v);
+    if (forma === 'Efectivo') registrarMovimientoCaja('venta', monto, 'Cobro convenio ' + (p ? p.nombre : ''));
+    movimientosConvenio.push({uid: generarUid(), ts: new Date().toISOString(), empresaId: e ? e.id : null,
+        empresa: e ? e.nombre : '', participante: p ? p.nombre : '', monto: monto, forma: forma,
+        firms: numN(item.conv && item.conv.firms), nota: nota || '', modo: 'pagar'});
+}
 function confirmarConvItem(mode) {
     const c = convItemEnCurso; if (!c) return;
     const plato = menuItems.find(x => x.id === c.platoId); if (!plato) return;
     const nota = (document.getElementById('conv-nota').value || '').trim();
+    const formaSel = document.getElementById('conv-forma');
+    const forma = formaSel ? formaSel.value : 'Banco Pichincha (BP)';
     let montoAhora = 0, montoSaldo = 0;
-    if (c.esFirma || mode === 'firma') {
-        mode = 'firma'; montoAhora = 0; montoSaldo = 0;
-    } else {
+    if (c.esFirma || mode === 'firma') { mode = 'firma'; montoAhora = 0; montoSaldo = 0; }
+    else {
         const n = parseFloat(document.getElementById('conv-monto').value);
         const monto = (isNaN(n) || n < 0) ? 0 : Math.round(n * 100) / 100;
         if (mode === 'pagar') montoAhora = monto; else montoSaldo = monto;
     }
     const item = {id: plato.id, nombre: plato.nombre, categoria: plato.categoria,
-        precio: montoAhora, convPrecio: c.precio, tiempo: plato.tiempo, cantidad: 1,
-        canal: 'convenio',
-        conv: {empresaId: c.empresaId, participanteId: c.participanteId, firms: c.firms,
-               excedente: c.excedente, montoAhora: montoAhora, montoSaldo: montoSaldo, nota: nota,
-               modo: mode, esFirma: c.esFirma}};
-    if (plato.categoria === 'almuerzos') { item.incluyeSopa = true; item.incluyeSegundo = true; item.sopaElegida = item.sopaElegida || ''; }
-    carritoActivo().push(item);
+        precio: montoAhora, convPrecio: c.precio, tiempo: plato.tiempo, cantidad: 1, canal: 'convenio',
+        conv: {empresaId: c.empresaId, participanteId: c.participanteId, firms: c.firms, excedente: c.excedente,
+               montoAhora: montoAhora, montoSaldo: montoSaldo, nota: nota, modo: mode, esFirma: c.esFirma, forma: forma}};
+    if (plato.categoria === 'almuerzos') {
+        item.incluyeSopa = true; item.incluyeSegundo = true; item.sopaElegida = item.sopaElegida || 'Encebollado';
+    }
     const e = empresas.find(x => x.id === c.empresaId);
     const p = e && (e.participantes || []).find(x => x.id === c.participanteId);
-    if (e && p) {
-        p.firmas = numN(p.firmas) + c.firms;
-        if (montoSaldo > 0) p.saldo = Math.round((numN(p.saldo) + montoSaldo) * 100) / 100;
-        if (nota) { p.notas = p.notas || []; p.notas.push({ts: new Date().toISOString(), monto: montoSaldo, modo: mode, nota: nota}); }
+    if (mode === 'firma') {
+        if (p) p.firmas = numN(p.firmas) + c.firms;
+        crearTicketConv(item, 0, 'Firma Convenio', 'firma', e, p);
+    } else if (mode === 'saldo') {
+        if (p) p.saldo = Math.round((numN(p.saldo) + montoSaldo) * 100) / 100;
+        if (p && nota) { p.notas = p.notas || []; p.notas.push({ts: new Date().toISOString(), monto: montoSaldo, modo: 'saldo', nota: nota}); }
+    } else {
+        if (p && montoAhora > 0) p.saldo = Math.max(0, Math.round((numN(p.saldo) - montoAhora) * 100) / 100);
+        crearTicketConv(item, montoAhora, forma, 'pagar', e, p);
+        registrarVentaConv(montoAhora, forma, item, e, p, nota);
     }
     cerrarConvItem();
-    renderConvParticipantes();
-    actualizarCarrito(); guardarEstado();
-    mostrarToast(mode === 'firma' ? '🍽 Firma registrada para el participante (+1).'
-        : (mode === 'pagar' ? `✅ Cobrado ahora $${montoAhora.toFixed(2)} en caja.`
-                             : `⏵ $${montoSaldo.toFixed(2)} anotado al saldo pendiente de fin de mes.`));
+    renderConvParticipantes(); actualizarVistaCocina(); actualizarReportes(); guardarEstado(); subirFirebase();
+    mostrarToast(mode === 'firma' ? '🍽 Firma física registrada (+1 firma).'
+        : (mode === 'pagar' ? `✅ Cobro de convenio $${montoAhora.toFixed(2)} (${forma}).`
+                             : `⏵ $${montoSaldo.toFixed(2)} anotado al saldo pendiente.`));
+}
+// Cobro pequeño del saldo del participante desde el panel de Convenios.
+function cobrarSaldoConv() {
+    const ctx = convParticipanteActual();
+    if (!ctx) { alert('Seleccione la empresa y el participante antes de cobrar.'); return; }
+    const {e, p} = ctx;
+    const n = parseFloat(document.getElementById('conv-cobro-monto').value);
+    if (isNaN(n) || n <= 0) { alert('Ingrese el monto a cobrar ahora.'); return; }
+    const tope = numN(p.saldo) > 0 ? numN(p.saldo) : n;
+    const monto = Math.round(Math.min(n, tope) * 100) / 100;
+    const forma = document.getElementById('conv-cobro-forma').value;
+    const nota = (document.getElementById('conv-cobro-nota').value || '').trim();
+    p.saldo = Math.max(0, Math.round((numN(p.saldo) - monto) * 100) / 100);
+    registrarVentaConv(monto, forma, {id: null, nombre: 'Saldo de convenio', categoria: 'convenio', cantidad: 1,
+        conv: {firms: 0, modo: 'saldo-pago'}}, e, p, nota);
+    document.getElementById('conv-cobro-monto').value = '';
+    document.getElementById('conv-cobro-nota').value = '';
+    renderConvParticipantes(); actualizarReportes(); guardarEstado(); subirFirebase();
+    mostrarToast(`✅ Cobro registrado $${monto.toFixed(2)} (${forma}).`);
+}
+function renderConvSummary() {
+    const el = document.getElementById('conv-summary'); if (!el) return;
+    const ctx = convParticipanteActual();
+    if (!ctx) { el.textContent = 'Seleccione empresa y participante.'; return; }
+    const {e, p} = ctx;
+    const saldo = numN(p.saldo);
+    el.innerHTML = `<strong>${p.nombre}</strong> · ${e.nombre}<br>` +
+        `✍️ Firmas del participante: <strong>${numN(p.firmas)}</strong><br>` +
+        `💰 Saldo pendiente: <strong style="color:${saldo > 0 ? 'var(--rojo)' : 'inherit'};">$${saldo.toFixed(2)}</strong>`;
+    const m = document.getElementById('conv-cobro-monto');
+    if (m && !m.value && saldo > 0) m.placeholder = saldo.toFixed(2);
 }
 function aplicarVentaConvenio(pedido) {
     let firms = 0, excedPend = 0, excedPago = 0, empresaId = null, participanteId = null;
@@ -5301,6 +5457,50 @@ function aplicarVentaConvenio(pedido) {
     pedido.excedentePagado = excedPago;
     pedido.empresaId = empresaId;
     pedido.participanteId = participanteId;
+}
+
+// ================= MÓDULO UBER: PEDIDO DIRECTO A COCINA (SIN CARRITO) · DEUDA SEMANAL BP =================
+let uberOrden = [];
+function agregarUberOrden(id) {
+    const p = menuItems.find(x => x.id === id);
+    if (!p || !p.activo || p.eliminado) return;
+    if (!platoHabilitadoUber(p)) { alert('Este plato no está habilitado para Uber.'); return; }
+    if (p.stock !== null && p.stock !== undefined && p.stock <= 0) { alert('Sin stock disponible de ' + nombreCorto(p.nombre)); return; }
+    const exist = uberOrden.find(x => x.id === id && x.categoria !== 'almuerzos');
+    if (exist) exist.cantidad++;
+    else uberOrden.push({id: p.id, nombre: p.nombre, categoria: p.categoria, precio: precioUberPlato(p),
+        cantidad: 1, canal: 'uber', tiempo: p.tiempo});
+    renderUberPanel();
+}
+function quitarUberItem(i) { uberOrden.splice(i, 1); renderUberPanel(); }
+function renderUberPanel() {
+    const lista = document.getElementById('uber-orden-lista'); if (!lista) return;
+    lista.innerHTML = uberOrden.length
+        ? uberOrden.map((it, i) => `<div class="uber-fila"><span>${it.cantidad}× ${nombreCorto(it.nombre)}</span><span>$${(numN(it.precio) * numN(it.cantidad)).toFixed(2)} <button class="btn-mini rojo" onclick="quitarUberItem(${i})">✕</button></span></div>`).join('')
+        : '<small style="color:var(--texto-claro);">Toque los platos habilitados de Uber para armar la comanda.</small>';
+    const total = uberOrden.reduce((s, it) => s + numN(it.precio) * numN(it.cantidad), 0);
+    const t = document.getElementById('uber-orden-total'); if (t) t.textContent = '$' + total.toFixed(2);
+}
+function enviarUberCocina() {
+    if (!uberOrden.length) { alert('Agregue al menos un plato al pedido Uber.'); return; }
+    if (!cajaAbierta()) { avisarCajaCerrada(); return; }
+    const items = uberOrden.map(it => ({...it}));
+    const total = items.reduce((s, it) => s + numN(it.precio) * numN(it.cantidad), 0);
+    const ped = {
+        num: numDiario++, gid: Date.now(), uid: generarUid(), canal: 'uber',
+        mesa: '🛵 Uber Eats · Para llevar', items: items, itemsCocina: items.filter(i => !i.esEmpaque),
+        subtotal: total, total: total, formaPago: 'Banco Pichincha', banco: 'Banco Pichincha',
+        pagos: [{forma: 'Banco Pichincha', monto: total, canal: 'uber'}],
+        pendiente_liquidacion: true, liquidado: false, deudaUber: true, estado: 'completada',
+        horaInicio: new Date(), horaFin: new Date(), despachos: {},
+        cajero: usuarioActual ? usuarioActual.inicial : '—', cajeroNombre: usuarioActual ? usuarioActual.nombre : '—'
+    };
+    pedidosCocina.push(ped);
+    historialVentas.push(ped);
+    uberOrden = []; renderUberPanel();
+    actualizarVistaCocina(); actualizarReportes(); guardarEstado(); subirFirebase();
+    abrirTicket(ped, 'ticket');
+    mostrarToast('🛵 Comanda Uber enviada a cocina y marcada en deuda BP (Banco Pichincha).');
 }
 
 // ================= FOTOS DE PLATOS: COMPRESIÓN CANVAS 150×150 WEP 0.7 =================
