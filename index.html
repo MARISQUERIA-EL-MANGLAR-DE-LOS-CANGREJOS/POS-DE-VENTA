@@ -71,6 +71,25 @@ body{background:var(--fondo);color:var(--texto);height:100vh;overflow:hidden;ove
 .stock-badge{font-size:.68rem;font-weight:bold;border-radius:6px;padding:1px 6px;margin-left:6px;display:inline-block;white-space:nowrap;}
 .stock-badge.ok{background:#ecfdf5;color:#047857;}
 .stock-badge.bajo{background:#fef2f2;color:#b91c1c;}
+.menu-titulo{font-size:1.02rem;margin:0 0 8px;}
+.cat-grid{gap:8px;margin-bottom:12px;}
+.btn-cat{padding:8px 6px;}
+.btn-cat span{font-size:1.15rem;}
+@media (max-width:820px){
+  .caja-layout{flex-direction:column;}
+  .menu{width:100%;padding:10px;}
+  .carrito{width:100%;border-left:none;}
+  .canal-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px;}
+  .canal-tab{padding:6px 4px;font-size:.68rem;border-width:1px;border-radius:8px;text-align:center;}
+  .cat-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;}
+  .btn-cat{padding:6px 4px;font-size:.68rem;}
+  .btn-cat span{font-size:1rem;}
+  .menu-buscar{padding:8px 10px;font-size:.84rem;margin-bottom:8px;}
+  .panel-mini{padding:8px;}
+}
+@media (max-width:520px){
+  .canal-tabs{grid-template-columns:1fr;}
+}
 
 /* CARRITO */
 .carrito-head{padding:15px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -379,6 +398,43 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .saldo-pend{color:var(--rojo);font-weight:bold;}
 .ok-pagado{color:var(--verde);font-weight:bold;}
 .mesa-tiempo{font-size:.68rem;color:var(--texto-claro);}
+
+/* ===== Módulos nuevos: canales, búsqueda, fotos, KDS voz, arqueo ===== */
+.canal-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;}
+.canal-tab{border:2px solid var(--borde);background:white;border-radius:10px;padding:8px 12px;font-weight:bold;font-size:.82rem;cursor:pointer;color:var(--texto);}
+.canal-tab.activo-salon{background:var(--azul);color:white;border-color:var(--azul);}
+.canal-tab.activo-uber{background:#111827;color:#6ee7b7;border-color:#111827;}
+.canal-tab.activo-conv{background:#7c3aed;color:white;border-color:#7c3aed;}
+.menu-buscar{width:100%;padding:10px 12px;border:2px solid var(--borde);border-radius:10px;font-size:.92rem;margin-bottom:12px;background:#fff;}
+.menu-buscar:focus{outline:none;border-color:var(--azul);}
+.plato-foto{width:100%;height:84px;object-fit:cover;border-radius:8px;margin-bottom:6px;background:var(--fondo);}
+.fila-sinmesa{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;}
+.toggle-sinmesa{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--borde);border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:bold;cursor:pointer;}
+.toggle-sinmesa.on{background:#ecfdf5;border-color:#6ee7b7;color:var(--verde);}
+.kds-audio-box{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.chip-audio-activo{display:inline-flex;align-items:center;gap:6px;background:#ecfdf5;border:1px solid #6ee7b7;color:#047857;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:bold;}
+.btn-despacho-total{width:100%;background:var(--verde);color:#fff;border:none;padding:10px;border-radius:8px;cursor:pointer;font-weight:bold;margin-bottom:6px;font-size:.85rem;}
+.tkt-badge-canal{display:inline-block;font-size:.66rem;font-weight:bold;border-radius:6px;padding:2px 7px;margin-left:6px;}
+.tkt-badge-canal.uber{background:#111827;color:#6ee7b7;}
+.tkt-badge-canal.conv{background:#f3e8ff;color:#7c3aed;}
+.tkt-badge-espera{display:inline-block;font-size:.66rem;font-weight:bold;border-radius:6px;padding:2px 7px;background:#fef3c7;color:#92400e;margin-left:6px;}
+.formula-arqueo{background:linear-gradient(135deg,#ecfdf5,#eff6ff);border:1px solid #a7f3d0;border-radius:12px;padding:14px;margin:10px 0;}
+.formula-arqueo .formula{font-family:ui-monospace,monospace;font-size:.86rem;background:#fff;border:1px dashed var(--borde);border-radius:8px;padding:8px 10px;margin:8px 0;line-height:1.6;}
+.arqueo-fila{display:flex;justify-content:space-between;padding:5px 0;font-size:.88rem;border-bottom:1px dashed var(--borde);flex-wrap:wrap;gap:6px;}
+.empresa-card{border:1px solid var(--borde);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff;}
+.participante-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px dashed var(--borde);font-size:.84rem;flex-wrap:wrap;}
+.conv-opcion{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.conv-opcion .grupo{display:flex;flex-direction:column;gap:4px;margin:6px 0;}
+.conv-opcion .grupo label{font-size:.82rem;font-weight:600;color:var(--texto-claro);}
+.conv-opcion .grupo input{padding:8px 10px;border:1px solid var(--borde);border-radius:10px;font-size:.95rem;background:#fff;min-width:0;}
+.foto-mini{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--borde);vertical-align:middle;}
+.lista-espera{margin-top:8px;}
+.badge-canal-chip{display:inline-block;font-size:.68rem;font-weight:bold;border-radius:999px;padding:2px 8px;margin-left:6px;}
+.badge-canal-chip.uber{background:#111827;color:#6ee7b7;}
+.badge-canal-chip.conv{background:#f3e8ff;color:#7c3aed;}
+.badge-canal-chip.salon{background:#eff6ff;color:var(--azul);}
+.margen-bajo{color:var(--rojo);font-weight:bold;}
+.margen-bueno{color:var(--verde);font-weight:bold;}
 @media print{
   body *{visibility:hidden;}
   #ticket-print,#ticket-print *{visibility:visible;}
@@ -397,9 +453,9 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
     <h2>🦀 El Manglar de los Cangrejos</h2>
     <p>Inicie sesión</p>
     <div class="grid-roles">
-        <button onclick="seleccionarRol('Admin')" class="btn-rol"><span>💻</span>Administrador</button>
-        <button onclick="seleccionarRol('Salon')" class="btn-rol"><span>🏪</span>Team Salón</button>
-        <button onclick="seleccionarRol('Cocina')" class="btn-rol"><span>🍳</span>Team Cocina</button>
+        <button id="btn-login-admin" onclick="seleccionarRol('Admin')" class="btn-rol"><span>💻</span>Administrador</button>
+        <button id="btn-login-salon" onclick="seleccionarRol('Salon')" class="btn-rol"><span>🏪</span>Team Salón</button>
+        <button id="btn-login-cocina" onclick="seleccionarRol('Cocina')" class="btn-rol"><span>🍳</span>Team Cocina</button>
     </div>
 
     <div id="modal-pin" class="modal-pin">
@@ -434,31 +490,30 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
     <div id="caja" class="vista activa">
         <div class="caja-layout">
             <div class="menu">
-                <h3 style="margin-bottom:15px;">📋 Menú</h3>
+                <div class="canal-tabs">
+                    <button id="ch-salon" class="canal-tab activo-salon" onclick="setCajaCanal('salon')">🏪 Salón / Llevar</button>
+                    <button id="ch-uber" class="canal-tab" onclick="setCajaCanal('uber')">🛵 Caja Uber Eats</button>
+                    <button id="ch-conv" class="canal-tab" onclick="setCajaCanal('convenio')">🏢 Caja Convenios</button>
+                </div>
+                <h3 class="menu-titulo">📋 Menú</h3>
+                <input id="menu-buscar" class="menu-buscar" placeholder="🔎 Buscar plato…" oninput="filtrarMenu(this.value)" autocomplete="off">
+                <div id="panel-conv-caja" class="panel-mini oculto">
+                    <strong>🏢 Convenio empresarial</strong>
+                    <div class="grupo"><label>Empresa:</label><select id="conv-empresa" onchange="renderConvParticipantes()"></select></div>
+                    <div class="grupo"><label>Participante (firma):</label><select id="conv-participante"></select></div>
+                    <small style="font-size:.74rem;color:var(--texto-claro);">Al tocar un plato: almuerzo = +1 firma ($0.00); a la carta calcula firmas y diferencia.</small>
+                </div>
                 <div id="cats" class="cat-grid"></div>
                 <div id="platos" class="platos-grid"></div>
-
-                <details class="acordeon" style="margin-top:16px;">
-                    <summary>💸 Registrar Egreso de Caja (descripción obligatoria)</summary>
-                    <div class="acordeon-cuerpo">
-                        <div class="grupo"><label>Descripción del egreso:</label><input type="text" id="eg-desc" placeholder="Ej: Compra de gas, mariscos de emergencia"></div>
-                        <div class="grupo"><label>Monto ($):</label><input type="number" id="eg-monto" step="0.01" min="0" placeholder="0.00"></div>
-                        <button class="btn btn-rojo" onclick="registrarGastoCaja()">Registrar Egreso</button>
-                        <div id="lista-gastos-caja" style="margin-top:10px;font-size:.85rem;"></div>
-                    </div>
-                </details>
-
-                <details class="acordeon" style="margin-top:12px;">
-                    <summary>🪑 Estado de Mesas</summary>
-                    <div class="acordeon-cuerpo"><div id="mesas-estado" class="mesa-status"></div></div>
-                </details>
-
                 </div>
             <div class="carrito">
                 <div class="carrito-head">
                     <h3>🛒 Pedido</h3>
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                         <span class="firma-chip" id="firma-chip">👤 Sin firma</span>
+                    </div>
+                    <div class="fila-sinmesa">
+                        <span id="canal-chip-carrito" class="badge-canal-chip salon">🏪 Salón</span>
                     </div>
                     <div class="cuenta-tabs">
                         <button class="cuenta-tab activa" id="ctab0" onclick="setCuenta(0)">Cuenta A (0)</button>
@@ -502,11 +557,9 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
             <button id="btn-cocina-inicio" class="btn btn-gris" style="display:none;" onclick="volverAlInicio()">🏠 Volver a Inicio (Selección de Equipo)</button>
             <h2 style="margin-bottom:16px;">🍳 Comandas en Preparación</h2>
 
-            <div class="panel-lote">
-                <h3>🍲 Producción en Lote — Platos Duplicados en Cola</h3>
-                <div class="lote-badges" id="lote-badges">
-                    <span style="color:var(--texto-claro);font-size:.85rem;">Sin platos duplicados en cola</span>
-                </div>
+            <div class="panel-lote" id="panel-lote" style="display:none;">
+                <h3>🍲 Producción en Lote — Platos repetidos en cola</h3>
+                <div class="lote-badges" id="lote-badges"></div>
             </div>
 
             <h3 style="margin:8px 0 10px;">Cola de Comandas (FIFO)</h3>
@@ -534,6 +587,38 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                         <div class="tarjeta" style="border-left-color:var(--rojo);"><h3>Gastos del Día</h3><div class="valor" id="r-gastos">$0.00</div></div>
                         <div class="tarjeta" style="border-left-color:var(--verde);"><h3>Utilidad Real (Brutos - Gastos)</h3><div class="valor" id="r-utilidad">$0.00</div></div>
                     </div>
+                    <div class="formula-arqueo">
+                        <strong>💵 Efectivo Real en la Gaveta (solo dinero físico)</strong>
+                        <div class="formula">Efectivo Real en Gaveta = Fondo Inicial + Ventas en Efectivo − Gastos / Egresos del Día</div>
+                        <div class="arqueo-fila"><span>Ventas brutas totales</span><strong id="aq-brutos">$0.00</strong></div>
+                        <div class="arqueo-fila"><span>Total bancos / electrónico (no va en gaveta)</span><strong id="aq-electronico" style="color:var(--azul);">$0.00</strong></div>
+                        <div class="arqueo-fila"><span>Ventas en efectivo</span><strong id="aq-efectivo-ventas" style="color:var(--verde);">$0.00</strong></div>
+                        <div class="arqueo-fila"><span>Fondo inicial de caja</span><strong id="aq-fondo">$0.00</strong></div>
+                        <div class="arqueo-fila"><span>Egresos en efectivo del día</span><strong id="aq-egresos" style="color:var(--rojo);">-$0.00</strong></div>
+                        <div class="arqueo-fila" style="border-top:2px solid var(--verde);font-size:1rem;"><span><strong>Efectivo Real en Gaveta</strong></span><strong id="aq-real" class="margen-bueno">$0.00</strong></div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="acordeon">
+                <summary>🛵 Uber Eats — Liquidación y Rendimiento</summary>
+                <div class="acordeon-cuerpo">
+                    <button class="btn btn-verde" style="width:100%;margin-bottom:10px;" onclick="abrirLiquidacionUber()">💰 Registrar Pago Semanal Uber</button>
+                    <div id="reporte-uber" class="panel-mini"><p style="color:var(--texto-claro);font-size:.85rem;">Sin ventas Uber registradas.</p></div>
+                </div>
+            </details>
+
+            <details class="acordeon">
+                <summary>🏢 Convenios — Firmas, Saldos y Participantes</summary>
+                <div class="acordeon-cuerpo">
+                    <div id="reporte-conv" class="panel-mini"><p style="color:var(--texto-claro);font-size:.85rem;">Sin empresas de convenio registradas.</p></div>
+                </div>
+            </details>
+
+            <details class="acordeon">
+                <summary>📈 Estrategia — Ticket Promedio por Canal y Rentabilidad por Plato</summary>
+                <div class="acordeon-cuerpo">
+                    <div id="reporte-estrategia" class="panel-mini"></div>
                 </div>
             </details>
 
@@ -547,6 +632,23 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                         <div class="tarjeta"><h3>Deuna!</h3><div class="valor" id="r-b-deuna">$0.00</div></div>
                         <div class="tarjeta" style="border-left-color:var(--azul);"><h3>Tarjeta (Crédito/Débito)</h3><div class="valor" id="r-b-tarjeta">$0.00</div></div>
                     </div>
+                </div>
+            </details>
+
+            <details class="acordeon">
+                <summary>💵 Desglose Financiero del Día (Bruto / Neto Real / Medios de pago)</summary>
+                <div class="acordeon-cuerpo">
+                    <div class="arqueo-fila"><span>Valor bruto (todas las ventas, cualquier medio de pago)</span><strong id="fin-bruto">$0.00</strong></div>
+                    <div class="arqueo-fila"><span>Gastos / egresos operativos del día</span><strong id="fin-gastos" style="color:var(--rojo);">-$0.00</strong></div>
+                    <div class="arqueo-fila" style="border-top:2px solid var(--verde);font-weight:bold;"><span>Neto real (bruto − gastos, en cualquier medio)</span><strong id="fin-neto" style="color:var(--verde);">$0.00</strong></div>
+                    <hr style="border:none;border-top:1px dashed var(--borde);margin:8px 0;">
+                    <div class="arqueo-fila"><span>💵 Efectivo</span><strong id="fin-efectivo">$0.00</strong></div>
+                    <div class="arqueo-fila"><span>🏦 Banco Pichincha (BP)</span><strong id="fin-pichincha">$0.00</strong></div>
+                    <div class="arqueo-fila"><span>🏦 Banco Guayaquil (BG)</span><strong id="fin-guayaquil">$0.00</strong></div>
+                    <div class="arqueo-fila"><span>🏦 Produbanco</span><strong id="fin-produbanco">$0.00</strong></div>
+                    <div class="arqueo-fila"><span>📲 Deuna!</span><strong id="fin-deuna">$0.00</strong></div>
+                    <div class="arqueo-fila"><span>💳 Tarjeta (crédito/débito)</span><strong id="fin-tarjeta">$0.00</strong></div>
+                    <div class="arqueo-fila"><span>🏧 Transferencia</span><strong id="fin-transf">$0.00</strong></div>
                 </div>
             </details>
 
@@ -651,7 +753,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
             <details class="acordeon">
                 <summary>📋 Historial de Ventas</summary>
                 <div class="acordeon-cuerpo">
-                    <input id="hist-buscar" class="filtro-periodo" style="width:100%;margin-bottom:10px;padding:9px;" placeholder="🔎 Buscar por #, GID, plato, mesa o cajero…" oninput="renderHistorial()">
+                    <input id="hist-buscar" class="filtro-periodo" style="width:100%;margin-bottom:10px;padding:9px;" placeholder="🔎 Buscar por # de ticket, plato, mesa o cajero…" oninput="renderHistorial()">
                     <div id="historial"></div>
                 </div>
             </details>
@@ -717,6 +819,9 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                             <div class="grupo"><label>Nombre del plato:</label><input type="text" id="np-nombre" placeholder="Ej: Ceviche de camarón especial"></div>
                             <div class="grupo"><label>Precio ($):</label><input type="number" id="np-precio" min="0" step="0.01" placeholder="0.00"></div>
                             <div class="grupo"><label>Tiempo sugerido (min):</label><input type="number" id="np-tiempo" min="1" step="1" value="10"></div>
+                            <div class="grupo"><label>📷 Foto del plato (se comprime a 150×150 WebP, &lt;8 KB):</label><input type="file" id="np-foto" accept="image/*" onchange="prepararFotoNuevoPlato(this)"></div>
+                            <div id="np-foto-preview" style="margin-bottom:8px;"></div>
+                            <div class="grupo"><label>🛵 Precio Uber Eats (opcional; habilita el plato en Caja Uber):</label><input type="number" id="np-precio-uber" min="0" step="0.01" placeholder="0.00 = no se vende por Uber"></div>
                             <button class="btn btn-verde" style="width:100%;" onclick="agregarPlato()">Agregar al Menú</button>
                         </div>
                         <div id="menu-admin-list"></div>
@@ -788,7 +893,9 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                             <input type="number" id="t-segundo" min="1" max="30" step="1" value="5">
                         </div>
                         <div class="grupo">
-                            <label class="toggle" style="font-weight:bold;"><input type="checkbox" id="kds-sonido" checked> 🔔 Sonido al recibir una comanda nueva</label>
+                            <label>🔊 Volumen de la alarma y voz de cocina (independiente del volumen del dispositivo): <strong id="kds-vol-texto">2.0×</strong></label>
+                            <input type="range" id="kds-volumen" min="1" max="3" step="0.1" value="2" style="width:100%;" oninput="actualizarVolumenLive(this.value)">
+                            <small>Alarma fuerte automática en cada comanda; siempre activa en el turno de Cocina.</small>
                         </div>
                         <button onclick="guardarKds()" class="btn btn-azul" style="width:100%;">💾 Guardar Configuración de Cocina</button>
                     </div>
@@ -806,6 +913,16 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                             <div class="exenta-check" id="exentas-list"></div>
                         </div>
                         <button onclick="guardarEmpaque()" class="btn btn-azul" style="width:100%;">💾 Guardar Parámetros de Empaque</button>
+                    </div>
+                </details>
+
+                <details class="acordeon">
+                    <summary>🪑 Mesa / Consumo rápido</summary>
+                    <div class="acordeon-cuerpo">
+                        <div class="grupo">
+                            <label class="toggle" style="font-weight:bold;"><input type="checkbox" id="ajuste-sinmesa" onchange="guardarAjusteSinMesa(this.checked)"> 🪑 Selección de Mesa activada (OFF = Consumo rápido / para llevar sin mesa)</label>
+                        </div>
+                        <small style="font-size:.78rem;color:var(--texto-claro);">Este ajuste se guarda en el equipo y persiste entre turnos. En caja solo aparecen las mesas cuando está activado.</small>
                     </div>
                 </details>
 
@@ -897,6 +1014,27 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                             <button onclick="agregarCliente()" class="btn btn-verde" style="width:100%;">➕ Registrar cliente frecuente</button>
                         </div>
                         <div id="lista-clientes"></div>
+                    </div>
+                </details>
+
+                <details class="acordeon">
+                    <summary>🛵 Tarifas Uber Eats (precios diferenciados por plato)</summary>
+                    <div class="acordeon-cuerpo">
+                        <p style="font-size:.82rem;color:var(--texto-claro);margin-bottom:10px;">Marque los platos que se venden por Uber Eats y asigne su precio Uber. En la Caja Uber solo aparecen esos platos con su precio Uber; esas ventas <strong>no suman efectivo de gaveta</strong> y quedan pendientes de liquidación semanal.</p>
+                        <div id="lista-uber-tarifas"></div>
+                    </div>
+                </details>
+
+                <details class="acordeon">
+                    <summary>🏢 Convenios Empresariales (firmas y saldos)</summary>
+                    <div class="acordeon-cuerpo">
+                        <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
+                            <strong>➕ Crear empresa de convenio</strong>
+                            <div class="grupo"><label>Nombre de la empresa:</label><input type="text" id="emp-nombre-cnv" placeholder="Ej: Policía Nacional / Municipio"></div>
+                            <div class="grupo"><label>Valor de 1 firma ($):</label><input type="number" id="emp-valor-firma" min="0" step="0.01" value="3.00" placeholder="Ej: 3.00"></div>
+                            <button class="btn btn-verde" style="width:100%;" onclick="agregarEmpresaConv()">➕ Registrar empresa</button>
+                        </div>
+                        <div id="lista-empresas-conv"></div>
                     </div>
                 </details>
 
@@ -1118,6 +1256,55 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
     </div>
 </div>
 
+<!-- MODAL DECISIÓN PENDIENTE: ENVIAR A COCINA O RETENER EN ESPERA -->
+<div id="modal-pendiente-decision" class="modal-fondo">
+    <div class="modal-box">
+        <div class="modal-head"><h3>⏳ Guardar Cuenta Pendiente</h3><button onclick="cerrarPendienteDecision()" class="btn-cerrar">&times;</button></div>
+        <p style="font-size:.86rem;color:var(--texto-claro);margin-bottom:12px;">¿La cuenta se envía de inmediato a cocina o se retiene en espera de confirmación?</p>
+        <div class="conv-opcion">
+            <button class="btn btn-verde" onclick="decidirPendiente(true)">🍳 Enviar Comanda a Cocina<br><small style="font-weight:normal;">Se cobra después, pero cocina empieza a prepararla ya.</small></button>
+            <button class="btn btn-gris" onclick="decidirPendiente(false)">⏸ Esperar (No enviar a cocina todavía)<br><small style="font-weight:normal;">Queda en "En espera de confirmación"; no ocupa cocina ni insumos hasta confirmar.</small></button>
+            <button class="btn btn-gris" onclick="cerrarPendienteDecision()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VENTA DE CONVENIO: firma física registrada digitalmente + saldo pendiente / cobro ahora con nota -->
+<div id="modal-conv-item" class="modal-fondo">
+    <div class="modal-box">
+        <div class="modal-head"><h3 id="conv-item-titulo">Venta de Convenio</h3><button onclick="cerrarConvItem()" class="btn-cerrar">&times;</button></div>
+        <div id="conv-item-detalle" style="font-size:.88rem;"></div>
+        <div class="conv-opcion">
+            <div class="grupo" id="conv-fila-monto">
+                <label>Monto del valor pendiente / a cobrar ahora ($):</label>
+                <input type="number" id="conv-monto" step="0.01" min="0" placeholder="0.00">
+            </div>
+            <div class="grupo">
+                <label>Observación opcional (motivo del saldo o del cobro):</label>
+                <input type="text" id="conv-nota" maxlength="90" placeholder="Ej: Almuerzo + gaseosa; pendiente para fin de mes">
+            </div>
+            <button class="btn btn-verde" id="conv-btn-firma" style="display:none;" onclick="confirmarConvItem('firma')">🍽 Registrar firma física (+1 firma · almuerzo/desayuno · $0.00)</button>
+            <button class="btn btn-gris" id="conv-btn-saldo" onclick="confirmarConvItem('saldo')">⏵ Dejar el valor en saldo pendiente (cobro de fin de mes)</button>
+            <button class="btn btn-verde" id="conv-btn-pagar-ahora" onclick="confirmarConvItem('pagar')">✅ Cobrar ahora el valor indicado</button>
+            <button class="btn btn-gris" onclick="cerrarConvItem()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL LIQUIDACIÓN SEMANAL UBER -->
+<div id="modal-uber-liquid" class="modal-fondo">
+    <div class="modal-box">
+        <div class="modal-head"><h3>💰 Registrar Pago Semanal Uber</h3><button onclick="cerrarLiquidacionUber()" class="btn-cerrar">&times;</button></div>
+        <div id="uber-liquid-resumen" style="font-size:.86rem;margin-bottom:10px;"></div>
+        <div class="grupo"><label>Monto NETO real recibido en cuenta bancaria ($):</label><input type="number" id="uber-liquid-neto" step="0.01" min="0" placeholder="0.00"></div>
+        <div class="grupo"><label>Cuenta / banco de destino:</label>
+            <select id="uber-liquid-banco"><option>Banco Pichincha</option><option>Banco Guayaquil</option><option>Produbanco</option><option>Otro / transferencia</option></select>
+        </div>
+        <button class="btn btn-verde" style="width:100%;" onclick="confirmarLiquidacionUber()">✅ Confirmar liquidación semanal</button>
+        <button class="btn btn-gris" style="width:100%;margin-top:8px;" onclick="cerrarLiquidacionUber()">Cancelar</button>
+    </div>
+</div>
+
 <script>
 // ================= DATOS MAESTROS =================
 let CATEGORIAS = [
@@ -1327,13 +1514,34 @@ let pendientes = [];          // cuentas guardadas para cobrar después (botón 
 let horarioPrecios = {almuerzoDia:null, almuerzoNoche:null, nocheRecargo:0, feriadoRecargo:0, feriados:[]};
 let ticketEnCurso = null;    // último pedido para reimprimir
 let ajustesImpresion = {auto: true, copias: 1};
-let sonidoComanda = true;
+let sonidoComanda = true;             // el sonido de cocina es automático y no se puede desactivar
+let volumenAlarma = 2;                // multiplicador fuerte (1.0 – 3.0), independiente del volumen del equipo
+let pendientesEliminados = {};        // tumbas de cuentas pendientes borradas: evitan que revivan por sincronización
+
+// ===== Directrices nuevas: canales, Uber, Convenios, fotos, arqueo, KDS voz =====
+let cajaCanal = 'salon';              // salon | uber | convenio
+let sinMesaMode = false;              // Cobrar sin mesa / consumo rápido
+let preciosUber = {};                // platoId -> precio Uber diferenciado
+let fotosPlato = {};                  // platoId -> dataURL WebP comprimida
+let empresas = [];                    // convenios: {id,nombre,valorFirma,participantes:[{id,nombre,firmas,saldo}],historial:[]}
+let uberLiquidaciones = [];           // cortes semanales Uber {ts,neto,bruto,comision,banco,gids}
+let movimientosConvenio = [];         // ingresos de cobro mensual de convenios
+let busquedaMenu = '';
+let audioKdsActivo = false;
+let pendientePrevio = null;           // items del modal de decisión de pendiente
+let contextoBatchDespacho = null;     // gid en despacho total por comanda
+let convSeleccion = {empresaId: null, participanteId: null};
+let convItemEnCurso = null;
+let fotoNuevoPlato = null;
+let supresionLocalGuardado = false;
+let uidVentaSec = 0;
+let pendienteReferencia = null;
 
 function exenta(categoria) { return exentasEmpaque.includes(categoria); }
 
 function guardarEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || ''}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     const datos = {
         ventas: historialVentas,
         gastos: gastos,
@@ -1364,9 +1572,18 @@ function guardarEstado() {
         caja: caja,
         horario: horarioPrecios,
         impresion: ajustesImpresion,
-        sonido: sonidoComanda
+        sonido: true,
+        volumen: volumenAlarma,
+        pendEliminados: pendientesEliminados,
+        canal: cajaCanal,
+        sinMesa: sinMesaMode,
+        preciosUber: preciosUber,
+        fotosPlato: fotosPlato,
+        empresas: empresas,
+        uberLiquidaciones: uberLiquidaciones,
+        movimientosConvenio: movimientosConvenio
     };
-    try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {}
+    if (!supresionLocalGuardado) { try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {} }
     subirFirebase();
 }
 
@@ -1377,7 +1594,9 @@ function cargarEstado() {
             historialVentas = d.ventas || [];
             gastos = d.gastos || [];
             if (Array.isArray(d.pedidos)) pedidosCocina = d.pedidos;
-            if (Array.isArray(d.pendientes)) pendientes = d.pendientes;
+            if (d.pendEliminados && typeof d.pendEliminados === 'object') pendientesEliminados = d.pendEliminados;
+            if (Array.isArray(d.pendientes)) pendientes = d.pendientes.filter(p => p && !pendientesEliminados[p.id] && !pendientesEliminados[p.gid]);
+            if (typeof d.volumen === 'number' && d.volumen >= 1) volumenAlarma = d.volumen;
             if (Array.isArray(d.cerrados)) d.cerrados.forEach(g => cerradosGids.add(g));
             if (d.ajustes) {
                 tiempoLimiteAmarillo = d.ajustes.amarillo || 10;
@@ -1423,7 +1642,14 @@ function cargarEstado() {
             if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
             if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
             if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = mergeArrById(CATEGORIAS, d.categorias);
-            if (typeof d.sonido === 'boolean') sonidoComanda = d.sonido;
+            sonidoComanda = true; // el sonido de cocina siempre activo
+            if (d.preciosUber && typeof d.preciosUber === 'object') preciosUber = Object.assign({}, d.preciosUber);
+            if (d.fotosPlato && typeof d.fotosPlato === 'object') fotosPlato = Object.assign({}, d.fotosPlato);
+            if (Array.isArray(d.empresas)) empresas = d.empresas;
+            if (Array.isArray(d.uberLiquidaciones)) uberLiquidaciones = d.uberLiquidaciones;
+            if (Array.isArray(d.movimientosConvenio)) movimientosConvenio = d.movimientosConvenio;
+            if (typeof d.canal === 'string' && ['salon','uber','convenio'].includes(d.canal)) cajaCanal = d.canal;
+            if (typeof d.sinMesa === 'boolean') sinMesaMode = d.sinMesa;
         }
     } catch(e) {}
     try { historialJornadas = JSON.parse(localStorage.getItem(LS_JORNADAS)) || []; } catch(e) {}
@@ -1546,16 +1772,18 @@ function iniciarPanelDiagnostico() {
 }
 function snapshotEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || ''}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     return {
         ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
         pedidos: dedupePorGid(pedidosCocina.filter(p => p && !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid))), cerradosGids: [...cerradosGids],
         gid: idGlobal, num: numDiario,
         ajustes: {amarillo: tiempoLimiteAmarillo, rojo: tiempoLimiteRojo, lote: loteHabilitado, empq: valorEmpaque, exentas: exentasEmpaque},
-        insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes, pendientes: pendientes, menuDia: menuDia,
+        insumos: insumos, recetas: recetas, proveedores: proveedores, clientes: clientes, pendientes: pendientes, pendEliminados: pendientesEliminados, menuDia: menuDia,
         menuDiaBasura: menuDiaBasura, preciosAlmuerzo: preciosAlmuerzo,
-        caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: sonidoComanda, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca
+        caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: true, volumen: volumenAlarma, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca,
+        canal: cajaCanal, sinMesa: sinMesaMode, preciosUber: preciosUber, fotosPlato: fotosPlato,
+        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio
     };
 }
 function fetchConTimeout(url, opts, ms) {
@@ -1577,6 +1805,8 @@ async function fusionarRemotosAntesDeSubir() {
         const d = await res.json();
         if (!d) return;
         if (Array.isArray(d.cerradosGids)) d.cerradosGids.forEach(g => cerradosGids.add(g));
+        if (d.pendEliminados && typeof d.pendEliminados === 'object') Object.assign(pendientesEliminados, d.pendEliminados);
+        if (Array.isArray(d.pendientes)) pendientes = pendientes.filter(p => p && !pendientesEliminados[p.id] && !pendientesEliminados[p.gid]);
         if (Array.isArray(d.pedidos)) {
             pedidosCocina = d.pedidos.length ? mergePedidosRemotos(d.pedidos, pedidosCocina) : [];
             purgarCola();
@@ -1627,18 +1857,19 @@ async function subirFirebase() {
     }
 }
 function actualizarEstadoSync(ok, msg) {
+    // Indicador silencioso: solo cambia el punto de la barra superior; sin alertas, toasts ni modales al conectar/desconectar.
     const el = document.getElementById('sync-status');
     if (!el) return;
     el.title = 'Firebase: ' + FIREBASE_URL + '/caja-cocina/estado.json';
     if (ok === null) {
         el.style.background = '#455a64'; el.style.color = '#e0f2f1';
-        el.textContent = '⋯ Conectando…';
+        el.textContent = '⋯';
     } else if (ok) {
         el.style.background = '#1b5e20'; el.style.color = '#c8f7cd';
-        el.textContent = '☁ Nube OK ' + APP_VERSION;
+        el.textContent = '✅';
     } else {
         el.style.background = '#b71c1c'; el.style.color = '#ffe0e0';
-        el.textContent = '⚠ ' + (msg || 'sin conexión con Firebase');
+        el.textContent = '⚠';
     }
 }
 let pollBusy = false;
@@ -1701,10 +1932,13 @@ function aplicarMenuCfgRemoto(cfg) {
         const id = parseInt(idStr, 10);
         const p = menuItems.find(x => x.id === id);
         if (!p) {
-            nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || ''});
-            return;
+            nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || '', foto:c.foto || '', precioUber:(typeof c.precioUber === 'number' ? c.precioUber : null), habilitadoUber:!!c.habilitadoUber});
+        } else {
+            ['categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo','foto','precioUber','habilitadoUber'].forEach(k => { if (c[k] !== undefined && p[k] === undefined) p[k] = c[k]; });
+            if (c.foto) { p.foto = c.foto; fotosPlato[id] = c.foto; }
+            if (typeof c.precioUber === 'number') { p.precioUber = c.precioUber; preciosUber[id] = c.precioUber; }
+            if (typeof c.habilitadoUber === 'boolean') p.habilitadoUber = c.habilitadoUber;
         }
-        ['categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo'].forEach(k => { if (p[k] === undefined && c[k] !== undefined) p[k] = c[k]; });
     });
     if (nuevos.length) menuItems = menuItems.concat(nuevos);
 }
@@ -1796,7 +2030,7 @@ function aplicarRemoto(d) {
             resetMarca = Number(d.resetTs);
             activarBloqueoRemoto(9000);
             historialVentas = [];
-    menuDiaBasura = {sopas: [], segundos: []}; gastos = []; pedidosCocina = []; historialJornadas = []; pendientes = [];
+    menuDiaBasura = {sopas: [], segundos: []}; gastos = []; pedidosCocina = []; historialJornadas = []; pendientes = []; pendientesEliminados = {};
             caja = null; cerradosGids.clear(); numDiario = 1;
             try { localStorage.removeItem(LS_JORNADAS); } catch(e) {}
         }
@@ -1807,7 +2041,11 @@ function aplicarRemoto(d) {
         if (!esReset && Array.isArray(d.gastos)) gastos = d.gastos;
         if (!esReset && Array.isArray(d.pedidos)) {
             pedidosCocina = hayPedidos ? mergePedidosRemotos(d.pedidos, pedidosCocina) : [];
-            if (Array.isArray(d.pendientes)) pendientes = pendientes.concat(d.pendientes.filter(p => p && !pendientes.some(x => x.id === p.id)));
+            if (Array.isArray(d.pendientes)) {
+                pendientes = pendientes.concat(d.pendientes.filter(p => p
+                    && !pendientesEliminados[p.id] && !pendientesEliminados[p.gid]
+                    && !pendientes.some(x => x.id === p.id)));
+            }
             purgarCola();
         }
         if (!esReset) historialVentas.forEach(v => { if (cerradosGids.has(v.gid) && !v.horaFin) v.horaFin = new Date().toISOString(); });
@@ -1846,7 +2084,15 @@ function aplicarRemoto(d) {
         if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
         if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
         if (Array.isArray(d.categorias) && d.categorias.length) CATEGORIAS = mergeArrById(CATEGORIAS, d.categorias);
-        if (typeof d.sonido === 'boolean') sonidoComanda = d.sonido;
+        sonidoComanda = true;
+        if (typeof d.volumen === 'number' && d.volumen >= 1) volumenAlarma = d.volumen;
+        if (d.pendEliminados && typeof d.pendEliminados === 'object') pendientesEliminados = Object.assign({}, pendientesEliminados, d.pendEliminados);
+        if (d.preciosUber && typeof d.preciosUber === 'object') preciosUber = Object.assign({}, preciosUber, d.preciosUber);
+        if (d.fotosPlato && typeof d.fotosPlato === 'object') fotosPlato = Object.assign({}, fotosPlato, d.fotosPlato);
+        if (Array.isArray(d.empresas)) empresas = mergeArrById(empresas, d.empresas, 'id');
+        if (Array.isArray(d.uberLiquidaciones)) uberLiquidaciones = mergeArrById(uberLiquidaciones, d.uberLiquidaciones, 'uid');
+        if (Array.isArray(d.movimientosConvenio)) movimientosConvenio = mergeArrById(movimientosConvenio, d.movimientosConvenio, 'uid');
+        if (typeof d.canal === 'string' && ['salon','uber','convenio'].includes(d.canal) && !remotoBloqueado()) cajaCanal = d.canal;
         try { actualizarVistaCocina(); renderMesasEstado(); } catch(e) { console.warn('Vista de cola remota omitida:', e.message); }
         renderAjustesImpresion(); actualizarSonidoKds();
         if (!ajustesActivo()) { renderInventario(); renderInsumos(); renderRecetasAdmin(); renderProveedores(); renderClientes(); renderMenuDia(); } renderCajaPanel();
@@ -1887,16 +2133,26 @@ window.onload = function() {
     const pasos = [
         actualizarSonidoKds, renderExentas, renderMenuAdmin, renderCategoriaAdmin, renderInventario,
         renderUsuarios, renderHistorialJornadas, renderInsumos, renderRecetasAdmin, renderProveedores,
-        renderClientes, renderMenuDia, renderPendientes, asegurarMenuBase, renderCajaPanel, cargarHorarioUI, renderAjustesImpresion, generarMesas, actualizarReportes
+        renderClientes, renderMenuDia, renderPendientes, asegurarMenuBase, renderCajaPanel, cargarHorarioUI, renderAjustesImpresion, generarMesas, actualizarReportes,
+        sincronizarUIcanal, renderUberResumen, renderEmpresasConv, renderListaUberTarifas, renderConvParticipantes
     ];
     pasos.forEach(fn => { try { fn(); } catch(e) { console.warn('Paso de inicio omitido (' + fn.name + '):', e.message); } });
     try { guardarEstado(); } catch(e) {}
     try { cargarCategoria(categoriaActiva); } catch(e) { console.warn('cargarCategoria:', e.message); }
-    if (location.search.indexOf('cocina=1') >= 0) {
+    // Desbloqueo automático del audio de cocina al primer toque (protección automática del navegador), sin botón manual.
+    document.addEventListener('pointerdown', () => { if (rolActual === 'Cocina' && !audioKdsActivo) activarAudioKdsTurno(true); });
+    const paramsURL = new URLSearchParams(location.search || '');
+    const modoCocinaURL = paramsURL.get('modo') === 'cocina' || location.search.indexOf('cocina=1') >= 0;
+    if (modoCocinaURL) {
         kioscoCocina = true;
+        // Modo exclusivo tablet Cocina: oculta Administrador y Team Salón en la pantalla de inicio.
+        const bA = document.getElementById('btn-login-admin');
+        const bS = document.getElementById('btn-login-salon');
+        if (bA) bA.style.display = 'none';
+        if (bS) bS.style.display = 'none';
         try { ingresarAlSistema('Cocina'); } catch(e) { console.warn('kiosco cocina:', e.message); }
     }
-    if (location.search.indexOf('diag=1') >= 0) iniciarPanelDiagnostico();
+    if (paramsURL.get('diag') === '1' || location.search.indexOf('diag=1') >= 0) iniciarPanelDiagnostico();
 };
 
 // ================= LOGIN Y ROLES =================
@@ -1925,7 +2181,7 @@ function ingresarAlSistema(rol) {
     document.getElementById('login').style.display = 'none';
     document.getElementById('main').style.display = 'block';
     document.body.classList.toggle('solo-cocina', rol === 'Cocina');
-    if (rol === 'Cocina') desbloquearAudioKds();
+    if (rol === 'Cocina') activarAudioKdsTurno(true); // sonido automático al iniciar el equipo de cocina
     document.getElementById('barra').style.display = rol === 'Cocina' ? 'none' : 'flex';
     const visibles = {
         'Admin':  ['tab1','tab2','tab5','tab3','tab4'],
@@ -1940,6 +2196,7 @@ function ingresarAlSistema(rol) {
     actualizarChipFirma();
     if (rol === 'Admin' || rol === 'Salon') cambiarVista('caja');
     if (rol === 'Cocina') cambiarVista('cocina');
+    try { sincronizarUIcanal(); } catch(e) {}
 }
 function cerrarSesion() {
     if (confirm('¿Cerrar sesión?')) {
@@ -1974,6 +2231,9 @@ function cambiarVista(vista) {
     if (vista === 'cocina') actualizarVistaCocina();
     if (vista === 'cuadre') actualizarPanelCaja();
     if (vista === 'reportes') actualizarReportes();
+    if (vista === 'ajustes') {
+        try { renderMenuAdmin(); renderListaUberTarifas(); renderEmpresasConv(); renderConvParticipantes(); } catch(e) {}
+    }
 }
 
 // ================= FIRMA POR INICIAL (CAJA Y KDS) =================
@@ -2015,8 +2275,13 @@ function actualizarChipFirma() {
 let audioCtxKds = null;
 let gidsComandaVistas = new Set();
 function actualizarSonidoKds() {
-    const cb = document.getElementById('kds-sonido');
-    if (cb) cb.checked = sonidoComanda;
+    // El sonido es automático; sincroniza el deslizador de volumen y el toggle de mesa en Ajustes.
+    const rango = document.getElementById('kds-volumen');
+    if (rango) rango.value = volumenAlarma;
+    const txt = document.getElementById('kds-vol-texto');
+    if (txt) txt.textContent = Number(volumenAlarma).toFixed(1) + '×';
+    const cb = document.getElementById('ajuste-sinmesa');
+    if (cb) cb.checked = !sinMesaMode;
 }
 function desbloquearAudioKds() {
     try {
@@ -2026,31 +2291,74 @@ function desbloquearAudioKds() {
         if (audioCtxKds.state === 'suspended') audioCtxKds.resume();
     } catch(e) {}
 }
-function reproducirSonidoNuevaComanda() {
-    if (!sonidoComanda) return;
+// Al iniciar el turno de Cocina se desbloquea el audio del navegador (sin botón manual).
+function activarAudioKdsTurno(silencioso) {
+    desbloquearAudioKds();
+    audioKdsActivo = true;
+    try { if ('speechSynthesis' in window) window.speechSynthesis.getVoices(); } catch(e) {}
+    const chip = document.getElementById('chip-audio-kds');
+    if (chip) chip.textContent = '🔊 Alarma y voz automáticas activas';
+    if (!silencioso) {
+        anunciarVozKds('Audio y voz activados. Bienvenido a cocina.');
+        mostrarToast('🔊 Audio y voz de cocina activados.');
+    }
+}
+// Alarma fuerte y repetitiva: campana generada con Web Audio API; la ganancia se multiplica
+// por el volumen configurado (1.0–3.0) para sonar más fuerte que el volumen del dispositivo.
+function reproducirAlarmaFuerte() {
     try {
         desbloquearAudioKds();
         if (!audioCtxKds) return;
-        const notas = [[880, 0], [1174.66, 0.16], [880, 0.32]];
-        notas.forEach(([freq, inicio]) => {
-            const osc = audioCtxKds.createOscillator();
-            const ganancia = audioCtxKds.createGain();
-            osc.type = 'sine';
-            osc.frequency.value = freq;
-            ganancia.gain.setValueAtTime(0.0001, audioCtxKds.currentTime + inicio);
-            ganancia.gain.exponentialRampToValueAtTime(0.22, audioCtxKds.currentTime + inicio + 0.03);
-            ganancia.gain.exponentialRampToValueAtTime(0.0001, audioCtxKds.currentTime + inicio + 0.14);
-            osc.connect(ganancia); ganancia.connect(audioCtxKds.destination);
-            osc.start(audioCtxKds.currentTime + inicio);
-            osc.stop(audioCtxKds.currentTime + inicio + 0.16);
-        });
+        const gananciaBase = Math.min(1.0, 0.55 * volumenAlarma);
+        const t0 = audioCtxKds.currentTime;
+        for (let vuelta = 0; vuelta < 3; vuelta++) {
+            for (let i = 0; i < 3; i++) {
+                const inicio = t0 + vuelta * 0.5 + i * 0.16;
+                const osc = audioCtxKds.createOscillator();
+                const g = audioCtxKds.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(1567.98, inicio);
+                osc.frequency.setValueAtTime(2093.00, inicio + 0.04);
+                g.gain.setValueAtTime(0.0001, inicio);
+                g.gain.exponentialRampToValueAtTime(gananciaBase, inicio + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.15);
+                osc.connect(g); g.connect(audioCtxKds.destination);
+                osc.start(inicio); osc.stop(inicio + 0.17);
+            }
+        }
     } catch(e) {}
+}
+// Síntesis de voz en español para anunciar el pedido nuevo en cocina (KDS).
+function anunciarVozKds(texto) {
+    if (!audioKdsActivo || !('speechSynthesis' in window)) return;
+    try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(texto);
+        u.lang = 'es-ES'; u.rate = 1.05; u.pitch = 1; u.volume = 1;
+        const voces = window.speechSynthesis.getVoices() || [];
+        const voz = voces.find(v => /es(-|_)?(ES|419|MX|CO|EC)/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang));
+        if (voz) u.voice = voz;
+        window.speechSynthesis.speak(u);
+    } catch(e) {}
+}
+function textoAnuncioPedido(p) {
+    if (!p) return '¡Nuevo pedido en cocina!';
+    if (p.canal === 'uber' || /uber/i.test(String(p.mesa || ''))) return '¡Nuevo pedido de Uber Eats!';
+    if (p.canal === 'convenio') return '¡Nuevo pedido de convenio empresarial!';
+    const m = String(p.mesa || '').match(/Mesa\s+(\d+)/);
+    if (m) return '¡Nuevo pedido, Mesa ' + m[1] + '!';
+    if (p.mesa && /sin mesa|consumo r(a|á)pido/i.test(String(p.mesa))) return '¡Nuevo pedido de consumo rápido!';
+    return '¡Nuevo pedido en cocina!';
 }
 function revisarNuevasComandas(pendientes) {
     const gids = new Set(pendientes.map(p => p.gid));
     if (rolActual === 'Cocina' && gidsComandaVistas.size) {
         const nuevas = [...gids].filter(g => !gidsComandaVistas.has(g));
-        if (nuevas.length) reproducirSonidoNuevaComanda();
+        if (nuevas.length) {
+            reproducirAlarmaFuerte();
+            const primer = pendientes.find(p => nuevas.includes(p.gid));
+            setTimeout(() => anunciarVozKds(textoAnuncioPedido(primer)), 650);
+        }
     }
     gidsComandaVistas = gids;
 }
@@ -2108,12 +2416,28 @@ function eliminarCategoria(id) {
 }
 function nombreCorto(nombre) { return nombre.replace(/\s*\([^)]*\)\s*/g, '').trim(); }
 function detalleLargo(nombre) { const m = nombre.match(/\(([^)]*)\)/); return m ? m[1] : ''; }
+function platoHabilitadoUber(p) {
+    return !!(p.habilitadoUber || (typeof p.precioUber === 'number' && p.precioUber > 0) || (typeof preciosUber[p.id] === 'number' && preciosUber[p.id] > 0));
+}
+function precioUberPlato(p) { return typeof p.precioUber === 'number' ? p.precioUber : (preciosUber[p.id] || p.precio); }
+function filtrarMenu(texto) {
+    busquedaMenu = (texto || '').trim();
+    cargarCategoria(categoriaActiva);
+}
 function cargarCategoria(cat) {
     categoriaActiva = cat;
     document.getElementById('cats').innerHTML = CATEGORIAS.filter(c => !c.eliminado).map(c =>
         `<button class="btn-cat ${c.id === cat ? 'activa' : ''}" style="background:${c.color};" onclick="cargarCategoria('${c.id}')"><span>${c.icon}</span>${c.nombre}</button>`
     ).join('');
-    const lista = menuItems.filter(p => p.categoria === cat && !p.eliminado && (cat === 'empaques' || !p.soloInventario));
+    let lista = menuItems.filter(p => p.categoria === cat && !p.eliminado && (cat === 'empaques' || !p.soloInventario));
+    if (cajaCanal === 'uber') lista = lista.filter(p => platoHabilitadoUber(p));
+    if (cajaCanal === 'convenio') lista = lista.filter(p => !p.soloInventario);
+    const q = (busquedaMenu || '').trim().toLowerCase();
+    if (q) {
+        lista = menuItems.filter(p => !p.eliminado && !p.soloInventario && p.nombre.toLowerCase().includes(q));
+        if (cajaCanal === 'uber') lista = lista.filter(p => platoHabilitadoUber(p));
+        if (cajaCanal === 'convenio') lista = lista.filter(p => !p.soloInventario);
+    }
     document.getElementById('platos').innerHTML = lista.map(p => {
         const sinStock = p.stock !== null && p.stock !== undefined && p.stock <= 0;
         const agotado = !p.activo || sinStock;
@@ -2123,15 +2447,25 @@ function cargarCategoria(cat) {
                 ? `<span class="stock-badge bajo">Quedan ${p.stock}</span>`
                 : `<span class="stock-badge ok">Stock ${p.stock}</span>`;
         }
+        if (cajaCanal === 'uber' && platoHabilitadoUber(p)) badge += '<span class="stock-badge ok" style="background:#111827;color:#6ee7b7;">🛵 Uber</span>';
         const sub = detalleLargo(p.nombre) ? `<div style="font-size:.68rem;color:var(--texto-claro);margin-top:2px;">${detalleLargo(p.nombre)}</div>` : '';
-        return `<div class="plato-card ${agotado ? 'agotado' : ''}" onclick="${agotado ? '' : `agregarAlCarrito(${p.id})`}">
-            <div class="plato-icon">${getIconoCategoria(p.categoria)}</div>
+        const foto = p.foto || fotosPlato[p.id] || '';
+        const mediaHtml = foto ? `<img class="plato-foto" src="${foto}" alt="${nombreCorto(p.nombre)}">` : `<div class="plato-icon">${getIconoCategoria(p.categoria)}</div>`;
+        const precioMostrar = cajaCanal === 'uber' ? precioUberPlato(p) : precioVenta(p);
+        const clickFn = agotado ? '' : (cajaCanal === 'convenio' ? `abrirConvItem(${p.id})` : `agregarAlCarrito(${p.id})`);
+        return `<div class="plato-card ${agotado ? 'agotado' : ''}" onclick="${clickFn}">
+            ${mediaHtml}
             <h4>${nombreCorto(p.nombre)}${badge}</h4>
             ${sub}
-            <div class="precio">$${precioVenta(p).toFixed(2)}</div>
+            <div class="precio">$${precioMostrar.toFixed(2)}</div>
             ${agotado ? '<small style="color:var(--rojo);font-weight:bold;">Agotado</small>' : ''}
         </div>`;
     }).join('');
+}
+function precioUnitarioItem(it) {
+    if (it.canal === 'uber' && typeof it.precio === 'number') return it.precio;
+    if (it.conv && typeof it.convPrecio === 'number') return it.convPrecio;
+    return precioVenta(it);
 }
 
 function carritoActivo() { return carritos[carritoActiva]; }
@@ -2155,6 +2489,10 @@ function agregarAlCarrito(id) {
         const nuevo = {id:p.id, nombre:p.nombre, categoria:p.categoria, precio:p.precio, tiempo:p.tiempo,
                     cantidad:1, llevar:!!p.soloInventario, sopaLlevar:false, segundoLlevar:false,
                     esEmpaque:!!p.soloInventario};
+        if (cajaCanal === 'uber' && platoHabilitadoUber(p)) {
+            nuevo.precio = precioUberPlato(p);
+            nuevo.canal = 'uber';
+        }
         if (/encebollado/i.test(p.nombre)) nuevo.sopaElegida = 'Encebollado';
         if (p.categoria === 'almuerzos') { nuevo.incluyeSopa = true; nuevo.incluyeSegundo = true; }
         lista.push(nuevo);
@@ -2237,6 +2575,29 @@ function elegirOpcion(idx, tipo, valor) {
     else it.segundoElegida = valor;
     actualizarCarrito();
 }
+// Flujo de almuerzo por partes: la sopa se envía primero a cocina y el segundo puede enviarse después.
+// Cada componente genera su propia comanda; al cobrar se agrupan en la misma venta con precio de almuerzo completo.
+function enviarComponenteCocina(idx, componente) {
+    const it = carritoActivo()[idx];
+    if (!it || it.categoria !== 'almuerzos') return;
+    if (componente === 'sopa' && !(it.incluyeSopa !== false && it.sopaElegida)) { alert('Elija la sopa antes de enviarla a cocina.'); return; }
+    if (componente === 'segundo' && !(it.incluyeSegundo !== false && it.segundoElegida)) { alert('Elija el segundo antes de enviarlo a cocina.'); return; }
+    const fila = Object.assign({}, it);
+    if (componente === 'sopa') { fila.incluyeSegundo = false; fila.segundoElegida = ''; }
+    else { fila.incluyeSopa = false; fila.sopaElegida = ''; }
+    const etiquetaMesa = typeof mesaSeleccionada === 'number' ? 'Mesa ' + mesaSeleccionada : 'Mostrador';
+    const pedido = {num: numDiario++, gid: Date.now(), uid: generarUid(), canal: cajaCanal,
+        mesa: etiquetaMesa, items: [fila], itemsCocina: [fila],
+        subtotal: 0, total: 0, pendienteCobro: true, estado: 'pendiente_pago',
+        horaInicio: new Date(), horaFin: null, despachos: {},
+        componente: componente, ventaGid: null, cobrado: false};
+    pedidosCocina.push(pedido);
+    it._gidsCocina = it._gidsCocina || [];
+    it._gidsCocina.push(pedido.gid);
+    if (componente === 'sopa') it._sopaEnviada = true; else it._segundoEnviada = true;
+    actualizarCarrito(); actualizarVistaCocina(); guardarEstado();
+    mostrarToast(componente === 'sopa' ? '🍲 Sopa enviada a cocina; el segundo puede agregarse después.' : '🍛 Segundo enviado a cocina.');
+}
 function actualizarCarrito() {
     ['A','B','C'].forEach((letra, i) => {
         const tab = document.getElementById('ctab' + i);
@@ -2262,6 +2623,12 @@ function actualizarCarrito() {
             if (it.incluyeSegundo === undefined) it.incluyeSegundo = true;
             const sopas = unicosLista(menuDia.sopas.concat(mp ? listaOpciones(mp.opcionesSopa) : []));
             const segs = unicosLista(menuDia.segundos.concat(mp ? listaOpciones(mp.opcionesSegundo) : []));
+            const btnCompS = (!it._sopaEnviada && it.incluyeSopa !== false && it.sopaElegida)
+                ? `<button class="btn-mini azul" style="font-size:.7rem;margin:4px 4px 0 0;" onclick="enviarComponenteCocina(${idx},'sopa')">📤 Enviar sopa ahora</button>`
+                : (it._sopaEnviada ? '<small style="color:var(--verde);font-size:.72rem;">🍲 Sopa enviada a cocina</small>' : '');
+            const btnCompG = (!it._segundoEnviada && it.incluyeSegundo !== false && it.segundoElegida)
+                ? `<button class="btn-mini azul" style="font-size:.7rem;margin:4px 4px 0 0;" onclick="enviarComponenteCocina(${idx},'segundo')">📤 Enviar segundo ahora</button>`
+                : (it._segundoEnviada ? '<small style="color:var(--verde);font-size:.72rem;">🍛 Segundo enviado a cocina</small>' : '');
             if (esEncebollado) {
                 if (!it.sopaElegida) it.sopaElegida = 'Encebollado';
                 const selG = (it.incluyeSegundo && segs.length) ? `<select style="font-size:.72rem;margin:2px 2px 0 0;max-width:150px;" onchange="elegirOpcion(${idx},'segundo',this.value)"><option value="">Segundo…</option>${segs.map(o => `<option value="${o}" ${it.segundoElegida === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : '';
@@ -2271,6 +2638,7 @@ function actualizarCarrito() {
                 ${selG}
                 <label><input type="checkbox" ${it.sopaLlevar ? 'checked' : ''} onchange="toggleSopaLlevar(${idx},this.checked)"> 📦 Sopa llevar</label>
                 <label><input type="checkbox" ${it.segundoLlevar ? 'checked' : ''} onchange="toggleSegundoLlevar(${idx},this.checked)"> 📦 Segundo llevar</label>
+                ${btnCompS}${btnCompG}
                 <span class="emp-costo">+$${costoEmpaqueItem(it).toFixed(2)}</span></div>`;
             } else {
                 const selS = (it.incluyeSopa && sopas.length) ? `<select style="font-size:.72rem;margin:2px 2px 0 0;max-width:150px;" onchange="elegirOpcion(${idx},'sopa',this.value)"><option value="">Sopa…</option>${sopas.map(o => `<option value="${o}" ${it.sopaElegida === o ? 'selected' : ''}>${o}</option>`).join('')}</select>` : '';
@@ -2281,6 +2649,7 @@ function actualizarCarrito() {
                 ${selS}${selG}
                 <label><input type="checkbox" ${it.sopaLlevar ? 'checked' : ''} onchange="toggleSopaLlevar(${idx},this.checked)"> 📦 Sopa llevar</label>
                 <label><input type="checkbox" ${it.segundoLlevar ? 'checked' : ''} onchange="toggleSegundoLlevar(${idx},this.checked)"> 📦 Segundo llevar</label>
+                ${btnCompS}${btnCompG}
                 <span class="emp-costo">+$${costoEmpaqueItem(it).toFixed(2)}</span></div>`;
             }
         } else if (!exenta(it.categoria)) {
@@ -2306,7 +2675,7 @@ function actualizarCarrito() {
             const sub = subTxt ? `<br><small style="color:var(--texto-claro);">${subTxt}</small>` : '';
         const notaVal = (it.nota || '').replace(/"/g, '&quot;');
         return `<div class="item-row">
-            <div><strong>${nombreCorto(it.nombre)}</strong>${sub}<br><small>$${precioVenta(it).toFixed(2)} c/u</small>${controles}
+            <div><strong>${nombreCorto(it.nombre)}</strong>${sub}<br><small>$${precioUnitarioItem(it).toFixed(2)} c/u</small>${controles}
                 <input class="item-nota" maxlength="70" placeholder="📝 Nota del plato (sin cebolla, aparte la salsa…)", value="${notaVal}" onchange="setNotaItem(${idx},this.value)">
             </div>
             <div class="cant-controls">
@@ -2323,7 +2692,7 @@ function actualizarCarrito() {
 }
 function actualizarTotales() {
     const lista = carritoActivo();
-    const subtotal = lista.reduce((s, it) => s + precioVenta(it) * it.cantidad, 0);
+    const subtotal = lista.reduce((s, it) => s + precioUnitarioItem(it) * it.cantidad, 0);
     const empaque = lista.reduce((s, it) => s + costoEmpaqueItem(it), 0);
     document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
     document.getElementById('empaque').textContent = '$' + empaque.toFixed(2);
@@ -2333,37 +2702,78 @@ function actualizarTotales() {
 // ================= CUENTAS PENDIENTES (COBRAR DESPUÉS) =================
 function totalCarritoActual() {
     const lista = carritoActivo();
-    const sub = lista.reduce((s, it) => s + precioVenta(it) * it.cantidad, 0);
+    const sub = lista.reduce((s, it) => s + precioUnitarioItem(it) * it.cantidad, 0);
     const emp = lista.reduce((s, it) => s + costoEmpaqueItem(it), 0);
     return sub + emp;
 }
 function guardarPendiente() {
     const lista = carritoActivo();
     if (!lista.length) { alert('La cuenta está vacía; no hay nada que dejar pendiente.'); return; }
-    if (!confirm('¿Guardar esta cuenta como PENDIENTE? Se vacía la cuenta actual y se cobra después.')) return;
-    pendientes.push({id: Date.now(), ts: new Date().toISOString(), mesa: mesaSeleccionada || 'Sin mesa',
-        items: lista.map(it => ({...it})), total: totalCarritoActual()});
+    pendientePrevio = {items: lista.map(it => ({...it})), total: totalCarritoActual()};
+    document.getElementById('modal-pendiente-decision').style.display = 'flex';
+}
+function cerrarPendienteDecision() {
+    document.getElementById('modal-pendiente-decision').style.display = 'none';
+    pendientePrevio = null;
+}
+// Decisión rápida: enviar la comanda a cocina de inmediato o retenerla en espera sin ocupar cocina.
+function decidirPendiente(enviarCocina) {
+    if (!pendientePrevio) return;
+    const lista = pendientePrevio.items;
+    const total = pendientePrevio.total;
+    const mesaEtiqueta = typeof mesaSeleccionada === 'number' ? 'Mesa ' + mesaSeleccionada : '';
+    const registro = {id: Date.now(), ts: new Date().toISOString(), mesa: mesaEtiqueta,
+        items: lista, total: total, aCocina: enviarCocina,
+        estado: enviarCocina ? 'enviado' : 'espera', pedidoGid: null, num: null,
+        canal: cajaCanal, cobrado: false};
+    if (enviarCocina) {
+        const pedido = {num: numDiario++, gid: Date.now(), uid: generarUid(), canal: cajaCanal,
+            mesa: mesaEtiqueta, items: lista, itemsCocina: lista.filter(it => !it.esEmpaque),
+            subtotal: total, total: total, pendienteCobro: true, estado: 'pendiente_pago',
+            horaInicio: new Date(), horaFin: null, despachos: {}};
+        pedidosCocina.push(pedido);
+        registro.pedidoGid = pedido.gid; registro.num = pedido.num;
+    }
+    pendientes.push(registro);
     carritos[carritoActiva] = [];
     document.getElementById('todo-llevar').checked = false;
-    actualizarCarrito(); renderPendientes(); guardarEstado();
-    mostrarToast('⏳ Cuenta guardada como pendiente.');
+    document.getElementById('modal-pendiente-decision').style.display = 'none';
+    pendientePrevio = null;
+    actualizarCarrito(); renderPendientes(); guardarEstado(); actualizarVistaCocina();
+    mostrarToast(enviarCocina ? '⏳ Cuenta enviada a cocina y pendiente de cobro.' : '⏸ Retenida en espera; no se envió a cocina.');
 }
 function renderPendientes() {
     const cont = document.getElementById('pendientes-panel');
     if (!cont) return;
+    pendientes = pendientes.filter(p => p && !pendientesEliminados[p.id] && !pendientesEliminados[p.gid]);
     if (!pendientes.length) { cont.innerHTML = ''; return; }
-    cont.innerHTML = '<strong style="font-size:.76rem;display:block;margin:6px 0 4px;">⏳ Cobros pendientes (' + pendientes.length + ')</strong>' +
-        pendientes.map((p, i) => `<div class="parcial-resumen" style="display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:.76rem;padding:4px 6px;">
-            <span>#${String(p.id).slice(-4)} · ${p.mesa} · $${Number(p.total || 0).toFixed(2)}</span>
-            <span style="white-space:nowrap;">
-                <button class="btn-mini azul" onclick="restaurarPendiente(${i})">Traer</button>
-                <button class="btn-mini gris" onclick="cobrarPendiente(${i})">Cobrar</button>
-                <button class="btn-mini rojo" onclick="borrarPendiente(${i})">🗑</button>
-            </span></div>`).join('');
+    const enviadas = pendientes.map((p, i) => ({p, i})).filter(x => x.p.aCocina);
+    const espera = pendientes.map((p, i) => ({p, i})).filter(x => !x.p.aCocina);
+    let html = '';
+    if (enviadas.length) html += '<strong style="font-size:.76rem;display:block;margin:6px 0 4px;">🍳 Enviadas a cocina · pendientes de cobro (' + enviadas.length + ')</strong>' +
+        enviadas.map(({p, i}) => pendienteHtml(p, i, false)).join('');
+    if (espera.length) html += '<strong style="font-size:.76rem;display:block;margin:10px 0 4px;color:#92400e;">⏸ En espera de confirmación (' + espera.length + ') · no enviadas a cocina</strong>' +
+        espera.map(({p, i}) => pendienteHtml(p, i, true)).join('');
+    cont.innerHTML = html;
+}
+function pendienteHtml(p, i, enEspera) {
+    const badge = enEspera
+        ? '<span class="tkt-badge-espera">ESPERA</span>'
+        : '<span class="tkt-badge-espera" style="background:#dcfce7;color:#166534;">EN COCINA</span>';
+    const btnMandar = enEspera ? `<button class="btn-mini verde" onclick="enviarPendienteACocina(${i})">🚀 Mandar a Cocina</button>` : '';
+    return `<div class="parcial-resumen" style="display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:.76rem;padding:4px 6px;flex-wrap:wrap;">
+        <span>#${String(p.id).slice(-4)} · ${p.mesa}${badge} · $${Number(p.total || 0).toFixed(2)}</span>
+        <span style="white-space:nowrap;">
+            <button class="btn-mini azul" onclick="restaurarPendiente(${i})">Traer</button>
+            <button class="btn-mini verde" onclick="cobrarPendiente(${i})">Cobrar</button>
+            ${btnMandar}
+            <button class="btn-mini rojo" onclick="borrarPendiente(${i})">🗑</button>
+        </span></div>`;
 }
 function restaurarPendiente(i) {
     const p = pendientes[i];
     if (!p) return;
+    pendienteReferencia = p.pedidoGid ? {id: p.id, pedidoGid: p.pedidoGid} : null;
     carritos[carritoActiva].push(...(p.items || []));
     pendientes.splice(i, 1);
     renderPendientes(); actualizarCarrito(); guardarEstado();
@@ -2371,13 +2781,37 @@ function restaurarPendiente(i) {
 function cobrarPendiente(i) {
     const p = pendientes[i];
     if (!p) return;
-    restaurarPendiente(i);
+    pendienteReferencia = {id: p.id, pedidoGid: p.pedidoGid || null};
+    carritos[carritoActiva] = (p.items || []).slice();
+    pendientes.splice(i, 1);
+    renderPendientes(); actualizarCarrito(); guardarEstado();
     abrirMesas(formaPagoActual || 'Efectivo');
 }
+function enviarPendienteACocina(i) {
+    const p = pendientes[i];
+    if (!p || p.aCocina) return;
+    const pedido = {num: numDiario++, gid: Date.now(), uid: generarUid(), canal: p.canal || cajaCanal,
+        mesa: p.mesa, items: p.items, itemsCocina: (p.items || []).filter(it => !it.esEmpaque),
+        subtotal: p.total, total: p.total, pendienteCobro: true, estado: 'pendiente_pago',
+        horaInicio: new Date(), horaFin: null, despachos: {}};
+    pedidosCocina.push(pedido);
+    p.aCocina = true; p.estado = 'enviado'; p.pedidoGid = pedido.gid; p.num = pedido.num;
+    renderPendientes(); guardarEstado(); actualizarVistaCocina();
+    mostrarToast('🚀 Comanda enviada a cocina; pendiente de cobro.');
+}
 function borrarPendiente(i) {
-    if (!confirm('¿Quitar esta cuenta pendiente sin cobrarla?')) return;
+    const p = pendientes[i];
+    if (!p) return;
+    const txt = p.aCocina
+        ? '¿Quitar esta cuenta que ya está en cocina? Se retirará también de la cola de cocina y no volverá a aparecer al sincronizar.'
+        : '¿Descartar esta cuenta en espera? No llegó a cocina ni se cobró y no volverá a aparecer al sincronizar.';
+    if (!confirm(txt)) return;
+    if (p.pedidoGid) { const k = pedidosCocina.findIndex(x => x.gid === p.pedidoGid); if (k >= 0) pedidosCocina.splice(k, 1); }
+    // Tumba persistente: la sincronización con otros equipos no puede revivirla.
+    pendientesEliminados[p.id] = true;
+    if (p.gid) pendientesEliminados[p.gid] = true;
     pendientes.splice(i, 1);
-    renderPendientes(); guardarEstado();
+    renderPendientes(); guardarEstado(); actualizarVistaCocina();
 }
 
 // ================= PAGO OBLIGATORIO Y MESAS =================
@@ -2402,8 +2836,45 @@ function cuentaEsParaLlevar() {
     return lista.filter(it => !exenta(it.categoria) && !it.esEmpaque)
         .every(it => it.llevar === true || it.sopaLlevar === true || it.segundoLlevar === true);
 }
+function cajaAbierta() { return !!(caja && !caja.cerrado); }
+function avisarCajaCerrada() {
+    alert('🧧 Abra caja antes de registrar ventas.\nEn 🧾 Cuadre o 📊 Reportes → "Caja: Apertura y Cierre", pulse "Abrir caja" con el fondo inicial del día.');
+}
+function toggleSinMesa() {
+    sinMesaMode = !sinMesaMode;
+    const b = document.getElementById('btn-sinmesa');
+    if (b) {
+        b.classList.toggle('on', sinMesaMode);
+        b.textContent = sinMesaMode ? '🚶 Sin Mesa / Barra: ON' : '🪑 Selección de Mesa: ON';
+    }
+    guardarEstado();
+}
+function setCajaCanal(canal) {
+    cajaCanal = canal;
+    ['salon','uber','conv'].forEach(id => {
+        const b = document.getElementById('ch-' + id);
+        if (!b) return;
+        b.classList.remove('activo-salon','activo-uber','activo-conv');
+    });
+    const bAct = document.getElementById('ch-' + (canal === 'salon' ? 'salon' : canal === 'uber' ? 'uber' : 'conv'));
+    if (bAct) bAct.classList.add(canal === 'salon' ? 'activo-salon' : canal === 'uber' ? 'activo-uber' : 'activo-conv');
+    const pu = document.getElementById('panel-uber-caja');
+    const pc = document.getElementById('panel-conv-caja');
+    if (pu) pu.classList.toggle('oculto', canal !== 'uber');
+    if (pc) pc.classList.toggle('oculto', canal !== 'convenio');
+    const chip = document.getElementById('canal-chip-carrito');
+    if (chip) {
+        chip.className = 'badge-canal-chip ' + canal;
+        chip.textContent = canal === 'uber' ? '🛵 Uber Eats' : canal === 'convenio' ? '🏢 Convenio' : '🏪 Salón';
+    }
+    if (canal === 'convenio') renderConvParticipantes();
+    cargarCategoria(categoriaActiva);
+    actualizarCarrito();
+    guardarEstado();
+}
 function abrirMesas(forma) {
     if (carritoActivo().length === 0) { alert('La cuenta actual está vacía.'); return; }
+    if (!cajaAbierta()) { avisarCajaCerrada(); return; }
     if (rolActual === 'Salon' && !usuarioActual) {
         alert('Primero firme su inicial de cajero para poder cobrar.');
         abrirModalFirma();
@@ -2411,7 +2882,10 @@ function abrirMesas(forma) {
     }
     formaPagoActual = forma;
     habilitarBotonesPago(false);
+    pagoPendienteBanco = false;
+    if (cajaCanal === 'uber') { finalizarPedido('🛵 Uber Eats', 'Uber Eats'); return; }
     pagoPendienteBanco = (forma === 'Transferencia');
+    if (sinMesaMode) { procesarUbicacion('Sin mesa / Consumo rápido', null); return; }
     if (cuentaEsParaLlevar()) {
         if (document.getElementById('todo-llevar').checked) toggleTodoLlevar(true);
         procesarUbicacion('Para Llevar', null);
@@ -2471,7 +2945,7 @@ function precioVenta(it) {
 // ================= COBRO EN EFECTIVO (RECIBIDO / VUELTO / EXACTO) =================
 function abrirCobro(mesa) {
     const lista = carritoActivo();
-    const subtotal = lista.reduce((s, it) => s + precioVenta(it) * it.cantidad, 0);
+    const subtotal = lista.reduce((s, it) => s + precioUnitarioItem(it) * it.cantidad, 0);
     const empaque = lista.reduce((s, it) => s + costoEmpaqueItem(it), 0);
     const total = subtotal + empaque;
     cobroPendiente = {mesa: mesa, total: total, recibido: 0};
@@ -2524,14 +2998,25 @@ function cancelarCobro() {
     habilitarBotonesPago(true);
 }
 
+function generarUid() {
+    return 'v' + Date.now().toString(36) + '-' + (++uidVentaSec) + '-' + Math.random().toString(36).slice(2, 7);
+}
 function finalizarPedido(mesa, banco, pagoExtra) {
     if (pagoEnCurso) return;
     const lista = carritoActivo();
     if (lista.length === 0) { habilitarBotonesPago(true); return; }
+    if (!cajaAbierta()) { avisarCajaCerrada(); habilitarBotonesPago(true); return; }
     pagoEnCurso = true;
     try {
-        const itemsVenta = lista.map(it => ({...it, precio: precioVenta(it)}));
-        const falta = itemsVenta.filter(it => it.categoria === 'almuerzos' && !it.esEmpaque && (
+        const itemsVenta = lista.map(it => {
+            const base = {...it};
+            // En Uber se respeta el precio Uber fijo; en Convenio el precio ya es el excedente a cobrar; el resto usa precio de horario.
+            base.precio = (it.canal === 'uber' && typeof it.precio === 'number') ? it.precio
+                        : (it.canal === 'convenio' && typeof it.precio === 'number') ? it.precio
+                        : precioVenta(it);
+            return base;
+        });
+        const falta = itemsVenta.filter(it => it.categoria === 'almuerzos' && !it.esEmpaque && !(it.conv && it.conv.modo === 'firma') && (
             (it.incluyeSopa === false && it.incluyeSegundo === false) ||
             (it.incluyeSopa !== false && !it.sopaElegida) ||
             (it.incluyeSegundo !== false && !it.segundoElegida)));
@@ -2546,6 +3031,8 @@ function finalizarPedido(mesa, banco, pagoExtra) {
             alert('Faltan opciones del almuerzo:\n• ' + detalle.join('\n• ') + '\n\nMarque "Con sopa" / "Con segundo" y elija la opción antes de cobrar.');
             pagoEnCurso = false; habilitarBotonesPago(true); actualizarCarrito(); return;
         }
+        // Almuerzo por separado: sopa y segundo enviados por aparte se cobran como almuerzo completo.
+        normalizarParejaAlmuerzo(itemsVenta);
         const subtotal = itemsVenta.reduce((s, it) => s + it.precio * it.cantidad, 0);
         const empaque = lista.reduce((s, it) => s + costoEmpaqueItem(it), 0);
         const total = subtotal + empaque;
@@ -2560,12 +3047,23 @@ function finalizarPedido(mesa, banco, pagoExtra) {
         else if (formaPagoActual === 'Parcial') pagos = pagosParciales.slice();
         else pagos = [{forma: 'Efectivo', monto: total, exacto: !!(pagoExtra && pagoExtra.exacto),
                         vuelto: pagoExtra && pagoExtra.vuelto != null ? pagoExtra.vuelto : null}];
+        const canalVenta = cajaCanal;
+        if (canalVenta === 'uber') {
+            // Las ventas Uber no entran al efectivo de gaveta y quedan pendientes de liquidación semanal.
+            pagos = [{forma: 'Uber Eats', monto: total, canal: 'uber'}];
+        }
+        const mesaFinal = mesa || (sinMesaMode ? '' : null);
         const pedido = {
-            num: numDiario++, gid: Date.now(),
-            mesa: mesa, items: itemsVenta,
+            num: numDiario++, gid: Date.now(), uid: generarUid(),
+            canal: canalVenta,
+            mesa: mesaFinal, items: itemsVenta,
             itemsCocina: itemsVenta.filter(it => !it.esEmpaque),
             subtotal: subtotal, empaque: empaque, total: total,
-            formaPago: esDeuna ? 'Deuna!' : (banco || formaPagoActual || 'Efectivo'), banco: esDeuna ? 'Deuna!' : (banco || null), pagos: pagos,
+            formaPago: canalVenta === 'uber' ? 'Uber Eats' : (esDeuna ? 'Deuna!' : (banco || formaPagoActual || 'Efectivo')),
+            banco: esDeuna ? 'Deuna!' : (banco || null), pagos: pagos,
+            pendiente_liquidacion: canalVenta === 'uber',
+            liquidado: false,
+            total_precio_uber: canalVenta === 'uber' ? total : null,
             recibido: pagoExtra && pagoExtra.recibido != null ? pagoExtra.recibido : null,
             vuelto: pagoExtra && pagoExtra.vuelto != null ? pagoExtra.vuelto : null,
             lleva: empaque > 0 || lista.some(it => it.esEmpaque), tiempoEstimado: tiempoMax,
@@ -2574,22 +3072,38 @@ function finalizarPedido(mesa, banco, pagoExtra) {
             cajeroNombre: usuarioActual ? usuarioActual.nombre : '—',
             despachos: {},
         };
-        lista.forEach(it => {
-            if (it.esEmpaque) return;
-            if (typeof it.id !== 'number') return;
-            const m = menuItems.find(x => x.id === it.id);
-            if (m && m.stock !== null && m.stock !== undefined) m.stock = Math.max(0, m.stock - it.cantidad);
-        });
-        descontarRecetaStock(itemsVenta);
+        // Convenio: suma firmas y saldo del participante al cerrar la venta.
+        if (canalVenta === 'convenio') aplicarVentaConvenio(pedido);
+        // El stock de platos e insumos se descuenta en cocina al despachar (no al cobrar), evitando doble descuento.
         const paquetes = lista.reduce((s, it) => s + paquetesItem(it), 0);
         const bolsasExtra = lista.filter(it => it.esEmpaque).reduce((s, it) => s + it.cantidad, 0);
         if (paquetes > 0 || bolsasExtra > 0) {
             const bolsa = menuItems.find(x => x.soloInventario && /bolsa/i.test(x.nombre) && x.stock !== null && x.stock !== undefined);
             if (bolsa) bolsa.stock = Math.max(0, bolsa.stock - (paquetes + bolsasExtra));
         }
-        pedidosCocina.push(pedido);
+        // Reutilizar las comandas de cocina ya existentes:
+        // - pendiente que YA fue enviado a cocina: solo se genera el cobro, NUEVA comanda nunca.
+        // - pendiente no enviado: se genera la comanda correspondiente al cobrar.
+        // - componentes de almuerzo enviados antes (sopa/segundo): se reutilizan.
+        const yaEnviado = !!(pendienteReferencia && pendienteReferencia.pedidoGid);
+        const refPedido = yaEnviado ? pedidosCocina.find(x => x.gid === pendienteReferencia.pedidoGid) : null;
+        const ticketsPre = [];
+        itemsVenta.forEach(it => (it._gidsCocina || []).forEach(g => {
+            const tp = pedidosCocina.find(x => x.gid === g);
+            if (tp && !ticketsPre.includes(tp)) ticketsPre.push(tp);
+        }));
+        if (!yaEnviado && !ticketsPre.length) pedidosCocina.push(pedido);
         historialVentas.push(pedido);
-        registrarMovimientoCaja('venta', total, 'Venta #' + pedido.num + ' · ' + pagos.map(p => p.forma).join(' + '));
+        if (canalVenta !== 'uber') registrarMovimientoCaja('venta', total, 'Venta #' + pedido.num + ' · ' + pagos.map(p => p.forma).join(' + '));
+        if (refPedido) {
+            refPedido.cobrado = true; refPedido.pendienteCobro = false; refPedido.ventaGid = pedido.gid; refPedido.pagos = pagos;
+        }
+        ticketsPre.forEach(tp => { tp.cobrado = true; tp.pendienteCobro = false; tp.ventaGid = pedido.gid; tp.pagos = pagos; });
+        if (pendienteReferencia) {
+            const pend = pendientes.find(x => x.id === pendienteReferencia.id);
+            if (pend) { pend.cobrado = true; pend.ventaGid = pedido.gid; }
+            pendienteReferencia = null;
+        }
         ticketEnCurso = pedido;
         lista.length = 0;
         const sig = [0, 1, 2].find(i => i !== carritoActiva && carritos[i].length > 0);
@@ -2695,57 +3209,68 @@ function actualizarVistaCocina() {
             }
             return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},'${kBase}')">${it.cantidad}× ${nombreCorto(it.nombre)}${notaTxt}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
         }).join('');
-        const etiquetaMesa = (typeof p.mesa === 'number' || String(p.mesa).indexOf('Mesa') === 0) ? '📍 ' + p.mesa : '🛍️ ' + p.mesa;
+        let etiquetaMesa = '';
+        if (typeof p.mesa === 'number' || String(p.mesa).indexOf('Mesa') === 0) etiquetaMesa = '📍 ' + p.mesa;
+        else if (p.llevar || (typeof p.mesa === 'string' && /llevar|empaque/i.test(p.mesa))) etiquetaMesa = '📦 Para llevar';
+        const badgeCanal = p.canal === 'uber' ? '<span class="tkt-badge-canal uber">🛵 Uber</span>'
+            : p.canal === 'convenio' ? '<span class="tkt-badge-canal conv">🏢 Convenio</span>' : '';
         return `<div class="ticket-kds ${color}">
-            <div class="tkt-head"><strong>Comanda #${p.num}</strong><small>${etiquetaMesa}</small></div>
+            <div class="tkt-head"><strong>Comanda #${p.num}</strong><small>${etiquetaMesa}${badgeCanal}</small></div>
             <div class="tkt-body">${itemsHtml}</div>
-            <div class="tkt-foot"><button class="btn-listo" onclick="pedidoListo(${p.gid})">✅ Comanda Lista</button></div>
+            <div class="tkt-foot">
+                <button class="btn-despacho-total" onclick="despacharTodaComanda(${p.gid})">✅ Despachar Toda la Comanda</button>
+            </div>
         </div>`;
     }).join('');
     actualizarLote();
 }
 
-// ---- Producción en lote: desglose FIFO con selección por comanda ----
+// ---- Producción en lote: junta platos repetidos (también entre comandas o mesas distintas) ----
 function actualizarLote() {
+    const panel = document.getElementById('panel-lote');
     const cont = document.getElementById('lote-badges');
-    if (!loteHabilitado) {
-        cont.innerHTML = '<span style="color:var(--texto-claro);font-size:.85rem;">Agrupación de lotes deshabilitada en Ajustes → Configuración de Cocina.</span>';
-        return;
-    }
+    if (!cont) return;
+    if (!loteHabilitado) { if (panel) panel.style.display = 'none'; actualizarLote._grupos = []; return; }
     const grupos = {};
     pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada').forEach(p => {
-        (p.itemsCocina || p.items).forEach(it => {
+        (p.itemsCocina || p.items).forEach((it, idx) => {
             if (it.categoria === 'almuerzos') return;
-            const key = p.gid + '-' + it.id;
+            const key = p.gid + '-' + idx;
             if (tachados.has(key)) return;
-            if (!grupos[it.nombre]) grupos[it.nombre] = {cant: 0};
-            grupos[it.nombre].cant += it.cantidad;
+            const nombre = it.nombre;
+            if (!grupos[nombre]) grupos[nombre] = {cant: 0, entradas: []};
+            grupos[nombre].cant += it.cantidad;
+            grupos[nombre].entradas.push({gid: p.gid, num: p.num, mesa: String(p.mesa || ''), itemIdx: idx, cant: it.cantidad});
         });
     });
     const nombres = Object.keys(grupos).filter(n => grupos[n].cant > 1);
     if (!nombres.length) {
-        cont.innerHTML = '<span style="color:var(--texto-claro);font-size:.85rem;">Sin platos duplicados en cola</span>';
+        if (panel) panel.style.display = 'none';
+        cont.innerHTML = '';
+        actualizarLote._grupos = [];
         return;
     }
+    if (panel) panel.style.display = 'block';
     cont.innerHTML = nombres.map((n, i) =>
         `<span class="lote-badge" onclick="abrirLote(${i})">${n} <b>×${grupos[n].cant}</b></span>`
     ).join('');
-    actualizarLote._nombres = nombres;
+    actualizarLote._grupos = nombres.map(n => ({nombre: n, cant: grupos[n].cant, entradas: grupos[n].entradas}));
 }
 
 function abrirLote(indice) {
-    const nombre = Array.isArray(actualizarLote._nombres) ? actualizarLote._nombres[indice] : null;
-    if (!nombre) return;
+    const g = (Array.isArray(actualizarLote._grupos) ? actualizarLote._grupos : [])[indice];
+    if (!g) return;
     loteLineas = [];
-    pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada').forEach(p => {
-        (p.itemsCocina || p.items).forEach((it, idx) => {
-            if (it.categoria === 'almuerzos' || it.nombre !== nombre) return;
-            const key = p.gid + '-' + idx;
-            if (tachados.has(key)) return;
-            loteLineas.push({pedidoId: p.gid, itemIdx: idx, itemId: it.id, nombre: it.nombre, num: p.num, mesa: String(p.mesa), cant: it.cantidad, checked: false});
-        });
+    g.entradas.forEach(e => {
+        const ped = pedidosCocina.find(p => p.gid === e.gid);
+        if (!ped || ped.horaFin || ped.estado === 'anulada') return;
+        const it = (ped.itemsCocina || ped.items)[e.itemIdx];
+        if (!it) return;
+        const key = e.gid + '-' + e.itemIdx;
+        if (tachados.has(key)) return;
+        loteLineas.push({pedidoId: e.gid, itemIdx: e.itemIdx, itemId: it.id, nombre: it.nombre, num: e.num, mesa: e.mesa, cant: e.cant, checked: false});
     });
-    document.getElementById('lote-titulo').textContent = '🍲 ' + nombre + ' — Desglose FIFO';
+    document.getElementById('lote-titulo').textContent = '🍲 ' + g.nombre + ' ×' + g.cant + ' — Desglose por comanda';
     document.getElementById('lote-select-all').checked = false;
     document.getElementById('lote-letras').innerHTML = ['R','L','F','N','A'].map(l =>
         `<button class="btn-inicial" onclick="despacharLote('${l}')">${l}</button>`).join('');
@@ -2784,6 +3309,8 @@ function despacharLote(inicial) {
         const key = l.pedidoId + '-' + l.itemIdx;
         tachados.add(key);
         despachoPorItem[key] = inicial;
+        const ped = pedidosCocina.find(x => x.gid === l.pedidoId);
+        if (ped) bajarStockDespacho(ped, key);
         if (!gids.includes(l.pedidoId)) gids.push(l.pedidoId);
     });
     cerrarLote();
@@ -2809,16 +3336,51 @@ function abrirIniciales(pedidoId, key) {
     if (libreD) libreD.style.display = rolActual === 'Admin' ? 'flex' : 'none';
     document.getElementById('modal-iniciales').style.display = 'flex';
 }
+// Despacho total: marca todos los platos pendientes de la comanda a la vez, registra la autoría.
+function despacharTodaComanda(gid) {
+    const p = pedidosCocina.find(x => x.gid === gid);
+    if (!p) return;
+    const faltan = clavesKDS(p).filter(c => !p.despachos[c.key] && !despachoPorItem[c.key] && !tachados.has(c.key));
+    if (!faltan.length) { terminarLista(p); return; }
+    contextoBatchDespacho = {gid: gid, faltan: faltan.map(c => c.key)};
+    abrirIniciales(gid, faltan[0].key);
+    document.getElementById('inicial-titulo').textContent = '✅ Despachar Toda la Comanda #' + p.num;
+    document.getElementById('inicial-desc').textContent = 'Elija la inicial de quien despacha: los ' + faltan.length + ' plato(s) pendientes se marcan a la vez y la comanda pasa al historial.';
+}
 function confirmarInicial(inicial) {
     if (!contextoInicial) return;
     const key = contextoInicial.key;
     const gidAuto = contextoInicial.pedidoId;
+    // Modo despacho total por comanda
+    if (contextoBatchDespacho && contextoBatchDespacho.gid === gidAuto) {
+        const ped = pedidosCocina.find(x => x.gid === gidAuto);
+        const keys = (contextoBatchDespacho.faltan || []).slice();
+        contextoBatchDespacho = null;
+        if (ped) {
+            keys.forEach(k => {
+                tachados.add(k);
+                despachoPorItem[k] = inicial;
+                ped.despachos = ped.despachos || {};
+                ped.despachos[k] = inicial;
+                bajarStockDespacho(ped, k);
+            });
+            ped.despachoAutorGlobal = inicial;
+            const quedan = clavesKDS(ped).filter(c => !ped.despachos[c.key]);
+            cerrarIniciales();
+            actualizarVistaCocina();
+            guardarEstado();
+            if (!quedan.length) { terminarLista(ped); mostrarToast('✅ Comanda #' + ped.num + ' despachada completa por ' + inicial); }
+            else verificarCierreAutomatico(gidAuto);
+        } else { cerrarIniciales(); }
+        return;
+    }
     tachados.add(key);
     despachoPorItem[key] = inicial;
     const ped = pedidosCocina.find(x => x.gid === gidAuto);
     if (ped) {
         ped.despachos = ped.despachos || {};
         ped.despachos[key] = inicial;
+        bajarStockDespacho(ped, key);
     }
     cerrarIniciales();
     actualizarVistaCocina();
@@ -2881,11 +3443,17 @@ function pedidoListo(pedidoId) {
 }
 function terminarLista(p) {
     p.horaFin = new Date();
+    p.tiempoPrepMin = Math.max(0, Math.round((new Date(p.horaFin) - new Date(p.horaInicio)) / 60000));
     cerradosGids.add(p.gid);
-    const v = historialVentas.find(x => x.gid === p.gid);
-    if (v) { v.horaFin = p.horaFin; v.despachos = Object.assign({}, v.despachos, p.despachos); }
+    let v = historialVentas.find(x => x.gid === p.gid);
+    if (!v) v = historialVentas.find(x => x.ventaGid === p.gid);
+    if (v) {
+        v.horaFin = p.horaFin;
+        v.tiempoPrepMin = p.tiempoPrepMin;
+        v.despachos = Object.assign({}, v.despachos, p.despachos);
+        if (p.despachoAutorGlobal) v.despachoAutorGlobal = p.despachoAutorGlobal;
+    }
     const quienes = [...new Set(Object.values(p.despachos))];
-    alert('✅ Comanda #' + p.num + ' marcada como lista.\nDespacho: ' + (quienes.join(', ') || '—'));
     actualizarVistaCocina();
     renderMesasEstado();
     actualizarReportes();
@@ -2894,6 +3462,7 @@ function terminarLista(p) {
     guardarEstado();
     subirFirebase();
     pollFirebaseEstado();
+    mostrarToast('✅ Comanda #' + p.num + ' lista en ' + (p.tiempoPrepMin || 0) + ' min · ' + (quienes.join(', ') || '—'));
 }
 
 setInterval(() => { if (rolActual === 'Cocina') actualizarVistaCocina(); }, 3000);
@@ -2907,6 +3476,8 @@ function totalCuentaActual() {
 }
 function abrirModalParcial() {
     if (carritoActivo().length === 0) { alert('La cuenta actual está vacía.'); return; }
+    if (!cajaAbierta()) { avisarCajaCerrada(); return; }
+    if (cajaCanal === 'uber') { alert('En Caja Uber no se usan pagos parciales; la venta liquida directamente por la plataforma.'); return; }
     if (rolActual === 'Salon' && !usuarioActual) { alert('Primero firme su inicial de cajero para cobrar.'); abrirModalFirma(); return; }
     pagosParciales = [];
     document.getElementById('modal-parcial').style.display = 'flex';
@@ -3007,7 +3578,9 @@ function imprimirTicketAutomatico(p) {
 function ticketHTML(p, modo) {
     const fecha = new Date(p.horaInicio).toLocaleString();
     const cajero = p.cajeroNombre || p.cajero || '—';
-    const mesa = typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : (p.mesa || 'Mostrador');
+    let mesa = typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : String(p.mesa || '');
+    if (/sin mesa|consumo r(a|á)pido/i.test(mesa)) mesa = '';
+    if (p.llevar || /llevar/i.test(mesa)) mesa = mesa || '📦 Para llevar';
     const lineas = (p.itemsCocina || p.items || []).filter(i => !i.esEmpaque)
         .map(i => {
             if (/encebollado/i.test(i.nombre || '') && !i.sopaElegida) i.sopaElegida = 'Encebollado';
@@ -3027,10 +3600,9 @@ function ticketHTML(p, modo) {
     return `EL MANGLAR DE LOS CANGREJOS
 ==========================
 ${modo === 'comanda' ? '🍳 COMANDA DE COCINA' : '🧾 TICKET DE VENTA'}
-Nº #${p.num} · GID ${p.gid}
+Nº #${p.num}
 Fecha: ${fecha}
-Mesa: ${mesa}
-Tomó el pedido: ${cajero}
+${mesa ? 'Mesa: ' + mesa + '\n' : ''}Tomó el pedido: ${cajero}
 --------------------------
 ${lineas}
 --------------------------
@@ -3150,6 +3722,38 @@ function descontarRecetaStock(itemsVenta) {
     renderInsumos();
     if (faltante.length) alert('⚠️ Stock agotado de: ' + [...new Set(faltante)].join(', '));
 }
+// El stock baja cuando el plato se despacha en cocina (por plato o comanda total); una sola vez por fila.
+function bajarStockDespacho(ped, key) {
+    if (!ped || !key) return;
+    const parts = String(key).split('-');
+    const idx = parseInt(parts[1], 10);
+    if (isNaN(idx)) return;
+    ped._stockBajado = ped._stockBajado || {};
+    if (ped._stockBajado[idx]) return;
+    const it = (ped.itemsCocina || ped.items || [])[idx];
+    if (!it || it.esEmpaque) return;
+    ped._stockBajado[idx] = true;
+    if (typeof it.id === 'number') {
+        const m = menuItems.find(x => x.id === it.id);
+        if (m && m.stock !== null && m.stock !== undefined) m.stock = Math.max(0, m.stock - it.cantidad);
+    }
+    descontarRecetaStock([it]);
+}
+// Pareja sopa + segundo de almuerzo enviados por separado: se cobra el precio del almuerzo completo.
+function normalizarParejaAlmuerzo(items) {
+    const completo = preciosAlmuerzo.completo > 0 ? preciosAlmuerzo.completo : null;
+    const solas = items.filter(it => it.categoria === 'almuerzos' && !it.esEmpaque && it.incluyeSopa !== false && it.incluyeSegundo === false);
+    const solos = items.filter(it => it.categoria === 'almuerzos' && !it.esEmpaque && it.incluyeSegundo !== false && it.incluyeSopa === false);
+    const n = Math.min(solas.length, solos.length);
+    for (let k = 0; k < n; k++) {
+        solas[k].precio = 0;
+        solos[k].precio = completo || precioVenta(Object.assign({}, solos[k], {incluyeSopa: false, incluyeSegundo: true}));
+    }
+    items.forEach(it => {
+        if (it.categoria !== 'almuerzos' || it.esEmpaque) return;
+        if ((it._gidsCocina || []).length >= 2 && completo) it.precio = completo;
+    });
+}
 
 // ================= PRECIOS POR HORARIO (almuerzo / noche / feriado) =================
 function cargarHorarioUI() {
@@ -3260,7 +3864,7 @@ function abrirCaja() {
     if (isNaN(fondo) || fondo < 0) return;
     caja = {fondo: fondo, apertura: new Date().toISOString(), abiertoPor: usuarioActual ? usuarioActual.inicial : 'Admin',
             movimientos: [{ts: new Date().toISOString(), tipo: 'apertura', monto: fondo, usuario: usuarioActual ? usuarioActual.inicial : 'Admin', comento: 'Apertura de caja (fondo de cambio)'}],
-            cerrado: false, cierreReal: null};
+            cerrado: false, abierta: true, cierreReal: null};
     renderCajaPanel(); actualizarPanelCaja(); guardarEstado();
     alert('🧧 Caja abierta con fondo de $' + fondo.toFixed(2) + '. Solo el cajero firmado puede cobrar durante el turno.');
 }
@@ -3274,6 +3878,7 @@ function cerrarCaja() {
     caja.cierreReal = real;
     caja.cierre = new Date().toISOString();
     caja.cerrado = true;
+    caja.abierta = false;
     caja.cierrePor = usuarioActual ? usuarioActual.inicial : 'Admin';
     caja.diferencia = dif;
     caja.cierreComentario = comento;
@@ -3428,8 +4033,9 @@ function registrarGasto() {
     registrarGastoBase(document.getElementById('gasto-desc').value.trim(), parseFloat(document.getElementById('gasto-monto').value), ['gasto-desc', 'gasto-monto']);
 }
 function registrarGastoCaja() {
-    registrarGastoBase(document.getElementById('eg-desc').value.trim(), parseFloat(document.getElementById('eg-monto').value), ['eg-desc', 'eg-monto']);
-    actualizarPanelCaja();
+    // El registro de egresos vive en Cuadre; la pantalla de Caja ya no lo incluye.
+    alert('Los egresos se registran en la vista Cuadre → 💸 Registrar egreso de caja.');
+    cambiarVista('cuadre');
 }
 function registrarGastoCuadre() {
     registrarGastoBase(document.getElementById('cj-desc').value.trim(), parseFloat(document.getElementById('cj-monto').value), ['cj-desc', 'cj-monto']);
@@ -3442,7 +4048,7 @@ function renderGastos() {
         <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--borde);font-size:.85rem;">
             <span>${g.desc}</span><span style="color:var(--rojo);font-weight:bold;">-$${g.monto.toFixed(2)}</span>
         </div>`).join('');
-    ['lista-gastos', 'lista-gastos-caja', 'lista-gastos-cj'].forEach(id => {
+    ['lista-gastos', 'lista-gastos-cj'].forEach(id => {
         const cont = document.getElementById(id);
         if (cont) cont.innerHTML = rows;
     });
@@ -3466,7 +4072,7 @@ function verDetalleTiempo(que) {
             ? `<p style="font-size:.8rem;margin-top:8px;">👨‍🍳 Despachó: ${[...new Set(Object.values(v.despachos))].join(', ')}</p>` : '';
         cont.innerHTML = `
         <table class="tabla-rank"><tbody>
-            <tr><td><strong>Nº / GID</strong></td><td>#${v.num} · GID ${v.gid}</td></tr>
+            <tr><td><strong>Ticket del día</strong></td><td>#${v.num}</td></tr>
             <tr><td><strong>Mesa</strong></td><td>${mesaDeVenta(v)}</td></tr>
             <tr><td><strong>Cajero</strong></td><td>${v.cajero || '—'}</td></tr>
             <tr><td><strong>Inicio</strong></td><td>${new Date(v.horaInicio).toLocaleTimeString()}</td></tr>
@@ -3544,8 +4150,13 @@ function actualizarReportes() {
     renderVentasPorHora();
     renderComparativo();
     rankPlatos();
-    
-    
+    renderArqueoEfectivo();
+    renderDesgloseFinanciero();
+    renderReporteUber();
+    renderReporteConv();
+    renderEstrategia();
+    // Las listas de tarifas Uber y empresas/participantes de convenio se renderizan solo al abrir
+    // Ajustes (cambiarVista('ajustes')); reconstruirlas aquí borraba el foco de los inputs.
     renderCajaPanel();
     actualizarPanelCaja();
 }
@@ -3642,9 +4253,9 @@ function renderHistorialCocina() {
             .map(i => i.cantidad + '× ' + nombreCorto(i.nombre)).join(', ');
         const quienes = [...new Set(Object.values(v.despachos || {}))];
         quienes.forEach(q => { porInicial[q] = (porInicial[q] || 0) + 1; });
-        const mesa = typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : (v.mesa || '—');
+        const mesa = typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : (/sin mesa|consumo/i.test(String(v.mesa || '')) ? '' : String(v.mesa || ''));
         html += '<div style="border-bottom:1px solid var(--borde);padding:8px 0;font-size:.85rem;">'
-            + '<strong>#' + v.num + '</strong> · ' + mesa + ' · 👨‍🍳 ' + (quienes.join(', ') || '—') + ' · ⏱ ' + mins + ' min<br>'
+            + '<strong>#' + v.num + '</strong>' + (mesa ? ' · ' + mesa : '') + ' · 👨‍🍳 ' + (quienes.join(', ') || '—') + ' · ⏱ ' + mins + ' min<br>'
             + '<small>' + platos + '</small><br>'
             + '<small style="color:var(--texto-claro);">Lista: ' + new Date(v.horaFin).toLocaleTimeString() + '</small></div>';
     });
@@ -3739,6 +4350,10 @@ async function limpiarPendientesEnNube() {
         const base = snapshotEstado();
         base.pedidos = [];
         base.ventas = [];
+        base.gastos = [];
+        base.pendientes = [];
+        base.pendEliminados = {};
+        base.caja = {fondo: 0, apertura: null, cerrado: true, abierta: false, cierreReal: 0, movimientos: []};
         base.num = numDiario;
         await fetch(FIREBASE_URL + '/caja-cocina/estado.json', {
             method: 'PUT',
@@ -3811,23 +4426,42 @@ function archivarJornada() {
         ventas: validas.map(v => ({...v, items: v.items.map(i => ({...i}))})),
         gastos: gastos.map(g => ({...g}))
     };
+    snapshot.canales = {
+        salon: validas.filter(v => (v.canal || 'salon') === 'salon').length,
+        uber: validas.filter(v => v.canal === 'uber' && !v.liquidacion).length,
+        convenio: validas.filter(v => v.canal === 'convenio' && !v.cobroMensualConv).length
+    };
+    snapshot.efectivoRealGaveta = (caja ? (caja.fondo || 0) : 0) + validas.reduce((s, v) => s + montoForma(v, 'Efectivo'), 0) - gastosTotal;
     historialJornadas.push(snapshot);
     try { localStorage.setItem(LS_JORNADAS, JSON.stringify(historialJornadas)); } catch(e) {}
     subirJornadasFirebase(snapshot);
+    // Reinicio total del día: datos activos a cero, caja cerrada, almacenamiento local limpio.
     historialVentas = [];
     menuDiaBasura = {sopas: [], segundos: []};
     gastos = [];
     pedidosCocina = [];
+    pendientes = [];
+    pendientesEliminados = {};
+    pagosParciales = [];
+    carritos = [[], [], []];
+    carritoActiva = 0;
+    ticketEnCurso = null; cobroPendiente = null; pendienteReferencia = null;
     numDiario = 1;
     tachados.clear();
     for (const k of Object.keys(despachoPorItem)) delete despachoPorItem[k];
     cerradosGids.clear();
+    caja = {fondo: 0, apertura: null, cerrado: true, abierta: false, cierreReal: 0,
+            movimientos: [{ts: new Date().toISOString(), tipo: 'cierre-jornada', monto: 0, comento: 'Jornada archivada; caja cerrada lista para el día siguiente.'}]};
     limpiarPendientesEnNube();
+    supresionLocalGuardado = true;
     guardarEstado();
+    supresionLocalGuardado = false;
+    try { localStorage.removeItem(LS_ESTADO); } catch(e) {}
     actualizarVistaCocina();
     actualizarReportes();
     renderHistorialJornadas();
-    alert('🔒 Jornada archivada. Nº diario reiniciado a #1; el GID global continúa.');
+    renderCajaPanel();
+    alert('🔒 Jornada archivada en el historial.\nDatos activos eliminados de Firebase y del almacenamiento local; caja cerrada ($0.00) lista para el día siguiente. El GID global continúa.');
 }
 
 function enPeriodoJornada(fechaISO, periodo) {
@@ -3976,7 +4610,8 @@ function abrirXRead() {
     </div>`;
     html += '<div style="max-height:260px;overflow:auto;border-top:1px solid var(--borde);padding-top:10px;">';
     validas.slice().reverse().forEach(v => {
-        html += `<div style="font-size:.82rem;padding:6px 0;border-bottom:1px dashed var(--borde);">#${v.num} · GID ${v.gid} · 👤${v.cajero || '—'} · ${typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : v.mesa} · ${new Date(v.horaInicio).toLocaleTimeString()} · $${v.total.toFixed(2)} · ${v.formaPago}${v.banco ? ' · ' + v.banco : ''}</div>`;
+        const mesaTxt = typeof v.mesa === 'number' ? 'Mesa ' + v.mesa : (/sin mesa|consumo/i.test(String(v.mesa || '')) ? '' : String(v.mesa || ''));
+        html += `<div style="font-size:.82rem;padding:6px 0;border-bottom:1px dashed var(--borde);">#${v.num} · 👤${v.cajero || '—'}${mesaTxt ? ' · ' + mesaTxt : ''} · ${new Date(v.horaInicio).toLocaleTimeString()} · $${v.total.toFixed(2)} · ${v.formaPago}${v.banco ? ' · ' + v.banco : ''}</div>`;
     });
     html += '</div>';
     document.getElementById('xread-contenido').innerHTML = html;
@@ -4020,7 +4655,7 @@ function renderHistorial() {
         html += `<div style="border-bottom:1px solid var(--borde);padding:10px 0;${anulada ? 'opacity:.5;text-decoration:line-through;' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                 <div>
-                    <strong>#${p.num}</strong> · GID ${p.gid} · 👤 ${p.cajero || '—'} — ${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : p.mesa} — ${hora}${anulada ? ' — ANULADA' : ''}<br>
+                    <strong>#${p.num}</strong> · 👤 ${p.cajero || '—'} — ${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : (/sin mesa|consumo/i.test(String(p.mesa || '')) ? '' : p.mesa)} — ${hora}${anulada ? ' — ANULADA' : ''}<br>
                     <small>${detalle}</small><br>
                     ${p.despachos && Object.keys(p.despachos).length ? `<small>👨‍🍳 Despachó: ${[...new Set(Object.values(p.despachos))].join(', ')}</small><br>` : ''}
                     ${p.recibido != null ? `<small>💵 Recibido $${numN(p.recibido).toFixed(2)} · Vuelto $${numN(p.vuelto).toFixed(2)}</small><br>` : ''}
@@ -4211,6 +4846,12 @@ function renderMenuAdmin() {
             <input data-id="${p.id}" data-k="opcionesSopa" placeholder="Sopas a elegir (separadas por coma)" value="${(p.opcionesSopa || '').replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">
             <input data-id="${p.id}" data-k="opcionesSegundo" placeholder="Segundos a elegir (separados por coma)" value="${(p.opcionesSegundo || '').replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">` : ''}
             <label style="text-align:center;"><input type="checkbox" data-id="${p.id}" data-k="activo" ${p.activo ? 'checked' : ''} onchange="guardarFilaAdmin(this)"> Activo</label>
+            <input data-id="${p.id}" data-k="precioUber" type="number" step="0.01" min="0" placeholder="🛵 Uber $" value="${typeof p.precioUber === 'number' ? p.precioUber : ''}" onchange="guardarFilaAdmin(this)" title="Precio diferenciado Uber Eats">
+            <label style="text-align:center;font-size:.72rem;"><input type="checkbox" data-id="${p.id}" data-k="habilitadoUber" ${p.habilitadoUber ? 'checked' : ''} onchange="guardarFilaAdmin(this)"> Uber</label>
+            <span style="display:flex;align-items:center;gap:6px;">
+                ${p.foto ? `<img class="foto-mini" src="${p.foto}" title="Foto actual">` : ''}
+                <input type="file" accept="image/*" style="font-size:.68rem;max-width:120px;" onchange="subirFotoPlato(this, ${p.id})" title="Subir foto (se comprime a 150×150 WebP)">
+            </span>
             <button class="btn btn-rojo" style="padding:4px 10px;font-size:.75rem;" onclick="eliminarPlato(${p.id})" title="Eliminar del menú">🗑️</button>
         </div>`;
     }).join('');
@@ -4225,6 +4866,8 @@ function guardarFilaAdmin(inp) {
     else if (k === 'activo') p.activo = inp.checked;
     else if (k === 'opcionesSopa') p.opcionesSopa = inp.value;
     else if (k === 'opcionesSegundo') p.opcionesSegundo = inp.value;
+    else if (k === 'precioUber') { const u = parseFloat(inp.value); if (isNaN(u) || u <= 0) { p.precioUber = null; delete preciosUber[p.id]; } else { p.precioUber = u; preciosUber[p.id] = u; } }
+    else if (k === 'habilitadoUber') { p.habilitadoUber = inp.checked; if (inp.checked && !(typeof p.precioUber === 'number')) p.precioUber = Math.round(Number(p.precio) * 1.3 * 100) / 100; }
     if (k === 'categoria') renderMenuAdmin();
 
     guardarEstado(); cargarCategoria(categoriaActiva);
@@ -4250,11 +4893,20 @@ function agregarPlato() {
     const precio = parseFloat(document.getElementById('np-precio').value);
     const tiempo = parseInt(document.getElementById('np-tiempo').value, 10) || 10;
     if (!nombre || !precio || precio <= 0) { alert('Complete nombre y precio válido del plato.'); return; }
+    const uberRaw = parseFloat(document.getElementById('np-precio-uber').value);
     const nuevoId = Math.max(0, ...menuItems.map(p => p.id)) + 1;
-    menuItems.push({id: nuevoId, categoria: cat, nombre: nombre, precio: precio, tiempo: tiempo, stock: null, activo: true, eliminado: false});
+    const nuevoPlato = {id: nuevoId, categoria: cat, nombre: nombre, precio: precio, tiempo: tiempo, stock: null, activo: true, eliminado: false,
+        foto: fotoNuevoPlato || '', precioUber: (isNaN(uberRaw) || uberRaw <= 0) ? null : uberRaw, habilitadoUber: !(isNaN(uberRaw) || uberRaw <= 0)};
+    menuItems.push(nuevoPlato);
+    if (nuevoPlato.foto) fotosPlato[nuevoId] = nuevoPlato.foto;
+    if (nuevoPlato.precioUber != null) preciosUber[nuevoId] = nuevoPlato.precioUber;
     document.getElementById('np-nombre').value = '';
     document.getElementById('np-precio').value = '';
     document.getElementById('np-tiempo').value = '10';
+    document.getElementById('np-precio-uber').value = '';
+    const fotoInput = document.getElementById('np-foto'); if (fotoInput) fotoInput.value = '';
+    const prev = document.getElementById('np-foto-preview'); if (prev) prev.innerHTML = '';
+    fotoNuevoPlato = null;
     categoriaActiva = cat;
     guardarEstado();
     renderMenuAdmin();
@@ -4339,18 +4991,32 @@ function registrarUsuario() {
 }
 
 // ================= AJUSTES: CONFIG KDS Y LOTES =================
+function actualizarVolumenLive(v) {
+    const n = parseFloat(v);
+    if (isNaN(n)) return;
+    volumenAlarma = Math.min(3, Math.max(1, n));
+    const txt = document.getElementById('kds-vol-texto');
+    if (txt) txt.textContent = volumenAlarma.toFixed(1) + '×';
+}
 function guardarKds() {
     tiempoLimiteAmarillo = parseInt(document.getElementById('t-amarillo').value) || 10;
     tiempoLimiteRojo = parseInt(document.getElementById('t-rojo').value) || 17;
     loteHabilitado = document.getElementById('lote-toggle').checked;
-    sonidoComanda = document.getElementById('kds-sonido').checked;
+    actualizarVolumenLive(document.getElementById('kds-volumen').value);
     minSegundo = parseInt(document.getElementById('t-segundo').value, 10) || 5;
     localStorage.setItem('tiempoAmarillo', tiempoLimiteAmarillo);
     localStorage.setItem('tiempoRojo', tiempoLimiteRojo);
+    localStorage.setItem('volumenAlarma', String(volumenAlarma));
     guardarEstado();
-    actualizarReportes();
     actualizarVistaCocina();
-    alert('✅ Configuración de cocina guardada.\nSemáforo amarillo ' + tiempoLimiteAmarillo + ' min · rojo ' + tiempoLimiteRojo + ' min · Lotes ' + (loteHabilitado ? 'On' : 'Off'));
+    alert('✅ Configuración de cocina guardada.\nSemáforo amarillo ' + tiempoLimiteAmarillo + ' min · rojo ' + tiempoLimiteRojo + ' min · Volumen alarma ' + volumenAlarma.toFixed(1) + '× · Lotes ' + (loteHabilitado ? 'On' : 'Off'));
+}
+// Toggle de "selección de mesa / consumo rápido" movido a Ajustes; persiste en el estado general.
+function guardarAjusteSinMesa(activo) {
+    sinMesaMode = !activo;
+    const chip = document.getElementById('canal-chip-carrito');
+    sincronizarUIcanal();
+    guardarEstado();
 }
 
 // ================= AJUSTES: FACTURACIÓN Y EMPAQUE =================
@@ -4364,6 +5030,461 @@ function guardarEmpaque() {
     guardarEstado();
     actualizarCarrito();
     alert('✅ Parámetros de empaque guardados.\nRecargo $' + valorEmpaque.toFixed(2) + ' por plato para llevar · Exentas: ' + (exentasEmpaque.join(', ') || 'ninguna'));
+}
+
+// ================= SINCRONIZACIÓN VISUAL DE CANALES =================
+function sincronizarUIcanal() {
+    ['salon','uber','conv'].forEach(id => { const b = document.getElementById('ch-' + id); if (b) b.classList.remove('activo-salon','activo-uber','activo-conv'); });
+    const bAct = document.getElementById('ch-' + (cajaCanal === 'salon' ? 'salon' : cajaCanal === 'uber' ? 'uber' : 'conv'));
+    if (bAct) bAct.classList.add(cajaCanal === 'salon' ? 'activo-salon' : cajaCanal === 'uber' ? 'activo-uber' : 'activo-conv');
+    const pu = document.getElementById('panel-uber-caja'); if (pu) pu.classList.toggle('oculto', cajaCanal !== 'uber');
+    const pc = document.getElementById('panel-conv-caja'); if (pc) pc.classList.toggle('oculto', cajaCanal !== 'convenio');
+    const chip = document.getElementById('canal-chip-carrito');
+    if (chip) {
+        chip.className = 'badge-canal-chip ' + cajaCanal;
+        chip.textContent = cajaCanal === 'uber' ? '🛵 Uber Eats' : cajaCanal === 'convenio' ? '🏢 Convenio' : '🏪 Salón';
+    }
+}
+
+// ================= MÓDULO UBER EATS: PRECIOS DIFERENCIADOS Y LIQUIDACIÓN SEMANAL =================
+function ventasUberPendientes() {
+    return historialVentas.filter(v => (v.canal || 'salon') === 'uber' && !v.liquidado && !v.liquidacion && v.estado !== 'anulada');
+}
+function renderUberResumen() {
+    const cont = document.getElementById('uber-resumen-caja');
+    if (!cont) return;
+    const pend = ventasUberPendientes();
+    const bruto = pend.reduce((s, v) => s + numN(v.total_precio_uber || v.total), 0);
+    const neto = uberLiquidaciones.reduce((s, l) => s + numN(l.neto), 0);
+    const comision = uberLiquidaciones.reduce((s, l) => s + numN(l.comision), 0);
+    cont.innerHTML = `<div class="arqueo-fila"><span>Pendiente de liquidar (bruto Uber)</span><strong>$${bruto.toFixed(2)}</strong></div>
+        <div class="arqueo-fila"><span>Neto real depositado (banco)</span><strong style="color:var(--verde);">$${neto.toFixed(2)}</strong></div>
+        <div class="arqueo-fila"><span>Comisión Uber acumulada</span><strong style="color:var(--rojo);">$${comision.toFixed(2)}</strong></div>
+        <small>Las ventas Uber no suman efectivo de gaveta; esperan el pago semanal.</small>`;
+}
+function abrirLiquidacionUber() {
+    const pend = ventasUberPendientes();
+    if (!pend.length) { alert('No hay ventas Uber pendientes de liquidación.'); return; }
+    const bruto = pend.reduce((s, v) => s + numN(v.total_precio_uber || v.total), 0);
+    document.getElementById('uber-liquid-resumen').innerHTML =
+        `<div class="arqueo-fila"><span>Ventas pendientes</span><strong>${pend.length}</strong></div>
+         <div class="arqueo-fila"><span>Total precio Uber (bruto)</span><strong>$${bruto.toFixed(2)}</strong></div>
+         <div class="arqueo-fila"><span>Ingrese el NETO real que llegó al banco; la diferencia se registra como comisión Uber.</span><strong></strong></div>`;
+    document.getElementById('uber-liquid-neto').value = '';
+    document.getElementById('modal-uber-liquid').style.display = 'flex';
+}
+function cerrarLiquidacionUber() { document.getElementById('modal-uber-liquid').style.display = 'none'; }
+function confirmarLiquidacionUber() {
+    const pend = ventasUberPendientes();
+    const bruto = pend.reduce((s, v) => s + numN(v.total_precio_uber || v.total), 0);
+    const neto = parseFloat(document.getElementById('uber-liquid-neto').value);
+    if (isNaN(neto) || neto < 0) { alert('Ingrese el monto neto recibido (0 si aún no llegó nada).'); return; }
+    const comision = Math.max(0, Math.round((bruto - neto) * 100) / 100);
+    const banco = document.getElementById('uber-liquid-banco').value;
+    const corte = {uid: generarUid(), ts: new Date().toISOString(), neto: neto, bruto: bruto, comision: comision, banco: banco, gids: pend.map(v => v.gid)};
+    pend.forEach(v => {
+        v.liquidado = true; v.pendiente_liquidacion = false;
+        v.montoNeto = neto; v.comision = comision; v.bancoLiquidacion = banco; v.fechaLiquidacion = corte.ts;
+    });
+    uberLiquidaciones.push(corte);
+    // El neto real va al reporte financiero general en el canal Uber (no al efectivo de gaveta).
+    historialVentas.push({uid: generarUid(), gid: Date.now(), num: numDiario++, ts: corte.ts, canal: 'uber',
+        mesa: 'Liquidación semanal Uber', total: neto, formaPago: banco, pagos: [{forma: banco, monto: neto, canal: 'uber', liquidacion: true}],
+        liquidacion: true, comision: comision, bruto: bruto, horaInicio: new Date(), horaFin: new Date(),
+        estado: 'completada', cajero: usuarioActual ? usuarioActual.inicial : '—', despachos: {}});
+    cerrarLiquidacionUber();
+    renderUberResumen(); actualizarReportes(); guardarEstado(); subirFirebase();
+    alert('💰 Liquidación semanal Uber registrada.\nBruto Uber: $' + bruto.toFixed(2) + '\nNeto real al banco: $' + neto.toFixed(2) + '\nComisión Uber: $' + comision.toFixed(2));
+}
+function renderListaUberTarifas() {
+    const cont = document.getElementById('lista-uber-tarifas');
+    if (!cont) return;
+    cont.innerHTML = menuItems.filter(p => !p.eliminado).map(p => {
+        const hab = platoHabilitadoUber(p);
+        const pu = (typeof p.precioUber === 'number') ? p.precioUber : (preciosUber[p.id] || '');
+        return `<div class="participante-row">
+            <span>🍽 ${nombreCorto(p.nombre)} · salón $${Number(p.precio).toFixed(2)}</span>
+            <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <label><input type="checkbox" ${hab ? 'checked' : ''} onchange="toggleUberPlato(${p.id}, this.checked)"> Habilitar</label>
+                <input type="number" min="0" step="0.01" value="${pu}" style="width:96px;padding:4px;border:1px solid var(--borde);border-radius:6px;" onchange="setPrecioUberPlato(${p.id}, this.value)" placeholder="Precio Uber">
+            </span></div>`;
+    }).join('');
+}
+function toggleUberPlato(id, hab) {
+    const p = menuItems.find(x => x.id === id); if (!p) return;
+    p.habilitadoUber = hab;
+    if (hab && !(typeof p.precioUber === 'number')) { p.precioUber = Math.round(Number(p.precio) * 1.3 * 100) / 100; preciosUber[id] = p.precioUber; }
+    guardarEstado(); // no se reconstruye la lista: el checkbox y el input conservan su estado
+}
+function setPrecioUberPlato(id, val) {
+    const p = menuItems.find(x => x.id === id); if (!p) return;
+    const n = parseFloat(val);
+    if (!isNaN(n) && n > 0) { p.precioUber = n; preciosUber[id] = n; p.habilitadoUber = true; }
+    else { p.precioUber = null; delete preciosUber[id]; }
+    guardarEstado(); // el precio queda guardado; la lista se refresca al volver a abrir Ajustes
+}
+
+// ================= MÓDULO CONVENIOS EMPRESARIALES: FIRMAS Y SALDOS =================
+function agregarEmpresaConv() {
+    const nombre = document.getElementById('emp-nombre-cnv').value.trim();
+    const valor = parseFloat(document.getElementById('emp-valor-firma').value);
+    if (!nombre) { alert('Ingrese el nombre de la empresa.'); return; }
+    if (!(valor > 0)) { alert('El valor de 1 firma debe ser mayor a 0 (ej. 3.00).'); return; }
+    empresas.push({id: 'e' + Date.now().toString(36), nombre: nombre, valorFirma: valor, participantes: [], historial: []});
+    document.getElementById('emp-nombre-cnv').value = '';
+    renderEmpresasConv(); renderConvParticipantes(); guardarEstado();
+}
+function renderEmpresasConv() {
+    const cont = document.getElementById('lista-empresas-conv');
+    if (!cont) return;
+    if (!empresas.length) { cont.innerHTML = '<p style="color:var(--texto-claro);font-size:.85rem;">Sin empresas de convenio registradas.</p>'; return; }
+    cont.innerHTML = empresas.map(e => {
+        const firmasTotal = (e.participantes || []).reduce((s, p) => s + numN(p.firmas), 0);
+        const saldoTotal = (e.participantes || []).reduce((s, p) => s + numN(p.saldo), 0);
+        const rows = (e.participantes || []).map(p => `
+            <div class="participante-row">
+                <span>👤 ${p.nombre} · <strong>${numN(p.firmas)}</strong> firmas · saldo <strong style="color:var(--rojo);">$${numN(p.saldo).toFixed(2)}</strong></span>
+                <button class="btn-mini rojo" onclick="borrarParticipanteConv('${e.id}','${p.id}')">🗑</button>
+            </div>`).join('') || '<small>Sin participantes registrados.</small>';
+        return `<div class="empresa-card">
+            <strong>🏢 ${e.nombre}</strong> · 1 firma = $${Number(e.valorFirma).toFixed(2)}
+            <div class="arqueo-fila"><span>Firmas acumuladas del mes</span><strong>${firmasTotal}</strong></div>
+            <div class="arqueo-fila"><span>Saldo pendiente por excedentes</span><strong style="color:var(--rojo);">$${saldoTotal.toFixed(2)}</strong></div>
+            ${rows}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;">
+                <input id="pn-${e.id}" placeholder="Nombre del participante" style="flex:1;min-width:140px;padding:6px;border:1px solid var(--borde);border-radius:8px;">
+                <button class="btn-mini azul" onclick="agregarParticipanteConv('${e.id}')">➕ Participante</button>
+                <button class="btn-mini verde" onclick="cobrarMesConv('${e.id}')">✅ Cobrar Mes de Convenio</button>
+                <button class="btn-mini rojo" onclick="borrarEmpresaConv('${e.id}')">🗑 Empresa</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+function agregarParticipanteConv(eid) {
+    const input = document.getElementById('pn-' + eid);
+    const nombre = (input && input.value || '').trim();
+    const e = empresas.find(x => x.id === eid);
+    if (!e) return;
+    if (!nombre) { alert('Ingrese el nombre del participante (ej. Iván).'); return; }
+    e.participantes = e.participantes || [];
+    e.participantes.push({id: 'p' + Date.now().toString(36), nombre: nombre, firmas: 0, saldo: 0});
+    renderEmpresasConv(); renderConvParticipantes(); guardarEstado();
+}
+function borrarParticipanteConv(eid, pid) {
+    const e = empresas.find(x => x.id === eid); if (!e) return;
+    e.participantes = (e.participantes || []).filter(p => p.id !== pid);
+    renderEmpresasConv(); renderConvParticipantes(); guardarEstado();
+}
+function borrarEmpresaConv(eid) {
+    if (!confirm('¿Eliminar esta empresa de convenio? Su historial archivado del ciclo mensual se conserva en el registro.')) return;
+    empresas = empresas.filter(x => x.id !== eid);
+    renderEmpresasConv(); renderConvParticipantes(); guardarEstado();
+}
+function cobrarMesConv(eid) {
+    const e = empresas.find(x => x.id === eid); if (!e) return;
+    const firmas = (e.participantes || []).reduce((s, p) => s + numN(p.firmas), 0);
+    const saldo = (e.participantes || []).reduce((s, p) => s + numN(p.saldo), 0);
+    const valorFirmas = firmas * Number(e.valorFirma || 0);
+    const base = 'Empresa: ' + e.nombre + '\nFirmas del mes: ' + firmas + ' (= $' + valorFirmas.toFixed(2) + ' en almuerzos de convenio)';
+    if (saldo <= 0) {
+        if (!confirm(base + '\n\nNo hay saldo pendiente. ¿Archivar el ciclo y dejar firmas en 0 para el nuevo mes?')) return;
+        movimientosConvenio.push({uid: generarUid(), ts: new Date().toISOString(), empresaId: e.id, empresa: e.nombre, firmas: firmas, saldoFacturado: 0, monto: 0, forma: 'Sin saldo', valorFirmas: valorFirmas});
+    } else {
+        const monto = prompt(base + '\nSaldo pendiente a cobrar: $' + saldo.toFixed(2) + '\n\nIngrese el MONTO recibido ($):', saldo.toFixed(2));
+        if (monto === null) return;
+        const montoN = parseFloat(monto);
+        if (isNaN(montoN) || montoN < 0) { alert('Monto inválido.'); return; }
+        const forma = prompt('Forma de pago recibida (Transferencia, Efectivo, Deuna!, Tarjeta…):', 'Transferencia') || 'Transferencia';
+        movimientosConvenio.push({uid: generarUid(), ts: new Date().toISOString(), empresaId: e.id, empresa: e.nombre, firmas: firmas, saldoFacturado: saldo, monto: montoN, forma: forma, valorFirmas: valorFirmas});
+        historialVentas.push({uid: generarUid(), gid: Date.now(), num: numDiario++, ts: new Date().toISOString(), canal: 'convenio',
+            mesa: 'Cobro mensual · ' + e.nombre, total: montoN, formaPago: forma, pagos: [{forma: forma, monto: montoN, canal: 'convenio'}],
+            cobroMensualConv: true, empresaId: e.id, horaInicio: new Date(), horaFin: new Date(), estado: 'completada',
+            cajero: usuarioActual ? usuarioActual.inicial : '—', despachos: {}});
+    }
+    e.historial = e.historial || [];
+    e.historial.push({ts: new Date().toISOString(), firmas: firmas, saldo: saldo, valorFirma: e.valorFirma,
+        participantes: (e.participantes || []).map(p => ({nombre: p.nombre, firmas: numN(p.firmas), saldo: numN(p.saldo)}))});
+    (e.participantes || []).forEach(p => { p.firmas = 0; p.saldo = 0; });
+    renderEmpresasConv(); renderConvParticipantes(); actualizarReportes(); guardarEstado(); subirFirebase();
+    alert('✅ Cobro mensual de convenio archivado.\nFirmas y saldos reiniciados a $0.00 para el nuevo ciclo.');
+}
+function renderConvParticipantes() {
+    const selE = document.getElementById('conv-empresa');
+    if (!selE) return;
+    selE.innerHTML = '<option value="">— Seleccione empresa —</option>' + empresas.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('');
+    if (convSeleccion.empresaId && empresas.some(e => e.id === convSeleccion.empresaId)) selE.value = convSeleccion.empresaId;
+    selE.onchange = () => { convSeleccion.empresaId = selE.value || null; convSeleccion.participanteId = null; renderConvParticipantes(); };
+    const selP = document.getElementById('conv-participante');
+    const e = empresas.find(x => x.id === convSeleccion.empresaId);
+    selP.innerHTML = '<option value="">— Seleccione participante —</option>' + (e ? (e.participantes || []).map(p => `<option value="${p.id}">${p.nombre} (${numN(p.firmas)} firmas)</option>`).join('') : '');
+    if (e && convSeleccion.participanteId && (e.participantes || []).some(p => p.id === convSeleccion.participanteId)) selP.value = convSeleccion.participanteId;
+    selP.onchange = () => { convSeleccion.participanteId = selP.value || null; };
+}
+function abrirConvItem(platoId) {
+    const e = empresas.find(x => x.id === convSeleccion.empresaId);
+    const p = e && (e.participantes || []).find(x => x.id === convSeleccion.participanteId);
+    if (!e || !p) {
+        if (cajaCanal !== 'convenio') setCajaCanal('convenio');
+        alert('Seleccione la empresa y el participante (firma) antes de tomar el pedido.');
+        return;
+    }
+    const plato = menuItems.find(x => x.id === platoId); if (!plato) return;
+    const valor = Number(e.valorFirma) || 0;
+    const precio = precioVenta(plato);
+    const esFirma = plato.categoria === 'almuerzos';
+    let firms = esFirma ? 1 : (valor > 0 ? Math.floor(precio / valor) : 0);
+    let excedente = esFirma ? 0 : Math.round((precio - firms * valor) * 100) / 100;
+    if (!esFirma && firms <= 0) { firms = 0; excedente = precio; }
+    convItemEnCurso = {platoId: platoId, firms: firms, excedente: excedente, esFirma: esFirma, precio: precio, empresaId: e.id, participanteId: p.id};
+    document.getElementById('conv-item-titulo').textContent = '🏢 ' + e.nombre + ' · 👤 ' + p.nombre;
+    let det = `<strong>${plato.nombre}</strong> · precio normal $${precio.toFixed(2)}<br>`;
+    det += `Firmas acumuladas del participante: <strong>${numN(p.firmas)}</strong> · Saldo actual: <strong style="color:var(--rojo);">$${numN(p.saldo).toFixed(2)}</strong><br>`;
+    if (esFirma) det += '🍽 Almuerzo/desayuno de convenio: se registra la <strong>firma física del participante</strong> (+1 firma · cobro $0.00 ahora).';
+    else det += `Firmas que cubre: <strong>${firms}</strong> × $${valor.toFixed(2)} = $${(firms * valor).toFixed(2)}<br>Valor del plato: <strong>$${precio.toFixed(2)}</strong> (ajuste el monto si aplica descuento o propina).`;
+    document.getElementById('conv-item-detalle').innerHTML = det;
+    const montoInput = document.getElementById('conv-monto');
+    if (montoInput) montoInput.value = esFirma ? '0' : excedente.toFixed(2);
+    const notaInput = document.getElementById('conv-nota');
+    if (notaInput) notaInput.value = '';
+    document.getElementById('conv-btn-pagar-ahora').style.display = esFirma ? 'none' : 'block';
+    document.getElementById('conv-btn-saldo').style.display = esFirma ? 'none' : 'block';
+    document.getElementById('conv-btn-firma').style.display = esFirma ? 'block' : 'none';
+    document.getElementById('conv-fila-monto').style.display = esFirma ? 'none' : 'block';
+    document.getElementById('modal-conv-item').style.display = 'flex';
+}
+function cerrarConvItem() { document.getElementById('modal-conv-item').style.display = 'none'; convItemEnCurso = null; }
+function confirmarConvItem(mode) {
+    const c = convItemEnCurso; if (!c) return;
+    const plato = menuItems.find(x => x.id === c.platoId); if (!plato) return;
+    const nota = (document.getElementById('conv-nota').value || '').trim();
+    let montoAhora = 0, montoSaldo = 0;
+    if (c.esFirma || mode === 'firma') {
+        mode = 'firma'; montoAhora = 0; montoSaldo = 0;
+    } else {
+        const n = parseFloat(document.getElementById('conv-monto').value);
+        const monto = (isNaN(n) || n < 0) ? 0 : Math.round(n * 100) / 100;
+        if (mode === 'pagar') montoAhora = monto; else montoSaldo = monto;
+    }
+    const item = {id: plato.id, nombre: plato.nombre, categoria: plato.categoria,
+        precio: montoAhora, convPrecio: c.precio, tiempo: plato.tiempo, cantidad: 1,
+        canal: 'convenio',
+        conv: {empresaId: c.empresaId, participanteId: c.participanteId, firms: c.firms,
+               excedente: c.excedente, montoAhora: montoAhora, montoSaldo: montoSaldo, nota: nota,
+               modo: mode, esFirma: c.esFirma}};
+    if (plato.categoria === 'almuerzos') { item.incluyeSopa = true; item.incluyeSegundo = true; item.sopaElegida = item.sopaElegida || ''; }
+    carritoActivo().push(item);
+    const e = empresas.find(x => x.id === c.empresaId);
+    const p = e && (e.participantes || []).find(x => x.id === c.participanteId);
+    if (e && p) {
+        p.firmas = numN(p.firmas) + c.firms;
+        if (montoSaldo > 0) p.saldo = Math.round((numN(p.saldo) + montoSaldo) * 100) / 100;
+        if (nota) { p.notas = p.notas || []; p.notas.push({ts: new Date().toISOString(), monto: montoSaldo, modo: mode, nota: nota}); }
+    }
+    cerrarConvItem();
+    renderConvParticipantes();
+    actualizarCarrito(); guardarEstado();
+    mostrarToast(mode === 'firma' ? '🍽 Firma registrada para el participante (+1).'
+        : (mode === 'pagar' ? `✅ Cobrado ahora $${montoAhora.toFixed(2)} en caja.`
+                             : `⏵ $${montoSaldo.toFixed(2)} anotado al saldo pendiente de fin de mes.`));
+}
+function aplicarVentaConvenio(pedido) {
+    let firms = 0, excedPend = 0, excedPago = 0, empresaId = null, participanteId = null;
+    (pedido.items || []).forEach(it => {
+        if (!it.conv) return;
+        firms += numN(it.conv.firms);
+        empresaId = it.conv.empresaId; participanteId = it.conv.participanteId;
+        excedPago += numN(it.conv.montoAhora);
+        excedPend += numN(it.conv.montoSaldo);
+    });
+    pedido.firmasUsadas = firms;
+    pedido.excedentePendiente = excedPend;
+    pedido.excedentePagado = excedPago;
+    pedido.empresaId = empresaId;
+    pedido.participanteId = participanteId;
+}
+
+// ================= FOTOS DE PLATOS: COMPRESIÓN CANVAS 150×150 WEP 0.7 =================
+function comprimirFotoPlato(file, cb) {
+    if (!file || !window.FileReader) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+            const max = 150;
+            const s = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+            const w = Math.max(1, Math.round((img.width || 1) * s));
+            const h = Math.max(1, Math.round((img.height || 1) * s));
+            const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+            let url = '';
+            try { url = cv.toDataURL('image/webp', 0.7); } catch (err) { url = cv.toDataURL('image/png'); }
+            cb(url);
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+function prepararFotoNuevoPlato(input) {
+    const file = input.files && input.files[0]; if (!file) return;
+    comprimirFotoPlato(file, url => {
+        fotoNuevoPlato = url;
+        document.getElementById('np-foto-preview').innerHTML = `<img class="foto-mini" src="${url}"> <small>✅ Lista (WebP ~150px, &lt;8 KB aprox.)</small>`;
+    });
+}
+function subirFotoPlato(input, id) {
+    const file = input.files && input.files[0]; if (!file) return;
+    comprimirFotoPlato(file, url => {
+        const p = menuItems.find(x => x.id === id); if (!p) return;
+        p.foto = url; fotosPlato[id] = url;
+        renderMenuAdmin(); guardarEstado(); cargarCategoria(categoriaActiva);
+        mostrarToast('📷 Foto comprimida y guardada con el plato.');
+    });
+}
+
+// ================= REPORTES: ARQUEO REAL, POR CANAL Y ESTRATÉGICOS =================
+function setTxtMon(id, val) { const el = document.getElementById(id); if (el) el.textContent = '$' + numN(val).toFixed(2); }
+function ventasCanal(canal) {
+    return historialVentas.filter(v => (v.canal || 'salon') === canal && v.estado !== 'anulada' && !v.liquidacion && !v.cobroMensualConv);
+}
+function renderArqueoEfectivo() {
+    const validas = historialVentas.filter(v => v.estado !== 'anulada');
+    const brutos = validas.reduce((s, v) => s + numN(v.total), 0);
+    const efectivo = validas.reduce((s, v) => s + montoForma(v, 'Efectivo'), 0);
+    const electronico = Math.max(0, brutos - efectivo);
+    const fondo = caja ? numN(caja.fondo) : 0;
+    const egresos = totalEgresos();
+    const real = fondo + efectivo - egresos;
+    setTxtMon('aq-brutos', brutos);
+    setTxtMon('aq-electronico', electronico);
+    setTxtMon('aq-efectivo-ventas', efectivo);
+    setTxtMon('aq-fondo', fondo);
+    setTxtMon('aq-egresos', egresos);
+    setTxtMon('aq-real', real);
+}
+function totalPorForma(validas, forma) {
+    const norma = x => String(x || '').replace(/!/g, '').trim().toLowerCase();
+    const f = norma(forma);
+    return validas.reduce((s, v) => {
+        if (Array.isArray(v.pagos) && v.pagos.length) {
+            return s + v.pagos.filter(p => norma(p.forma) === f).reduce((a, p) => a + numN(p.monto), 0);
+        }
+        if (norma(v.formaPago) === f || norma(v.banco) === f) return s + numN(v.total);
+        return s;
+    }, 0);
+}
+function renderDesgloseFinanciero() {
+    const validas = historialVentas.filter(v => v && v.estado !== 'anulada');
+    const bruto = validas.reduce((s, v) => s + numN(v.total), 0);
+    const gastos = totalEgresos();
+    const set = (id, val, negativo) => {
+        const e = document.getElementById(id); if (!e) return;
+        e.textContent = (negativo ? '-' : '') + '$' + numN(val).toFixed(2);
+    };
+    set('fin-bruto', bruto);
+    set('fin-gastos', gastos, true);
+    const neto = document.getElementById('fin-neto');
+    if (neto) neto.textContent = '$' + (bruto - gastos).toFixed(2);
+    set('fin-efectivo', totalPorForma(validas, 'Efectivo'));
+    set('fin-pichincha', totalPorForma(validas, 'Banco Pichincha'));
+    set('fin-guayaquil', totalPorForma(validas, 'Banco Guayaquil'));
+    set('fin-produbanco', totalPorForma(validas, 'Produbanco'));
+    set('fin-deuna', totalPorForma(validas, 'Deuna!'));
+    set('fin-tarjeta', totalPorForma(validas, 'Tarjeta'));
+    set('fin-transf', totalPorForma(validas, 'Transferencia'));
+}
+function topPlatos(ventas) {
+    const map = {};
+    ventas.forEach(v => (v.items || []).forEach(it => { if (it.esEmpaque) return; map[it.nombre] = numN(map[it.nombre]) + numN(it.cantidad); }));
+    const arr = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    if (!arr.length) return '<p style="font-size:.8rem;color:var(--texto-claro);">Sin datos de platos.</p>';
+    return '<table class="tabla-mini"><tbody>' + arr.map(([n, c]) => `<tr><td>${n}</td><td><strong>${c}</strong></td></tr>`).join('') + '</tbody></table>';
+}
+function tiemposComanda(ventas) {
+    let rapida = null, lenta = null, rm = Infinity, lm = -1;
+    ventas.forEach(v => {
+        const mins = (typeof v.tiempoPrepMin === 'number') ? v.tiempoPrepMin
+            : (v.horaFin ? Math.max(0, Math.round((new Date(v.horaFin) - new Date(v.horaInicio)) / 60000)) : null);
+        if (mins == null) return;
+        if (mins < rm) { rm = mins; rapida = '#' + (v.num || '—') + ' · ' + mins + ' min'; }
+        if (mins > lm) { lm = mins; lenta = '#' + (v.num || '—') + ' · ' + mins + ' min'; }
+    });
+    return {rapida: rapida, lenta: lenta};
+}
+function renderReporteUber() {
+    const cont = document.getElementById('reporte-uber');
+    if (!cont) return;
+    const todas = historialVentas.filter(v => (v.canal || 'uber') === 'uber' && v.estado !== 'anulada' && !v.liquidacion);
+    const pend = todas.filter(v => !v.liquidado);
+    const brutoPend = pend.reduce((s, v) => s + numN(v.total_precio_uber || v.total), 0);
+    const neto = uberLiquidaciones.reduce((s, l) => s + numN(l.neto), 0);
+    const comision = uberLiquidaciones.reduce((s, l) => s + numN(l.comision), 0);
+    const tiempos = tiemposComanda(todas);
+    const promedio = todas.length ? todas.reduce((s, v) => s + numN(v.total), 0) / todas.length : 0;
+    cont.innerHTML = `<div class="arqueo-fila"><span>Total precio Uber (bruto pendiente)</span><strong>$${brutoPend.toFixed(2)}</strong></div>
+    <div class="arqueo-fila"><span>Neto real depositado (banco)</span><strong style="color:var(--verde);">$${neto.toFixed(2)}</strong></div>
+    <div class="arqueo-fila"><span>Comisión Uber (bruto − neto)</span><strong style="color:var(--rojo);">$${comision.toFixed(2)}</strong></div>
+    <div class="arqueo-fila"><span>Ticket promedio Uber</span><strong>$${promedio.toFixed(2)}</strong></div>
+    <div class="arqueo-fila"><span>Comanda más rápida</span><strong>${tiempos.rapida || '—'}</strong></div>
+    <div class="arqueo-fila"><span>Comanda más tardada</span><strong>${tiempos.lenta || '—'}</strong></div>
+    <h4 style="font-size:.85rem;margin:10px 0 4px;">Platos más pedidos en Uber</h4>${topPlatos(todas)}`;
+}
+function renderReporteConv() {
+    const cont = document.getElementById('reporte-conv');
+    if (!cont) return;
+    let html = '';
+    empresas.forEach(e => {
+        const firmas = (e.participantes || []).reduce((s, p) => s + numN(p.firmas), 0);
+        const saldo = (e.participantes || []).reduce((s, p) => s + numN(p.saldo), 0);
+        html += `<div class="empresa-card"><strong>🏢 ${e.nombre}</strong> · valor firma $${Number(e.valorFirma).toFixed(2)}
+        <div class="arqueo-fila"><span>Total firmas del mes</span><strong>${firmas}</strong></div>
+        <div class="arqueo-fila"><span>Total saldo pendiente</span><strong style="color:var(--rojo);">$${saldo.toFixed(2)}</strong></div>`;
+        const orden = (e.participantes || []).slice().sort((a, b) => numN(b.firmas) - numN(a.firmas));
+        html += orden.map(p => `<div class="participante-row"><span>👤 ${p.nombre}</span><span>${numN(p.firmas)} firmas · saldo $${numN(p.saldo).toFixed(2)}</span></div>`).join('');
+        if (orden.length > 1) html += `<div class="arqueo-fila"><span>🏆 Participante más activo</span><strong>${orden[0].nombre} (${numN(orden[0].firmas)})</strong></div>
+        <div class="arqueo-fila"><span>🐢 Participante más pasivo</span><strong>${orden[orden.length - 1].nombre} (${numN(orden[orden.length - 1].firmas)})</strong></div>`;
+        html += '</div>';
+    });
+    const ventas = ventasCanal('convenio');
+    const tiempos = tiemposComanda(ventas);
+    const prom = ventas.length ? ventas.reduce((s, v) => s + numN(v.total), 0) / ventas.length : 0;
+    html += `<div class="arqueo-fila"><span>Ticket promedio Convenio (excedentes cobrados)</span><strong>$${prom.toFixed(2)}</strong></div>
+    <div class="arqueo-fila"><span>Comanda más rápida</span><strong>${tiempos.rapida || '—'}</strong></div>
+    <div class="arqueo-fila"><span>Comanda más tardada</span><strong>${tiempos.lenta || '—'}</strong></div>
+    <h4 style="font-size:.85rem;margin:10px 0 4px;">Platos más pedidos en convenios</h4>${topPlatos(ventas)}`;
+    cont.innerHTML = html || '<p style="font-size:.85rem;color:var(--texto-claro);">Sin empresas de convenio registradas.</p>';
+}
+function costoRecetaPlato(platoId) {
+    const r = (recetas || []).find(x => x.platoId === platoId);
+    if (!r) return 0;
+    return (r.insumos || []).reduce((s, ri) => {
+        const ins = (insumos || []).find(x => x.id === ri.insumoId);
+        const costoUnit = ins ? numN(ins.costo) / Math.max(1, numN(ins.unidadesPorCompra)) : 0;
+        return s + costoUnit * numN(ri.cantidad);
+    }, 0);
+}
+function renderEstrategia() {
+    const cont = document.getElementById('reporte-estrategia');
+    if (!cont) return;
+    const etiqueta = {salon: '🏪 Salón', uber: '🛵 Uber', convenio: '🏢 Convenio'};
+    let html = '<h4 style="font-size:.85rem;">Ticket promedio por canal</h4><table class="tabla-mini"><tbody>';
+    ['salon', 'uber', 'convenio'].forEach(c => {
+        const v = ventasCanal(c);
+        const prom = v.length ? v.reduce((s, x) => s + numN(x.total), 0) / v.length : 0;
+        html += `<tr><td>${etiqueta[c]}</td><td>${v.length} ventas</td><td><strong>$${prom.toFixed(2)}</strong></td></tr>`;
+    });
+    html += '</tbody></table>';
+    html += '<h4 style="font-size:.85rem;margin-top:12px;">Rentabilidad real por plato y canal (costo de receta vs. precio de venta)</h4>';
+    html += '<table class="tabla-mini"><tbody><tr><th>Plato</th><th>Costo receta</th><th>Precio Salón</th><th>Margen Salón</th><th>Precio Uber</th><th>Nota</th></tr>';
+    menuItems.filter(p => !p.eliminado && !p.soloInventario).forEach(p => {
+        const costo = costoRecetaPlato(p.id);
+        const ps = precioVenta(p);
+        const ms = Math.round((ps - costo) * 100) / 100;
+        const pu = platoHabilitadoUber(p) ? precioUberPlato(p) : null;
+        const bajo = costo > 0 && ms < costo * 0.15;
+        html += `<tr><td>${nombreCorto(p.nombre)}</td><td>$${costo.toFixed(2)}</td><td>$${ps.toFixed(2)}</td><td class="${bajo ? 'margen-bajo' : 'margen-bueno'}">$${ms.toFixed(2)}</td><td>${pu != null ? '$' + pu.toFixed(2) : '—'}</td><td>${bajo ? '⚠ margen bajo' : 'ok'}</td></tr>`;
+    });
+    html += '</tbody></table><small style="font-size:.76rem;color:var(--texto-claro);">Los platos sin receta de insumos no computan costo; margen bajo = utilidad menor al 15% del costo.</small>';
+    cont.innerHTML = html;
 }
 </script>
 
