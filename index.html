@@ -207,7 +207,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .item-empaque label{display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:normal;font-size:.76rem;}
 .item-empaque .emp-costo{margin-left:auto;font-weight:bold;color:var(--amarillo);}
 .tkt-tag{display:inline-block;font-size:.68rem;font-weight:bold;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle;}
-.tkt-tag.llevar{background:#dc2626;color:#ffffff;border:1px solid #b91c1c;}
+.tkt-tag.llevar{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
 .tkt-tag.servir{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;}
 .tkt-tag.bebida{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
 .btn-banco[disabled],.btn-pago[disabled]{opacity:.45;cursor:not-allowed;}
@@ -568,7 +568,9 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                     <div class="grupo"><label>Empresa:</label><select id="conv-empresa" onchange="renderConvParticipantes()"></select></div>
                     <div class="grupo"><label>Participante (firma física):</label><select id="conv-participante"></select></div>
                     <div id="conv-summary" class="conv-summary">Seleccione empresa y participante.</div>
+                    <label class="toggle"><input type="checkbox" id="conv-llevar" onchange="renderConvOrden()"> 📦 Para llevar</label>
                     <div id="conv-orden" class="uber-lista"></div>
+                    <input type="text" id="conv-nota" placeholder="📝 Observación / Nota del pedido">
                     <strong id="conv-orden-total"></strong>
                     <button class="btn btn-gris" onclick="vaciarConv()">🗑 Vaciar orden</button>
                     <label class="toggle"><input type="checkbox" id="cubiertos-conv"> 🥄 Con cubiertos/cuchara (para llevar)</label>
@@ -1187,15 +1189,12 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 
 <!-- MODAL COBRO EN EFECTIVO (RECIBIDO / VUELTO) -->
 <div id="modal-cobro" class="modal-fondo">
-    <div class="modal-box" style="max-width:380px;">
+    <div class="modal-box" style="max-width:520px;">
         <div class="modal-head">
             <h3>💵 Cobro en Efectivo</h3>
             <button onclick="cancelarCobro()" class="btn-cerrar">&times;</button>
         </div>
-        <div style="text-align:center;margin:10px 0;">
-            <small>Total a pagar</small>
-            <div id="cob-total" style="font-size:1.8rem;font-weight:bold;color:var(--azul);">$0.00</div>
-        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0;"><div style="text-align:center;border:1px solid var(--borde);border-radius:8px;padding:6px;"><small>Total a pagar</small><div id="cob-total" style="font-size:1.7rem;font-weight:bold;color:var(--azul);">$0.00</div></div><div style="text-align:center;border:1px solid var(--borde);border-radius:8px;padding:6px;"><small>Recibido</small><div id="cob-recibido" style="font-size:1.7rem;font-weight:bold;">$0.00</div></div><div style="text-align:center;border:1px solid var(--borde);border-radius:8px;padding:6px;"><small>Vuelto</small><div id="cob-vuelto" style="font-size:1.7rem;font-weight:bold;background:#fef08a;">—</div></div></div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
             <button class="btn btn-azul" onclick="ponerRecibido(5,true)">💵 $5</button>
             <button class="btn btn-azul" onclick="ponerRecibido(10,true)">💵 $10</button>
@@ -1204,10 +1203,6 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
         <div class="grupo" style="display:flex;gap:8px;align-items:center;">
             <input type="number" id="cob-otro" min="0" step="0.01" placeholder="Otro valor recibido, ej: 17.50" oninput="ponerRecibido(this.value,false)" style="flex:1;">
             <button class="btn btn-azul" style="padding:9px 14px;" onclick="document.getElementById('cob-otro').focus()">Otro</button>
-        </div>
-        <div style="display:flex;justify-content:space-between;padding:10px 4px;font-size:.92rem;">
-            <span>Recibido: <strong id="cob-recibido">$0.00</strong></span>
-            <span>Vuelto: <strong id="cob-vuelto">—</strong></span>
         </div>
         <button id="cob-exacto" class="btn btn-azul" style="width:100%;margin-bottom:8px;" onclick="cobrarExacto()">💵 Pago Exacto — Sin Vuelto</button>
         <button id="cob-confirmar" class="btn btn-verde" style="width:100%;" onclick="confirmarCobro()" disabled>✅ Cobrar y Entregar Vuelto</button>
@@ -1601,7 +1596,7 @@ function exenta(categoria) { return exentasEmpaque.includes(categoria); }
 
 function guardarEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     const datos = {
         ventas: historialVentas,
         gastos: gastos,
@@ -1675,6 +1670,7 @@ function cargarEstado() {
                         if (c.nombre !== undefined) p.nombre = c.nombre;
                         if (c.precio !== undefined) p.precio = c.precio;
                         if (c.tiempo !== undefined) p.tiempo = c.tiempo;
+                        if (c.area !== undefined) p.area = c.area;
                         if (c.activo !== undefined) p.activo = c.activo;
                         if (c.stock !== undefined && c.stock !== null) p.stock = c.stock;
                         if (c.eliminado !== undefined) p.eliminado = !!c.eliminado;
@@ -1722,7 +1718,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v16-20261222";
+const APP_VERSION = "v17-20261223";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1832,7 +1828,7 @@ function iniciarPanelDiagnostico() {
 }
 function snapshotEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     return {
         ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
@@ -1994,7 +1990,7 @@ function aplicarMenuCfgRemoto(cfg) {
         if (!p) {
             nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || '', foto:c.foto || '', precioUber:(typeof c.precioUber === 'number' ? c.precioUber : null), habilitadoUber:!!c.habilitadoUber});
         } else {
-            ['categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo','foto','precioUber','habilitadoUber'].forEach(k => { if (c[k] !== undefined && p[k] === undefined) p[k] = c[k]; });
+            ['area','categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo','foto','precioUber','habilitadoUber'].forEach(k => { if (c[k] !== undefined && p[k] === undefined) p[k] = c[k]; });
             if (c.foto) { p.foto = c.foto; fotosPlato[id] = c.foto; }
             if (typeof c.precioUber === 'number') { p.precioUber = c.precioUber; preciosUber[id] = c.precioUber; }
             if (typeof c.habilitadoUber === 'boolean') p.habilitadoUber = c.habilitadoUber;
@@ -2333,7 +2329,8 @@ function actualizarChipFirma() {
 
 // ================= SONIDO DE COMANDA NUEVA =================
 let audioCtxKds = null;
-let gidsComandaVistas = null;
+let gidsComandaVistas = new Set();
+const fechaCargaPagina = Date.now();
 function actualizarSonidoKds() {
     // El sonido es automático; sincroniza el deslizador de volumen y el toggle de mesa en Ajustes.
     const rango = document.getElementById('kds-volumen');
@@ -2463,8 +2460,8 @@ function textoAnuncioPedido(p) {
 }
 function revisarNuevasComandas(pendientes) {
     const gids = new Set(pendientes.map(p => p.gid));
-    if (rolActual === 'Cocina' && gidsComandaVistas) {
-        const nuevas = [...gids].filter(g => !gidsComandaVistas.has(g));
+    if (rolActual) {
+        const nuevas = [...gids].filter(g => !gidsComandaVistas.has(g) && pendientes.some(p => p.gid === g && new Date(p.horaInicio).getTime() > fechaCargaPagina - 120000));
         if (nuevas.length) {
             reproducirAlarmaFuerte();
             const primer = pendientes.find(p => nuevas.includes(p.gid));
@@ -2555,7 +2552,7 @@ function cargarCategoria(cat) {
         let badge = '';
         if (p.stock !== null && p.stock !== undefined) {
             badge = p.stock <= 5
-                ? `<span class="stock-badge bajo">Quedan ${p.stock}</span>`
+                ? `<span class="stock-badge bajo">Stock: ${p.stock}</span>`
                 : `<span class="stock-badge ok">Stock ${p.stock}</span>`;
         }
         if (cajaCanal === 'uber' && platoHabilitadoUber(p)) badge += '<span class="stock-badge ok" style="background:#111827;color:#6ee7b7;">🛵 Uber</span>';
@@ -2590,7 +2587,7 @@ function agregarAlCarrito(id) {
     const p = menuItems.find(x => x.id === id);
     if (!p) return;
     if (!p.activo || p.eliminado) { alert('Este plato no está disponible en el menú.'); return; }
-    if (p.stock !== null && p.stock !== undefined && p.stock <= 0) { alert('Sin stock disponible de ' + nombreCorto(p.nombre)); return; }
+    if (p.stock !== null && p.stock !== undefined && p.stock <= carritoActivo().reduce((t, x) => t + (x.id === p.id ? x.cantidad : 0), 0)) { alert('Sin stock disponible de ' + nombreCorto(p.nombre)); return; }
     const lista = carritoActivo();
     const fusionable = !(p.categoria === 'almuerzos');
     const exist = fusionable ? lista.find(x => x.id === id) : null;
@@ -2703,6 +2700,7 @@ function enviarComponenteCocina(idx, componente) {
         subtotal: 0, total: 0, pendienteCobro: true, estado: 'pendiente_pago',
         horaInicio: new Date(), horaFin: null, despachos: {},
         componente: componente, ventaGid: null, cobrado: false};
+    if (componente !== 'segundo') venderStock(pedido.items);
     pedidosCocina.push(pedido);
     it._gidsCocina = it._gidsCocina || [];
     it._gidsCocina.push(pedido.gid);
@@ -2843,6 +2841,7 @@ function decidirPendiente(enviarCocina) {
             mesa: mesaEtiqueta, items: lista, itemsCocina: lista.filter(it => !it.esEmpaque),
             subtotal: total, total: total, pendienteCobro: true, estado: 'pendiente_pago',
             horaInicio: new Date(), horaFin: null, despachos: {}};
+        venderStock(pedido.items);
         pedidosCocina.push(pedido);
         registro.pedidoGid = pedido.gid; registro.num = pedido.num;
     }
@@ -2906,6 +2905,7 @@ function enviarPendienteACocina(i) {
         mesa: p.mesa, items: p.items, itemsCocina: (p.items || []).filter(it => !it.esEmpaque),
         subtotal: p.total, total: p.total, pendienteCobro: true, estado: 'pendiente_pago',
         horaInicio: new Date(), horaFin: null, despachos: {}};
+    venderStock(pedido.items);
     pedidosCocina.push(pedido);
     p.aCocina = true; p.estado = 'enviado'; p.pedidoGid = pedido.gid; p.num = pedido.num;
     renderPendientes(); guardarEstado(); actualizarVistaCocina();
@@ -3212,6 +3212,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
             const tp = pedidosCocina.find(x => x.gid === g);
             if (tp && !ticketsPre.includes(tp)) ticketsPre.push(tp);
         }));
+        if (!yaEnviado) venderStock(itemsVenta.filter(it => !(it._gidsCocina || []).length));
         if (!yaEnviado && !ticketsPre.length) pedidosCocina.push(pedido);
         historialVentas.push(pedido);
         if (canalVenta !== 'uber') registrarMovimientoCaja('venta', total, 'Venta #' + pedido.num + ' · ' + pagos.map(p => p.forma).join(' + '));
@@ -3264,15 +3265,52 @@ function badgeEmpaqueKDS(it, mesa, parte) {
         : '<span class="tkt-tag servir">🍽 Para servirse</span>';
 }
 
+function venderStock(items) {
+    (items || []).forEach(it => {
+        const m = !it.esEmpaque && menuItems.find(x => x.id === it.id);
+        if (!m || m.stock === null || m.stock === undefined) return;
+        const nuevo = Math.max(0, m.stock - it.cantidad);
+        try { if (fbDb) fbDb.ref('caja-cocina/estado/menuCfg/' + m.id + '/stock').transaction(v => v === null ? v : Math.max(0, v - it.cantidad)); } catch(e) {}
+        m.stock = nuevo;
+    });
+    try { cargarCategoria(categoriaActiva); } catch(e) {}
+}
+function areaDe(it) {
+    if (it.categoria === 'almuerzos') return 'cocina';
+    const m = menuItems.find(x => x.id === it.id);
+    return (m && m.area) || (it.categoria === 'bebidas' || /chifle|\bcola\b|jugo|batido|\bagua\b|cerveza/i.test(it.nombre || '') ? 'salon' : 'cocina');
+}
+function pendientesDeArea(p, area) {
+    return clavesKDS(p).filter(c => c.area === area && !(p.despachos || {})[c.key] && !despachoPorItem[c.key] && !tachados.has(c.key));
+}
+function renderSalon(pendientes) {
+    let btn = document.getElementById('btn-salon'), panel = document.getElementById('panel-salon');
+    if (!btn) {
+        document.body.insertAdjacentHTML('beforeend', '<button id="btn-salon" class="btn btn-azul" style="position:fixed;right:12px;bottom:12px;z-index:40;"></button><div id="panel-salon" style="display:none;position:fixed;right:12px;bottom:64px;z-index:40;width:320px;max-height:70vh;overflow:auto;background:#fff;color:#111;border:2px solid #2563eb;border-radius:10px;padding:10px;"></div>');
+        btn = document.getElementById('btn-salon'); panel = document.getElementById('panel-salon');
+        btn.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+    }
+    let total = 0;
+    const html = pendientes.map(p => {
+        const lista = pendientesDeArea(p, 'salon'); total += lista.length;
+        return lista.length ? `<div><b>Comanda #${p.num}</b> <small>${p.mesa || ''}</small>` + lista.map(c => {
+            const it = (p.itemsCocina || p.items)[parseInt(c.key.split('-')[1], 10)];
+            return `<div class="tkt-item" onclick="document.getElementById('panel-salon').style.display='none';abrirIniciales(${p.gid},'${c.key}')">⬜ ${it.cantidad}× ${nombreCorto(it.nombre)}</div>`;
+        }).join('') + '</div>' : '';
+    }).join('');
+    btn.textContent = '🥤 Salón / Barra (' + total + ')';
+    btn.style.display = rolActual ? '' : 'none';
+    panel.innerHTML = '<b>🥤 Pendientes de Salón / Barra</b>' + (html || '<p>Nada pendiente.</p>');
+}
 function clavesKDS(p) {
     const out = [];
     (p.itemsCocina || p.items || []).forEach((it, idx) => {
         if (it.esEmpaque) return;
         if (it.categoria === 'almuerzos') {
-            if (it.incluyeSopa !== false) out.push({key: p.gid + '-' + idx + '-s', tipo: 's'});
-            if (it.incluyeSegundo !== false) out.push({key: p.gid + '-' + idx + '-g', tipo: 'g'});
+            if (it.incluyeSopa !== false) out.push({key: p.gid + '-' + idx + '-s', tipo: 's', area: 'cocina'});
+            if (it.incluyeSegundo !== false) out.push({key: p.gid + '-' + idx + '-g', tipo: 'g', area: 'cocina'});
         } else {
-            out.push({key: p.gid + '-' + idx, tipo: 'p'});
+            out.push({key: p.gid + '-' + idx, tipo: 'p', area: areaDe(it)});
         }
     });
     return out;
@@ -3281,12 +3319,13 @@ function actualizarVistaCocina() {
     const cola = document.getElementById('cola-cocina');
     const pendientesP = pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid));
     revisarNuevasComandas(pendientesP);
+    renderSalon(pendientesP);
     if (pendientesP.length === 0) {
         cola.innerHTML = '<p style="color:var(--texto-claro);">Sin comandas en cola</p>';
         actualizarLote();
         return;
     }
-    cola.innerHTML = pendientesP.map(p => {
+    cola.innerHTML = pendientesP.filter(p => pendientesDeArea(p, 'cocina').length).map(p => {
         const min = Math.floor((Date.now() - new Date(p.horaInicio)) / 60000);
         let color = 'verde';
         if (min >= tiempoLimiteRojo) color = 'rojo';
@@ -3321,16 +3360,18 @@ function actualizarVistaCocina() {
                 }
                 return html;
             }
+            if (areaDe(it) === 'salon') return `<div class="tkt-item ${hecho ? 'hecho' : ''}" style="opacity:.55;cursor:default;">${it.cantidad}× ${nombreCorto(it.nombre)} <small>(entrega Salón)</small>${desp}</div>`;
             return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},'${kBase}')">${it.cantidad}× ${nombreCorto(it.nombre)}${notaTxt}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
         }).join('');
         let etiquetaMesa = '';
         if (typeof p.mesa === 'number' || String(p.mesa).indexOf('Mesa') === 0) etiquetaMesa = '📍 ' + p.mesa;
         else if (p.llevar || (typeof p.mesa === 'string' && /llevar|empaque/i.test(p.mesa))) etiquetaMesa = '📦 Para llevar';
+        if (p.canal === 'convenio') etiquetaMesa = p.mesa;
         const badgeCanal = p.canal === 'uber' ? '<span class="tkt-badge-canal uber">🛵 Uber</span>'
             : p.canal === 'convenio' ? '<span class="tkt-badge-canal conv">🏢 Convenio</span>' : '';
         return `<div class="ticket-kds ${color}">
             <div class="tkt-head"><strong>Comanda #${p.num}</strong><small>${etiquetaMesa}${badgeCanal} <b>${textoCubiertos(p)}</b></small></div>
-            <div class="tkt-body">${itemsHtml}</div>
+            <div class="tkt-body">${p.nota ? `<div><b>📝 ${p.nota.replace(/</g, '&lt;')}</b></div>` : ''}${itemsHtml}</div>
             <div class="tkt-foot">
                 <button class="btn-despacho-total" onclick="despacharTodaComanda(${p.gid})">✅ Despachar Toda la Comanda</button>
             </div>
@@ -3349,6 +3390,7 @@ function actualizarLote() {
     pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada').forEach(p => {
         const items = p.itemsCocina || p.items || [];
         clavesKDS(p).forEach(c => {
+            if (c.area === 'salon') return;
             if (tachados.has(c.key) || despachoPorItem[c.key] || (p.despachos || {})[c.key]) return;
             const idx = parseInt(c.key.split('-')[1], 10), it = items[idx];
             const nombre = c.tipo === 's' ? (it.sopaElegida || 'Sopa por elegir') : c.tipo === 'g' ? (it.segundoElegida || 'Segundo por elegir') : nombreCorto(it.nombre);
@@ -3455,8 +3497,8 @@ function abrirIniciales(pedidoId, key) {
 function despacharTodaComanda(gid) {
     const p = pedidosCocina.find(x => x.gid === gid);
     if (!p) return;
-    const faltan = clavesKDS(p).filter(c => !p.despachos[c.key] && !despachoPorItem[c.key] && !tachados.has(c.key));
-    if (!faltan.length) { terminarLista(p); return; }
+    const faltan = pendientesDeArea(p, 'cocina');
+    if (!faltan.length) return;
     contextoBatchDespacho = {gid: gid, faltan: faltan.map(c => c.key)};
     abrirIniciales(gid, faltan[0].key);
     document.getElementById('inicial-titulo').textContent = '✅ Despachar Toda la Comanda #' + p.num;
@@ -3580,7 +3622,7 @@ function terminarLista(p) {
     mostrarToast('✅ Comanda #' + p.num + ' lista en ' + (p.tiempoPrepMin || 0) + ' min · ' + (quienes.join(', ') || '—'));
 }
 
-setInterval(() => { if (rolActual === 'Cocina') actualizarVistaCocina(); }, 3000);
+setInterval(() => { if (rolActual) actualizarVistaCocina(); }, 3000);
 
 // ================= PAGO COMBINADO / PARCIAL (2+ FORMAS DE PAGO) =================
 function totalCuentaActual() {
@@ -3851,7 +3893,7 @@ function bajarStockDespacho(ped, key) {
     ped._stockBajado[idx] = true;
     if (typeof it.id === 'number') {
         const m = menuItems.find(x => x.id === it.id);
-        if (m && m.stock !== null && m.stock !== undefined) m.stock = Math.max(0, m.stock - it.cantidad);
+        
     }
     descontarRecetaStock([it]);
 }
@@ -4956,6 +4998,7 @@ function renderMenuAdmin() {
         const optsCat = CATEGORIAS.filter(c=>!c.eliminado || c.id===p.categoria).map(c => `<option value="${c.id}" ${p.categoria === c.id ? 'selected' : ''}>${c.icon} ${c.nombre}</option>`).join('');
         return `<div class="admin-row">
             <select data-id="${p.id}" data-k="categoria" onchange="guardarFilaAdmin(this)" title="Categoría">${optsCat}</select>
+            <select data-id="${p.id}" data-k="area" onchange="guardarFilaAdmin(this)" title="Área de despacho"><option value="cocina" ${areaDe(p) === 'cocina' ? 'selected' : ''}>🍳 Cocina</option><option value="salon" ${areaDe(p) === 'salon' ? 'selected' : ''}>🏪 Salón / Barra</option></select>
             <input data-id="${p.id}" data-k="nombre" value="${p.nombre.replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">
             <input data-id="${p.id}" data-k="precio" type="number" step="0.01" min="0" value="${p.precio}" onchange="guardarFilaAdmin(this)">
             ${p.categoria === 'almuerzos' ? `
@@ -4979,6 +5022,7 @@ function guardarFilaAdmin(inp) {
     if (k === 'nombre') p.nombre = inp.value.trim() || p.nombre;
     else if (k === 'precio') { const valPrecio = parseFloat(inp.value); if (Number.isFinite(valPrecio)) p.precio = Math.max(0, valPrecio); }
     else if (k === 'categoria') p.categoria = inp.value;
+    else if (k === 'area') p.area = inp.value;
     else if (k === 'activo') p.activo = inp.checked;
     else if (k === 'opcionesSopa') p.opcionesSopa = inp.value;
     else if (k === 'opcionesSegundo') p.opcionesSegundo = inp.value;
@@ -5362,6 +5406,7 @@ function textoCubiertos(p) {
     return llevar && typeof p.cubiertos === 'boolean' ? (p.cubiertos ? '🥄 CON cubiertos' : '🚫 SIN cubiertos') : '';
 }
 function totalesConv(e) {
+    convOrden.forEach(it => { it.llevar = marcado('conv-llevar'); });
     const valor = Number(e && e.valorFirma) || 0;
     let firms = 0, exced = 0, tarrinas = 0;
     convOrden.forEach(it => {
@@ -5384,8 +5429,7 @@ function renderConvOrden() {
     const cont = document.getElementById('conv-orden'); if (!cont) return;
     const sel = (i, campo, lista, actual) => `<select onchange="setConv(${i},'${campo}',this.value)">${unicosLista(lista.concat(actual || [])).map(o => `<option ${o === actual ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
     cont.innerHTML = convOrden.map((it, i) => `<div class="uber-fila" style="flex-wrap:wrap;gap:4px;"><span>${it.cantidad}× ${nombreCorto(it.nombre)}</span>
-        <span><button class="btn-mini" onclick="setConv(${i},'cantidad',-1)">−</button> <button class="btn-mini" onclick="setConv(${i},'cantidad',1)">+</button> <button class="btn-mini rojo" onclick="quitarConv(${i})">🗑 Quitar</button>
-        <label><input type="checkbox" ${it.llevar ? 'checked' : ''} onchange="setConv(${i},'llevar',this.checked)"> 📦 Llevar</label></span>
+        <span><button class="btn-mini" onclick="setConv(${i},'cantidad',-1)">−</button> <button class="btn-mini" onclick="setConv(${i},'cantidad',1)">+</button> <button class="btn-mini rojo" onclick="quitarConv(${i})">🗑 Quitar</button></span>
         ${it.categoria === 'almuerzos' ? `<span style="width:100%;"><select onchange="setConv(${i},'tipo',this.value)">${[['completo','Completo'],['segundo','Solo segundo del día'],['sopa','Solo sopa']].map(o => `<option value="${o[0]}" ${it.tipo === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
         ${it.tipo !== 'segundo' ? sel(i, 'sopaElegida', menuDia.sopas, it.sopaElegida) : ''} ${it.tipo !== 'sopa' ? sel(i, 'segundoElegida', menuDia.segundos, it.segundoElegida) : ''}</span>` : ''}</div>`).join('')
         || '<small>Toque uno o varios platos del menú.</small>';
@@ -5402,16 +5446,18 @@ function enviarConvOrden(modo) {
         it.categoria === 'almuerzos' ? {incluyeSopa: it.tipo !== 'segundo', incluyeSegundo: it.tipo !== 'sopa', sopaLlevar: it.llevar && it.tipo !== 'segundo', segundoLlevar: it.llevar && it.tipo !== 'sopa'} : {}));
     p.firmas = numN(p.firmas) + t.firms;
     const ped = crearTicketConv(items[0], modo === 'pagar' ? t.total : 0, forma, modo, e, p);
-    Object.assign(ped, {items: items, itemsCocina: items, horaFin: null, cubiertos: marcado('cubiertos-conv'), tarrina: t.tarr});
+    const nota = document.getElementById('conv-nota').value.trim();
+    Object.assign(ped, {nota: nota, mesa: `🏢 ${e.nombre} · ${p.nombre} · ${marcado('conv-llevar') ? 'PARA LLEVAR' : 'SERVIR EN MESA'}`, items: items, itemsCocina: items, horaFin: null, cubiertos: marcado('cubiertos-conv'), tarrina: t.tarr});
     if (modo === 'firma') {
         p.saldo = Math.round((numN(p.saldo) + t.total) * 100) / 100;
         p.tarrinaPend = numN(p.tarrinaPend) + t.tarr;
     } else if (t.total > 0) {
         registrarVentaConv(t.total, forma, items[0], e, p, '');
         const v = historialVentas[historialVentas.length - 1];
-        v.gid = ped.gid + 1; v.items = items;
+        v.gid = ped.gid + 1; v.items = items; v.nota = nota;
     }
-    convOrden = []; document.getElementById('cubiertos-conv').checked = false;
+    venderStock(items);
+    convOrden = []; ['cubiertos-conv', 'conv-llevar'].forEach(i => { document.getElementById(i).checked = false; }); document.getElementById('conv-nota').value = '';
     renderConvOrden(); renderConvParticipantes(); actualizarVistaCocina(); actualizarReportes(); guardarEstado(); subirFirebase();
     mostrarToast(`✅ ${t.firms} firma(s)` + (t.tarr ? ` · tarrina $${t.tarr.toFixed(2)}` : '') + (modo === 'firma' && t.total ? ` · pendiente $${t.total.toFixed(2)}` : ''));
 }
@@ -5547,7 +5593,7 @@ function agregarUberOrden(id) {
     const p = menuItems.find(x => x.id === id);
     if (!p || !p.activo || p.eliminado) return;
     if (!platoHabilitadoUber(p)) { alert('Este plato no está habilitado para Uber.'); return; }
-    if (p.stock !== null && p.stock !== undefined && p.stock <= 0) { alert('Sin stock disponible de ' + nombreCorto(p.nombre)); return; }
+    if (p.stock !== null && p.stock !== undefined && p.stock <= carritoActivo().reduce((t, x) => t + (x.id === p.id ? x.cantidad : 0), 0)) { alert('Sin stock disponible de ' + nombreCorto(p.nombre)); return; }
     const exist = uberOrden.find(x => x.id === id && x.categoria !== 'almuerzos');
     if (exist) exist.cantidad++;
     else uberOrden.push({id: p.id, nombre: p.nombre, categoria: p.categoria, precio: precioUberPlato(p),
@@ -5577,6 +5623,7 @@ function enviarUberCocina() {
         horaInicio: new Date(), horaFin: null, despachos: {},
         cajero: usuarioActual ? usuarioActual.inicial : '—', cajeroNombre: usuarioActual ? usuarioActual.nombre : '—'
     };
+    venderStock(ped.items);
     pedidosCocina.push(ped);
     historialVentas.push(ped);
     uberOrden = []; renderUberPanel(); document.getElementById('cubiertos-uber').checked = false;
