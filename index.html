@@ -207,7 +207,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .item-empaque label{display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:normal;font-size:.76rem;}
 .item-empaque .emp-costo{margin-left:auto;font-weight:bold;color:var(--amarillo);}
 .tkt-tag{display:inline-block;font-size:.68rem;font-weight:bold;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle;}
-.tkt-tag.llevar{background:#dc2626;color:#ffffff;border:1px solid #b91c1c;}
+.tkt-tag.llevar{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
 .tkt-tag.servir{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;}
 .tkt-tag.bebida{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
 .btn-banco[disabled],.btn-pago[disabled]{opacity:.45;cursor:not-allowed;}
@@ -1594,9 +1594,19 @@ let pendienteReferencia = null;
 
 function exenta(categoria) { return exentasEmpaque.includes(categoria); }
 
+var firmasPlato = {};
+function firmaPlato(p) { return JSON.stringify([p.categoria, p.nombre, p.precio, p.tiempo, p.area || '', p.activo, p.stock, !!p.eliminado, p.opcionesSopa || '', p.opcionesSegundo || '', p.precioUber || 0, !!p.habilitadoUber, (p.foto || '').length]); }
+function marcarCambiosMenu() {
+    menuItems.forEach(p => {
+        const f = firmaPlato(p);
+        if (firmasPlato[p.id] !== undefined && firmasPlato[p.id] !== f) p.mod = Math.max(Date.now(), (p.mod || 0) + 1);
+        firmasPlato[p.id] = f;
+    });
+}
 function guardarEstado() {
+    marcarCambiosMenu();
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {mod:p.mod || 0, categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     const datos = {
         ventas: historialVentas,
         gastos: gastos,
@@ -1666,6 +1676,7 @@ function cargarEstado() {
                     const id = parseInt(idStr, 10);
                     const p = menuItems.find(x => x.id === id);
                     if (p) {
+                        p.mod = c.mod || 0;
                         if (c.categoria !== undefined) p.categoria = c.categoria;
                         if (c.nombre !== undefined) p.nombre = c.nombre;
                         if (c.precio !== undefined) p.precio = c.precio;
@@ -1718,7 +1729,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v17-20261223";
+const APP_VERSION = "v19-20261225";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1828,7 +1839,7 @@ function iniciarPanelDiagnostico() {
 }
 function snapshotEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {mod:p.mod || 0, categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     return {
         ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
@@ -1860,6 +1871,8 @@ async function fusionarRemotosAntesDeSubir() {
         if (!res.ok) return;
         const d = await res.json();
         if (!d) return;
+        marcarCambiosMenu();
+        if (d.menuCfg) aplicarMenuCfgRemoto(d.menuCfg);
         if (Array.isArray(d.cerradosGids)) d.cerradosGids.forEach(g => cerradosGids.add(g));
         if (d.pendEliminados && typeof d.pendEliminados === 'object') Object.assign(pendientesEliminados, d.pendEliminados);
         if (Array.isArray(d.pendientes)) pendientes = pendientes.filter(p => p && !pendientesEliminados[p.id] && !pendientesEliminados[p.gid]);
@@ -1899,7 +1912,7 @@ async function subirFirebase() {
     try {
         await fusionarRemotosAntesDeSubir();
         await Promise.race([
-            fbDb.ref('caja-cocina/estado').set(snapshotEstado()),
+            fbDb.ref('caja-cocina/estado').set(JSON.parse(JSON.stringify(snapshotEstado()))),
             new Promise((_, rej) => setTimeout(() => rej(new Error('SDK timeout 6s')), 6000))
         ]);
         actualizarEstadoSync(true);
@@ -1987,16 +2000,19 @@ function aplicarMenuCfgRemoto(cfg) {
     Object.entries(cfg || {}).forEach(([idStr, c]) => {
         const id = parseInt(idStr, 10);
         const p = menuItems.find(x => x.id === id);
+        if (p && (c.mod || 0) < (p.mod || 0)) return;
+        if (p) p.mod = c.mod || 0;
         if (!p) {
-            nuevos.push({id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || '', foto:c.foto || '', precioUber:(typeof c.precioUber === 'number' ? c.precioUber : null), habilitadoUber:!!c.habilitadoUber});
+            nuevos.push({mod: c.mod || 0, id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || '', foto:c.foto || '', precioUber:(typeof c.precioUber === 'number' ? c.precioUber : null), habilitadoUber:!!c.habilitadoUber});
         } else {
-            ['area','categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo','foto','precioUber','habilitadoUber'].forEach(k => { if (c[k] !== undefined && p[k] === undefined) p[k] = c[k]; });
+            ['area','categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo','foto','precioUber','habilitadoUber'].forEach(k => { if (c[k] !== undefined) p[k] = c[k]; });
             if (c.foto) { p.foto = c.foto; fotosPlato[id] = c.foto; }
             if (typeof c.precioUber === 'number') { p.precioUber = c.precioUber; preciosUber[id] = c.precioUber; }
             if (typeof c.habilitadoUber === 'boolean') p.habilitadoUber = c.habilitadoUber;
         }
     });
     if (nuevos.length) menuItems = menuItems.concat(nuevos);
+    menuItems.forEach(p => { if (cfg && cfg[p.id] && (p.mod || 0) === (cfg[p.id].mod || 0)) firmasPlato[p.id] = firmaPlato(p); });
 }
 // Al sincronizar con otro equipo, las comandas ya listas o anuladas de este
 // equipo no deben revivir: se conservan los cierres locales y solo se mezcla lo nuevo.
@@ -2118,7 +2134,7 @@ function aplicarRemoto(d) {
             numDiario = Math.max(numDiario || 1, d.num);
         }
         if (Array.isArray(d.usuarios) && d.usuarios.length) usuarios = d.usuarios;
-        if (d.menuCfg) aplicarMenuCfgRemoto(d.menuCfg);
+        if (d.menuCfg) { marcarCambiosMenu(); aplicarMenuCfgRemoto(d.menuCfg); try { cargarCategoria(categoriaActiva); } catch(e) {} }
         if (d.gid) idGlobal = d.gid;
         if (d.ajustes) {
             if (d.ajustes.amarillo) tiempoLimiteAmarillo = d.ajustes.amarillo;
@@ -3270,7 +3286,7 @@ function venderStock(items) {
         const m = !it.esEmpaque && menuItems.find(x => x.id === it.id);
         if (!m || m.stock === null || m.stock === undefined) return;
         const nuevo = Math.max(0, m.stock - it.cantidad);
-        try { if (fbDb) fbDb.ref('caja-cocina/estado/menuCfg/' + m.id + '/stock').transaction(v => v === null ? v : Math.max(0, v - it.cantidad)); } catch(e) {}
+        try { if (fbDb) fbDb.ref('caja-cocina/estado/menuCfg/' + m.id + '/stock').transaction(v => v === null ? v : Math.max(0, v - it.cantidad), () => {}, false); } catch(e) {}
         m.stock = nuevo;
     });
     try { cargarCategoria(categoriaActiva); } catch(e) {}
@@ -5815,6 +5831,7 @@ function renderEstrategia() {
     html += '</tbody></table><small style="font-size:.76rem;color:var(--texto-claro);">Los platos sin receta de insumos no computan costo; margen bajo = utilidad menor al 15% del costo.</small>';
     cont.innerHTML = html;
 }
+marcarCambiosMenu();
 </script>
 
 </body>
