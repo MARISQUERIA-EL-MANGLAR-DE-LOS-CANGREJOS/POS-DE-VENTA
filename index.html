@@ -207,7 +207,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .item-empaque label{display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:normal;font-size:.76rem;}
 .item-empaque .emp-costo{margin-left:auto;font-weight:bold;color:var(--amarillo);}
 .tkt-tag{display:inline-block;font-size:.68rem;font-weight:bold;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle;}
-.tkt-tag.llevar{background:#dc2626;color:#ffffff;border:1px solid #b91c1c;}
+.tkt-tag.llevar{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
 .tkt-tag.servir{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;}
 .tkt-tag.bebida{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
 .btn-banco[disabled],.btn-pago[disabled]{opacity:.45;cursor:not-allowed;}
@@ -464,6 +464,9 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 #bloque-foot .btn-pago{display:flex;flex-direction:row;justify-content:center;gap:3px;padding:6px 4px!important;font-size:.72rem;white-space:nowrap;min-height:0}
 #bloque-foot .btn-mini.azul,#bloque-foot .btn-mini.gris{margin:0}
 #pendientes-panel{max-height:56px;overflow:auto}
+.card-rep{overflow-x:auto}
+#reportes table{width:100%;border-collapse:collapse}
+#reportes .card-rep th,#reportes .card-rep td{text-align:left;padding:7px;border-bottom:1px solid #e5e7eb}
 </style>
 <!-- Firebase: sincronización en tiempo real entre dispositivos (Dueño, Caja, Cocina) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -635,7 +638,6 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 
     <!-- REPORTES (ADMINISTRADOR) -->
     <div id="reportes" class="vista">
-        <details><summary>🚚 Proveedores y cuentas por pagar</summary><div id="reporte-proveedores"></div></details>
         <div class="reportes-view">
             <h2 style="margin-bottom:16px;">📊 Arqueo del Día</h2>
             <button onclick="archivarJornada()" class="btn-archivar">🔒 Finalizar y Archivar Jornada (Fotografía del Día)</button>
@@ -660,6 +662,14 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                         <div class="arqueo-fila" style="border-top:2px solid var(--verde);font-size:1rem;"><span><strong>Efectivo Real en Gaveta</strong></span><strong id="aq-real" class="margen-bueno">$0.00</strong></div>
                     </div>
                 </div>
+            </details>
+            <details class="acordeon">
+                <summary>⭐ Estrellas por personal</summary>
+                <div class="acordeon-cuerpo card-rep"><div id="rank-rep"></div></div>
+            </details>
+            <details class="acordeon">
+                <summary>🚚 Proveedores y cuentas por pagar</summary>
+                <div class="acordeon-cuerpo card-rep"><div id="reporte-proveedores"></div></div>
             </details>
 
             <details class="acordeon">
@@ -1552,6 +1562,7 @@ const LS_ESTADO = 'pos_estado_v2';
 const LS_JORNADAS = 'pos_jornadas_v1';
 
 // ===== Estado nuevo de las directrices vigentes =====
+var nubeLista = false;
 let insumos = [];            // #12/#13 insumos independientes {id,nombre,unidad,cantidad,costo}
 let recetas = [];            // {platoId, insumos:[{insumoId,cantidad}]}
 let proveedores = [];        // #19 {id,nombre,deuda,compras:[],abonos:[{monto,fecha,comento}]}
@@ -1598,6 +1609,7 @@ function marcarCambiosMenu() {
 }
 function guardarEstado() {
     marcarCambiosMenu();
+    if (typeof firmaInsumo === 'function') marcarInsumos();
     const menuCfg = {};
     menuItems.forEach(p => { menuCfg[p.id] = {mod:p.mod || 0, variantes:p.variantes || '', categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     const datos = {
@@ -1639,7 +1651,7 @@ function guardarEstado() {
         fotosPlato: fotosPlato,
         empresas: empresas,
         uberLiquidaciones: uberLiquidaciones,
-        movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba
+        movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
     };
     if (!supresionLocalGuardado) { try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {} }
     subirFirebase();
@@ -1691,13 +1703,14 @@ function cargarEstado() {
             if (d.resetTs) resetMarca = Number(d.resetTs);
             insumos = Array.isArray(d.insumos) ? d.insumos : [];
             recetas = Array.isArray(d.recetas) ? d.recetas : [];
-            proveedores = Array.isArray(d.proveedores) ? d.proveedores : [];
+            proveedores = unirProveedores([], d.proveedores);
             clientes = Array.isArray(d.clientes) ? d.clientes : [];
             if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.sopas)) menuDiaBasura.sopas = d.menuDiaBasura.sopas;
             if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.segundos)) menuDiaBasura.segundos = d.menuDiaBasura.segundos;
             if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
             aplicarVoz(d);
+            unirEstrellas(d.estrellas);
             if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
             if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
@@ -1726,7 +1739,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v24-20261227";
+const APP_VERSION = "v27-20261227";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1847,7 +1860,7 @@ function snapshotEstado() {
         menuDiaBasura: menuDiaBasura, preciosAlmuerzo: preciosAlmuerzo,
         caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: true, volumen: volumenAlarma, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca,
         canal: cajaCanal, sinMesa: sinMesaMode, preciosUber: preciosUber, fotosPlato: fotosPlato,
-        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba
+        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
     };
 }
 function fetchConTimeout(url, opts, ms) {
@@ -1868,7 +1881,9 @@ async function fusionarRemotosAntesDeSubir() {
         if (!res.ok) return;
         const d = await res.json();
         if (!d) return;
-        if (Array.isArray(d.proveedores)) proveedores = mergeArrById(proveedores, d.proveedores);
+        if (d.insumos) unirInsumos(d.insumos);
+        unirEstrellas(d.estrellas);
+        if (Array.isArray(d.proveedores)) proveedores = unirProveedores(proveedores, d.proveedores);
         marcarCambiosMenu();
         if (d.menuCfg) aplicarMenuCfgRemoto(d.menuCfg);
         if (Array.isArray(d.cerradosGids)) d.cerradosGids.forEach(g => cerradosGids.add(g));
@@ -1884,7 +1899,7 @@ async function fusionarRemotosAntesDeSubir() {
     } catch(e) {}
 }
 async function subirFirebaseREST(force) {
-    if (supresionSubida) return;
+    if (supresionSubida || !nubeLista) return;
     if (!force && fbSyncing) { pendingUpload = true; return; }
     fbSyncing = true;
     try {
@@ -1903,7 +1918,7 @@ async function subirFirebaseREST(force) {
     }
 }
 async function subirFirebase() {
-    if (supresionSubida) return;
+    if (supresionSubida || !nubeLista) return;
     if (fbSyncing) { pendingUpload = true; return; }
     if (!fbDb) { await subirFirebaseREST(); return; }
     fbSyncing = true;
@@ -2044,7 +2059,7 @@ function mergePedidosRemotos(remotos, locales) {
         if (fija) { salida.push(fija); return; }
         const actual = (locales || []).find(l => l.gid === rp.gid);
         if (actual) {
-            const combinado = Object.assign({}, actual, rp);
+            const combinado = (actual.editado || 0) > (rp.editado || 0) ? Object.assign({}, rp, actual) : Object.assign({}, actual, rp);
             combinado.despachos = Object.assign({}, rp.despachos, actual.despachos);
             salida.push(combinado);
         } else salida.push(rp);
@@ -2145,13 +2160,14 @@ function aplicarRemoto(d) {
         if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.sopas) && Array.isArray(d.menuDiaBasura.segundos)) menuDiaBasura = d.menuDiaBasura;
         if (typeof d.minSegundo === 'number' && d.minSegundo > 0) minSegundo = d.minSegundo;
         }
-        if (Array.isArray(d.insumos)) insumos = mergeArrById(insumos, d.insumos);
+        if (Array.isArray(d.insumos)) unirInsumos(d.insumos);
         if (Array.isArray(d.recetas)) recetas = mergeRecetas(recetas, d.recetas);
-        if (Array.isArray(d.proveedores)) { proveedores = mergeArrById(proveedores, d.proveedores); renderProveedores(); }
+        if (Array.isArray(d.proveedores)) { proveedores = unirProveedores(proveedores, d.proveedores); renderProveedores(); }
         if (Array.isArray(d.clientes)) clientes = mergeArrById(clientes, d.clientes);
         if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
         aplicarVoz(d);
+            unirEstrellas(d.estrellas);
             if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
             if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
@@ -3988,16 +4004,16 @@ function registrarCompraProv(id) {
     const monto = parseFloat(prompt('Monto de la compra ($):', '0'));
     if (!(monto > 0)) return;
     const vence = prompt('Fecha de vencimiento / semana de pago (opcional, ej: 2026-12-15):', '') || '';
-    p.compras.push({concepto: concepto, monto: monto, fecha: new Date().toISOString().slice(0, 10), vence: vence});
+    p.compras.push({id: generarUid(), concepto: concepto, monto: monto, fecha: new Date().toISOString().slice(0, 10), vence: vence});
     p.deuda += monto;
-    renderProveedores(); guardarEstado();
+    renderProveedores(); guardarEstado(); subirFirebase();
 }
 function registrarAbonoProv(id) {
     const p = proveedores.find(x => x.id === id); if (!p) return;
     const monto = parseFloat(prompt('Monto del abono parcial ($):', '0'));
     if (!(monto > 0)) return;
     const comento = prompt('Nota del abono (ej: semana 1 / adelanto):', '') || '';
-    p.abonos.push({monto: monto, fecha: new Date().toISOString().slice(0, 10), comento: comento});
+    p.abonos.push({id: generarUid(), monto: monto, fecha: new Date().toISOString().slice(0, 10), comento: comento});
     renderProveedores(); guardarEstado();
 }
 function renderProveedores() {
@@ -6074,10 +6090,10 @@ function guardarAbono(id) {
     const monto = Math.round(parseFloat(val('ab-monto')) * 100) / 100, metodo = val('ab-metodo');
     if (!(monto > 0) || monto > totalesProv(p).saldo) { alert('Ingrese un monto mayor a cero y que no supere el saldo.'); return; }
     if (metodo === 'Efectivo de Caja' && !cajaAbierta()) { alert('Abra la caja para pagar en efectivo.'); return; }
-    p.abonos.push({monto: monto, metodo: metodo, fecha: val('ab-fecha') || hoyISO(), comento: val('ab-nota').trim()});
+    p.abonos.push({id: generarUid(), monto: monto, metodo: metodo, fecha: val('ab-fecha') || hoyISO(), comento: val('ab-nota').trim()});
     auditar(`Abono $${monto.toFixed(2)} a ${p.nombre} (${metodo})`);
     if (metodo === 'Efectivo de Caja') registrarGastoBase('Abono proveedor ' + p.nombre, monto);
-    ventana(''); guardarEstado(); renderProveedores();
+    ventana(''); guardarEstado(); renderProveedores(); subirFirebase();
 }
 function historialProv(id) {
     const p = proveedores.find(x => x.id === id);
@@ -6085,11 +6101,6 @@ function historialProv(id) {
     const inicial = p.deuda - p.compras.reduce((s, c) => s + c.monto, 0);
     ventana(`<h3>${esc(p.nombre)}</h3>` + (inicial > 0.001 ? `<p>Deuda inicial: $${inicial.toFixed(2)}</p>` : '') + h.map(x => `<p>${esc(x[0])} · ${esc(x[1])}</p>`).join(''));
 }
-const provBase = agregarProveedor;
-agregarProveedor = function() {
-    const c = document.getElementById('prov-contacto'), n = proveedores.length; provBase();
-    if (proveedores.length > n) { proveedores[n].contacto = c.value.trim(); c.value = ''; guardarEstado(); renderProveedores(); }
-};
 const vistaBase = cambiarVista;
 cambiarVista = function(v) { vistaBase(v); if (v === 'ajustes' || v === 'reportes') renderProveedores(); };
 // Voz predeterminada en todos los equipos
@@ -6111,6 +6122,261 @@ function aplicarVoz(d) {
         if (nueva && rolActual) probarVoz();
     }
 }
+// ===== v25 =====
+// 1. Proveedores: una sola función y subida inmediata
+agregarProveedor = function() {
+    const campo = i => document.getElementById(i), nombre = campo('prov-nombre').value.trim();
+    if (!nombre) { alert('Escriba el nombre del proveedor.'); return; }
+    proveedores.push({id: Date.now(), nombre: nombre, contacto: campo('prov-contacto').value.trim(), deuda: parseFloat(campo('prov-deuda').value) || 0, compras: [], abonos: []});
+    ['prov-nombre', 'prov-contacto', 'prov-deuda'].forEach(i => { campo(i).value = ''; });
+    renderProveedores(); guardarEstado(); subirFirebase();
+};
+// 2. Menú de Ajustes agrupado por categoría
+const menuAdminBase = renderMenuAdmin, abiertas = new Set();
+renderMenuAdmin = function() {
+    menuAdminBase();
+    const cont = document.getElementById('menu-admin-list'); if (!cont) return;
+    const grupos = new Map();
+    [...cont.children].forEach(fila => {
+        const el = fila.matches('[data-id]') ? fila : fila.querySelector('[data-id]'); if (!el) return;
+        const p = menuItems.find(x => x.id === Number(el.dataset.id)); if (!p) return;
+        if (!grupos.has(p.categoria)) grupos.set(p.categoria, []);
+        grupos.get(p.categoria).push(fila);
+    });
+    grupos.forEach((filas, id) => {
+        const c = CATEGORIAS.find(x => x.id === id) || {}, d = document.createElement('details');
+        d.className = 'acordeon'; d.open = abiertas.has(id);
+        d.ontoggle = () => { d.open ? abiertas.add(id) : abiertas.delete(id); };
+        d.innerHTML = `<summary>${c.icono || c.icon || c.emoji || '🍽'} ${esc(c.nombre || id)} (${filas.length} platos)</summary>`;
+        filas.forEach(f => d.appendChild(f)); cont.appendChild(d);
+    });
+};
+// 3. Estrellas de cocina (se guardan por día y comanda: no se duplican)
+var estrellas = {};
+function contarEstrellas(celebrar) {
+    let cambio = false;
+    pedidosCocina.forEach(p => {
+        if (p.correccion) return;
+        const porIni = {};
+        clavesKDS(p).forEach(c => {
+            const ini = c.area === 'cocina' && ((p.despachos || {})[c.key] || despachoPorItem[c.key]);
+            if (ini && ini !== 'ANULADO') porIni[ini] = (porIni[ini] || 0) + (p.itemsCocina || p.items)[parseInt(c.key.split('-')[1], 10)].cantidad;
+        });
+        const dia = new Date(p.horaInicio).toLocaleDateString('en-CA');
+        Object.keys(porIni).forEach(ini => {
+            const d = estrellas[dia] = estrellas[dia] || {}, u = d[ini] = d[ini] || {}, antes = u[p.gid] || 0;
+            if (porIni[ini] > antes) { u[p.gid] = porIni[ini]; cambio = true; if (celebrar) mostrarToast(`⭐ +${porIni[ini] - antes} Estrella para ${ini}`); }
+        });
+    });
+    return cambio;
+}
+function sumaEstrellas(desde) {
+    const r = {};
+    Object.keys(estrellas).filter(d => d >= desde).forEach(d => Object.keys(estrellas[d]).forEach(i => {
+        const v = Object.values(estrellas[d][i]); r[i] = r[i] || {platos: 0, comandas: 0};
+        r[i].platos += v.reduce((a, b) => a + b, 0); r[i].comandas += v.length;
+    }));
+    return r;
+}
+function textoEstrellas(desde) { const r = sumaEstrellas(desde); return Object.keys(r).map(i => `⭐ ${esc(i)}: ${r[i].platos} platos (${r[i].comandas} comandas)`).join(' &nbsp;|&nbsp; ') || 'Sin estrellas todavía'; }
+function pintarEstrellas() {
+    const poner = (id, antesDe, html) => { let e = document.getElementById(id); const ref = document.getElementById(antesDe); if (!e && ref) { ref.insertAdjacentHTML('beforebegin', `<div id="${id}"></div>`); e = document.getElementById(id); } if (e) e.innerHTML = html; };
+    const hace = n => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA');
+    poner('marcador', 'cola-cocina', `<p><b>${textoEstrellas(hace(0))}</b></p>`);
+    poner('rank', 'reporte-proveedores', '');
+    const rep = document.getElementById('reportes');
+    let t = document.getElementById('rank-rep'); if (!t && rep) { rep.insertAdjacentHTML('afterbegin', '<div id="rank-rep"></div>'); t = document.getElementById('rank-rep'); }
+    if (t) t.innerHTML = `<h3>👨‍🍳 Estrellas por personal</h3><p>Hoy: ${textoEstrellas(hace(0))}</p><p>Últimos 7 días: ${textoEstrellas(hace(6))}</p><p>Últimos 30 días: ${textoEstrellas(hace(29))}</p>`;
+}
+function unirEstrellas(r) { Object.keys(r || {}).forEach(d => Object.keys(r[d]).forEach(i => { estrellas[d] = estrellas[d] || {}; estrellas[d][i] = Object.assign({}, r[d][i], estrellas[d][i]); })); }
+const confirmarBase = confirmarInicial;
+confirmarInicial = function(...a) { confirmarBase(...a); if (contarEstrellas(true)) guardarEstado(); pintarEstrellas(); };
+// 4. Edición completa de comandas cobradas
+modificarVenta = function(gid) {
+    const v = historialVentas.find(x => x.gid === gid);
+    if (!v || v.estado === 'anulada' || v.canal === 'convenio') { alert('Esta venta no se puede modificar. Anúlela.'); return; }
+    const sel = (id, lista, act) => `<select id="${id}">${unicosLista(lista.concat(act || [])).map(o => `<option ${o === act ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    ventana(`<h3>✏️ Modificar comanda #${v.num}</h3>` + v.items.map((it, i) => {
+        if (it.esEmpaque || !it.cantidad) return '';
+        const m = menuItems.find(x => x.id === it.id) || {}, ops = listaOpciones(m.variantes), alm = it.categoria === 'almuerzos';
+        const tipo = it.incluyeSopa === false ? 'segundo' : it.incluyeSegundo === false ? 'sopa' : 'completo';
+        return `<div style="border-top:1px solid #ccc;padding:6px 0"><b>${it.cantidad}× ${esc(it.nombre)}</b><br>` +
+            (alm ? `<select id="ed-t${i}">${[['completo', 'Completo'], ['sopa', 'Solo sopa'], ['segundo', 'Solo segundo']].map(o => `<option value="${o[0]}" ${o[0] === tipo ? 'selected' : ''}>${o[1]}</option>`).join('')}</select> Sopa ${sel('ed-s' + i, menuDia.sopas, it.sopaElegida)} Segundo ${sel('ed-g' + i, menuDia.segundos, it.segundoElegida)}<br>` : '') +
+            (ops.length && !alm ? sel('ed-v' + i, ops, it.variante) + '<br>' : '') +
+            `<input id="ed-n${i}" value="${esc(it.nota)}" placeholder="📝 Nota del plato"> Cantidad <input id="ed-c${i}" type="number" min="0" value="${it.cantidad}" style="width:55px">
+            ${it.cantidad > 1 ? `<label><input type="checkbox" id="ed-u${i}"> cambiar solo 1 unidad</label>` : ''}<br><button class="btn-mini azul" onclick="guardarEdicion(${gid},${i})">Guardar este plato</button></div>`;
+    }).join(''));
+};
+function guardarEdicion(gid, i) {
+    const v = historialVentas.find(x => x.gid === gid), it = v.items[i], el = k => document.getElementById('ed-' + k + i);
+    const nuevo = Object.assign({}, it), cambios = [];
+    if (el('t')) {
+        const t = el('t').value;
+        Object.assign(nuevo, {incluyeSopa: t !== 'segundo', incluyeSegundo: t !== 'sopa', sopaElegida: t !== 'segundo' ? el('s').value : '', segundoElegida: t !== 'sopa' ? el('g').value : ''});
+        nuevo.sopaLlevar = nuevo.incluyeSopa && !!(it.sopaLlevar || it.segundoLlevar); nuevo.segundoLlevar = nuevo.incluyeSegundo && !!(it.segundoLlevar || it.sopaLlevar);
+        [['Sopa', 'sopaElegida'], ['Segundo', 'segundoElegida']].forEach(c => { if ((it[c[1]] || '') !== nuevo[c[1]]) cambios.push(`${c[0]}: ${it[c[1]] || '—'} → ${nuevo[c[1]] || '—'}`); });
+    }
+    if (el('v') && el('v').value !== it.variante) { ponerVariante(nuevo, el('v').value); cambios.push(`${it.nombre} → ${nuevo.nombre}`); }
+    const nota = el('n').value.trim(); if (nota !== (it.nota || '')) { nuevo.nota = nota; cambios.push('Nota: ' + (nota || 'sin nota')); }
+    const cant = Math.max(0, parseInt(el('c').value, 10) || 0), antes = it.cantidad;
+    const uno = !!(el('u') && el('u').checked && cambios.length);
+    if (uno && cant !== antes) { alert('Cambie la cantidad por separado.'); return; }
+    if (cant !== antes) cambios.push(`Cantidad de ${it.nombre}: ${antes} → ${cant}`);
+    if (!cambios.length) return;
+    const precio = x => numN(precioUnitarioItem(x)), dif = precio(nuevo) - precio(it);
+    nuevo.precio = Math.max(0, numN(it.precio) + dif);
+    nuevo.cantidad = uno ? 1 : cant;
+    const delta = Math.round((uno ? nuevo.precio - numN(it.precio) : nuevo.precio * cant - numN(it.precio) * antes) * 100) / 100;
+    const aplicar = lista => {
+        const x = lista && lista.find(y => y === it) || lista && lista.find(y => y.id === it.id && y.nombre === it.nombre && y.sopaElegida === it.sopaElegida && y.segundoElegida === it.segundoElegida && y.cantidad === antes);
+        if (!x) return;
+        if (uno) { x.cantidad--; lista.push(Object.assign({}, nuevo)); } else Object.assign(x, nuevo);
+    };
+    comandasDe(v).forEach(p => {
+        new Set([p.items, p.itemsCocina]).forEach(l => { if (l !== v.items) aplicar(l); });
+        p.editado = Date.now();
+    });
+    aplicar(v.items);
+    if (cant > antes) venderStock([Object.assign({}, nuevo, {cantidad: cant - antes})]);
+    if (cant < antes) devolverStock([Object.assign({}, nuevo, {cantidad: antes - cant})]);
+    v.total = Math.max(0, Math.round((numN(v.total) + delta) * 100) / 100);
+    const texto = `⚠️ CAMBIO EN ${lugar(v)} (#${v.num}): ${cambios.join(', ')}`;
+    avisarCocina(v, texto); auditar(texto); guardarEstado(); subirFirebase(); actualizarReportes(); actualizarVistaCocina(); ventana('');
+    if (delta) alert((delta > 0 ? 'Cobrar al cliente: $' : 'Devolver al cliente: $') + Math.abs(delta).toFixed(2));
+}
+// 5. Almuerzos iguales en una sola línea
+function agruparAlmuerzos() {
+    document.querySelectorAll('#cola-cocina .ticket-kds').forEach(card => {
+        const grupos = new Map();
+        card.querySelectorAll('.tkt-item:not(.hecho)').forEach(r => {
+            const m = (r.getAttribute('onclick') || '').match(/abrirIniciales\((\d+),'(\d+-\d+-[sg])'\)/); const txt = r.textContent.trim(), k = (m ? '' : 'espera ') + txt.replace(/^\d+×/, '');
+            if (!m && !/🍲|🍛/.test(txt)) return;
+            if (!grupos.has(k)) grupos.set(k, []);
+            grupos.get(k).push({r: r, gid: m && Number(m[1]), key: m && m[2], n: parseInt(txt, 10) || 1});
+        });
+        grupos.forEach(g => {
+            if (g.length < 2) return;
+            const r = g[0].r, t = [...r.childNodes].find(x => x.nodeType === 3 && /\d+×/.test(x.textContent));
+            t.textContent = t.textContent.replace(/\d+×/, g.reduce((a, x) => a + x.n, 0) + '×');
+            g.slice(1).forEach(x => { const cab = x.r.previousElementSibling; x.r.remove(); if (cab && cab.classList.contains('tkt-alm-head') && !(cab.nextElementSibling && cab.nextElementSibling.classList.contains('tkt-item'))) cab.remove(); });
+            if (!g[0].key) return;
+            r.removeAttribute('onclick');
+            r.onclick = () => {
+                contextoBatchDespacho = {gid: g[0].gid, faltan: g.map(x => x.key)};
+                abrirIniciales(g[0].gid, g[0].key);
+                document.getElementById('inicial-titulo').textContent = 'Despachar ' + r.textContent.trim();
+            };
+        });
+        card.querySelectorAll('.tkt-alm-head').forEach(h => { if (!h.nextElementSibling || h.nextElementSibling.classList.contains('tkt-alm-head')) h.remove(); });
+    });
+}
+const cocinaBase = actualizarVistaCocina;
+actualizarVistaCocina = function() { cocinaBase(); agruparAlmuerzos(); if (contarEstrellas(false)) guardarEstado(); pintarEstrellas(); };
+// 6. Sonido según el área
+let cocinaPendiente = new Set();
+revisarNuevasComandas = function(pendientes) {
+    const enCocina = rolActual === 'Cocina' || document.getElementById('cocina').classList.contains('activa') || document.getElementById('cocina').classList.contains('active');
+    const nuevas = pendientes.filter(p => !gidsComandaVistas.has(p.gid) && new Date(p.horaInicio).getTime() > fechaCargaPagina - 120000 && (!enCocina || p.correccion || pendientesDeArea(p, 'cocina').length));
+    const ahora = new Set(pendientes.filter(p => pendientesDeArea(p, 'cocina').length).map(p => p.gid));
+    const lista = !enCocina && [...cocinaPendiente].map(g => pedidosCocina.find(p => p.gid === g)).find(p => p && !ahora.has(p.gid) && p.estado !== 'anulada');
+    if (rolActual && (nuevas.length || lista)) {
+        reproducirAlarmaFuerte();
+        setTimeout(() => nuevas.length ? avisarPedidoNuevo(nuevas[0]) : anunciarVozKds('Cocina lista, comanda ' + lista.num), 1600);
+    }
+    cocinaPendiente = ahora;
+    gidsComandaVistas = new Set(pendientes.map(p => p.gid));
+};
+// ===== v26 =====
+// Firebase no guarda listas vacías y reordena campos: se reponen las listas y cada movimiento lleva un id estable
+function firmaMov(m) { return Object.keys(m).filter(k => k !== 'id').sort().map(k => k + '=' + m[k]).join('|'); }
+function normalizarProv(p) {
+    ['compras', 'abonos'].forEach(k => {
+        const unicos = new Map();
+        Object.values(p[k] || {}).filter(Boolean).forEach(m => { if (!m.id) m.id = firmaMov(m); unicos.set(m.id, m); });
+        p[k] = [...unicos.values()];
+    });
+    p.deuda = Number(p.deuda) || 0;
+    return p;
+}
+function unirProveedores(locales, remotos) {
+    const mapa = new Map();
+    Object.values(locales || {}).concat(Object.values(remotos || {})).filter(Boolean).forEach(x => {
+        const n = normalizarProv(Object.assign({}, x)), a = mapa.get(n.id);
+        if (!a) { mapa.set(n.id, n); return; }
+        a.compras = a.compras.concat(n.compras); a.abonos = a.abonos.concat(n.abonos);
+        a.deuda = Math.max(a.deuda, n.deuda); a.contacto = a.contacto || n.contacto || '';
+        normalizarProv(a);
+    });
+    return [...mapa.values()];
+}
+const tablaProvBase = renderProveedores;
+renderProveedores = function() {
+    proveedores.forEach(normalizarProv);
+    tablaProvBase();
+    document.querySelectorAll('#lista-proveedores th, #reporte-proveedores th').forEach(th => {
+        th.textContent = {'Total Compras': 'Deuda Total', 'Total Abonado': 'Abonado', '': 'Acciones'}[th.textContent] || th.textContent;
+    });
+};
+pintarEstrellas = function() {
+    const hace = n => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA');
+    const cola = document.getElementById('cola-cocina');
+    let m = document.getElementById('marcador');
+    if (!m && cola) { cola.insertAdjacentHTML('beforebegin', '<div id="marcador"></div>'); m = document.getElementById('marcador'); }
+    if (m) m.innerHTML = `<p><b>${textoEstrellas(hace(0))}</b></p>`;
+    const c = document.getElementById('rank-rep'); if (!c) return;
+    const r = [sumaEstrellas(hace(0)), sumaEstrellas(hace(6)), sumaEstrellas(hace(29))], quienes = Object.keys(r[2]);
+    c.innerHTML = !quienes.length ? '<p>Sin estrellas todavía.</p>' : '<table class="tabla-rep"><tr><th>Personal</th><th>Hoy</th><th>Últimos 7 días</th><th>Últimos 30 días</th></tr>' +
+        quienes.map(i => `<tr><td>${esc(i)}</td>` + r.map(x => `<td>⭐ ${x[i] ? x[i].platos : 0} platos (${x[i] ? x[i].comandas : 0} comandas)</td>`).join('') + '</tr>').join('') + '</table>';
+};
+const vistaRepBase = cambiarVista;
+cambiarVista = function(v) { vistaRepBase(v); if (v === 'reportes') { pintarEstrellas(); renderProveedores(); } };
+proveedores.forEach(normalizarProv);
+// ===== v27 =====
+// Insumos: gana el cambio más reciente
+var firmasInsumo = {};
+const firmaInsumo = v => JSON.stringify([v.nombre, v.unidad, v.cantidad, v.costo, v.minimo || 0, v.uso || 0, v.usoFecha || '']);
+function marcarInsumos() {
+    insumos.forEach(v => { const f = firmaInsumo(v); if (firmasInsumo[v.id] !== undefined && firmasInsumo[v.id] !== f) v.mod = Math.max(Date.now(), (v.mod || 0) + 1); firmasInsumo[v.id] = f; });
+}
+function unirInsumos(remotos) {
+    marcarInsumos();
+    const mapa = new Map(insumos.map(v => [v.id, v]));
+    Object.values(remotos || {}).filter(Boolean).forEach(r => {
+        const l = mapa.get(r.id);
+        if (!l || (r.mod || 0) >= (l.mod || 0)) { mapa.set(r.id, Object.assign({}, r)); firmasInsumo[r.id] = firmaInsumo(r); }
+    });
+    insumos = [...mapa.values()];
+}
+// Copia pública del menú (sin datos financieros) para pedidos desde celular
+let menuPublicado = '';
+function publicarMenu() {
+    if (!nubeLista) return;
+    const menu = {};
+    menuItems.filter(p => !p.eliminado && !p.soloInventario).forEach(p => {
+        menu[p.id] = {nombre: p.nombre, categoria: p.categoria, precio: p.precio, variantes: p.variantes || '', foto: p.foto || '', disponible: p.activo !== false && !(bloqueoInsumo && dispDe(p) <= 0)};
+    });
+    const cuerpo = JSON.stringify(menu);
+    if (cuerpo === menuPublicado) return;
+    menuPublicado = cuerpo;
+    fetchConTimeout(FIREBASE_URL + '/menu_publico.json', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: cuerpo}, 8000)
+        .then(r => { if (!r.ok) console.warn('menu_publico HTTP ' + r.status); }).catch(() => { menuPublicado = ''; });
+}
+setInterval(publicarMenu, 5000);
+// Primero descargar, después permitir subir
+async function descargaInicial() {
+    try {
+        const res = await fetchConTimeout(FIREBASE_URL + '/caja-cocina/estado.json', {cache: 'no-store'}, 8000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const d = await res.json();
+        if (d) aplicarRemoto(d);
+        nubeLista = true; subirFirebase();
+    } catch(e) {
+        mostrarToast('⏳ Esperando datos de la nube. Revise el internet antes de registrar cambios.');
+        setTimeout(descargaInicial, 4000);
+    }
+}
+marcarInsumos();
+descargaInicial();
 cargarCategoria(categoriaActiva);
 marcarCambiosMenu();
 </script>
