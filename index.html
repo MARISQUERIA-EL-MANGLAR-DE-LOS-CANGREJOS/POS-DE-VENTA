@@ -207,7 +207,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .item-empaque label{display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:normal;font-size:.76rem;}
 .item-empaque .emp-costo{margin-left:auto;font-weight:bold;color:var(--amarillo);}
 .tkt-tag{display:inline-block;font-size:.68rem;font-weight:bold;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle;}
-.tkt-tag.llevar{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
+.tkt-tag.llevar{background:#dc2626;color:#ffffff;border:1px solid #b91c1c;}
 .tkt-tag.servir{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;}
 .tkt-tag.bebida{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
 .btn-banco[disabled],.btn-pago[disabled]{opacity:.45;cursor:not-allowed;}
@@ -616,7 +616,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
     <div id="cocina" class="vista">
         <div class="cocina-view">
             <button id="btn-cocina-inicio" class="btn btn-gris" style="display:none;" onclick="volverAlInicio()">🏠 Volver a Inicio (Selección de Equipo)</button>
-            <h2 style="margin-bottom:16px;">🍳 Comandas en Preparación <button class="btn-mini verde" onclick="probarVoz()">🔊 Probar aviso</button> <button class="btn-mini" style="border:1px solid #999;" onclick="grabarAviso()">🎙 Grabar aviso</button></h2>
+            <h2 style="margin-bottom:16px;">🍳 Comandas en Preparación <button class="btn-mini verde" onclick="probarVoz()">🔊 Probar aviso</button></h2>
 
             <div class="panel-lote" id="panel-lote" style="display:none;">
                 <h3>🍲 Producción en Lote — Platos repetidos en cola</h3>
@@ -635,6 +635,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 
     <!-- REPORTES (ADMINISTRADOR) -->
     <div id="reportes" class="vista">
+        <details><summary>🚚 Proveedores y cuentas por pagar</summary><div id="reporte-proveedores"></div></details>
         <div class="reportes-view">
             <h2 style="margin-bottom:16px;">📊 Arqueo del Día</h2>
             <button onclick="archivarJornada()" class="btn-archivar">🔒 Finalizar y Archivar Jornada (Fotografía del Día)</button>
@@ -855,6 +856,10 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
             <h2 style="margin-bottom:20px;">⚙ Configuración del Administrador</h2>
             <div class="panel-ajustes">
 
+                <details class="acordeon">
+                    <summary>🔔 Sonido y Alertas</summary>
+                    <div class="acordeon-cuerpo"><button class="btn-mini gris" onclick="grabarAviso()">🎙 Grabar voz</button> <button class="btn-mini azul" onclick="resetearVoz()">🔄 Resetear a voz predeterminada</button> <button class="btn-mini verde" onclick="probarEnTodos()">🔊 Probar sonido</button></div>
+                </details>
                 <details class="acordeon" open>
                     <summary>🖨 Impresión de tickets</summary>
                     <div class="acordeon-cuerpo">
@@ -890,21 +895,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                     </div>
                 </details>
 
-                <details class="acordeon">
-                    <summary>📦 Inventario de Platos</summary>
-                    <div class="acordeon-cuerpo">
-                        <div class="grupo">
-                            <label>Producto recibido del proveedor:</label>
-                            <select id="inv-select"></select>
-                        </div>
-                        <div class="grupo">
-                            <label>Cantidad ingresada (unidades):</label>
-                            <input type="number" id="inv-qty" min="1" step="1" placeholder="Ej: 24">
-                        </div>
-                        <button onclick="recibirInventario()" class="btn btn-azul" style="width:100%;">➕ Sumar al Stock Remanente</button>
-                        <div id="inv-list" style="margin-top:10px;"></div>
-                    </div>
-                </details>
+                
 
                 <details class="acordeon">
                     <summary>👤 Personal</summary>
@@ -1061,6 +1052,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                     <div class="acordeon-cuerpo">
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
                             <div class="grupo"><label>Nombre del proveedor:</label><input type="text" id="prov-nombre" placeholder="Ej: Mariscos del Malecón"></div>
+                            <div class="grupo"><label>Contacto:</label><input type="text" id="prov-contacto" placeholder="Teléfono o persona"></div>
                             <div class="grupo"><label>Deuda inicial a crédito ($):</label><input type="number" id="prov-deuda" min="0" step="0.01" value="0"></div>
                             <button onclick="agregarProveedor()" class="btn btn-verde" style="width:100%;">➕ Registrar proveedor</button>
                         </div>
@@ -1068,16 +1060,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                     </div>
                 </details>
 
-                <details class="acordeon">
-                    <summary>⭐ Clientes</summary>
-                    <div class="acordeon-cuerpo">
-                        <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;margin-bottom:12px;">
-                            <div class="grupo"><label>Nombre del cliente:</label><input type="text" id="cli-nombre" placeholder="Ej: Señor Peña (almuerzo diario)"></div>
-                            <button onclick="agregarCliente()" class="btn btn-verde" style="width:100%;">➕ Registrar cliente frecuente</button>
-                        </div>
-                        <div id="lista-clientes"></div>
-                    </div>
-                </details>
+                
 
                 <details class="acordeon">
                     <summary>🛵 Tarifas Uber Eats (precios diferenciados por plato)</summary>
@@ -1656,7 +1639,7 @@ function guardarEstado() {
         fotosPlato: fotosPlato,
         empresas: empresas,
         uberLiquidaciones: uberLiquidaciones,
-        movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo
+        movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba
     };
     if (!supresionLocalGuardado) { try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {} }
     subirFirebase();
@@ -1714,6 +1697,7 @@ function cargarEstado() {
             if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.segundos)) menuDiaBasura.segundos = d.menuDiaBasura.segundos;
             if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
+            aplicarVoz(d);
             if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
             if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
@@ -1742,7 +1726,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v22-20261227";
+const APP_VERSION = "v24-20261227";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1863,7 +1847,7 @@ function snapshotEstado() {
         menuDiaBasura: menuDiaBasura, preciosAlmuerzo: preciosAlmuerzo,
         caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: true, volumen: volumenAlarma, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca,
         canal: cajaCanal, sinMesa: sinMesaMode, preciosUber: preciosUber, fotosPlato: fotosPlato,
-        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo
+        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba
     };
 }
 function fetchConTimeout(url, opts, ms) {
@@ -1884,6 +1868,7 @@ async function fusionarRemotosAntesDeSubir() {
         if (!res.ok) return;
         const d = await res.json();
         if (!d) return;
+        if (Array.isArray(d.proveedores)) proveedores = mergeArrById(proveedores, d.proveedores);
         marcarCambiosMenu();
         if (d.menuCfg) aplicarMenuCfgRemoto(d.menuCfg);
         if (Array.isArray(d.cerradosGids)) d.cerradosGids.forEach(g => cerradosGids.add(g));
@@ -1981,6 +1966,8 @@ function mergeArrById(localArr, remoteArr, key) {
         const prev = mapa.get(x[key]);
         if (!prev) { mapa.set(x[key], Object.assign({}, x)); return; }
         const fusion = Object.assign({}, x, prev);
+        if (typeof x.deuda === 'number' && typeof prev.deuda === 'number') fusion.deuda = Math.max(x.deuda, prev.deuda);
+        if (!prev.contacto && x.contacto) fusion.contacto = x.contacto;
         ['compras','abonos','insumos'].forEach(k => {
             if (Array.isArray(prev[k]) || Array.isArray(x[k])) {
                 const a = prev[k] || []; const b = x[k] || [];
@@ -2160,11 +2147,12 @@ function aplicarRemoto(d) {
         }
         if (Array.isArray(d.insumos)) insumos = mergeArrById(insumos, d.insumos);
         if (Array.isArray(d.recetas)) recetas = mergeRecetas(recetas, d.recetas);
-        if (Array.isArray(d.proveedores)) proveedores = mergeArrById(proveedores, d.proveedores);
+        if (Array.isArray(d.proveedores)) { proveedores = mergeArrById(proveedores, d.proveedores); renderProveedores(); }
         if (Array.isArray(d.clientes)) clientes = mergeArrById(clientes, d.clientes);
         if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
-        if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
+        aplicarVoz(d);
+            if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
             if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
         if (!esReset && d.caja) caja = d.caja;
@@ -2186,6 +2174,7 @@ function aplicarRemoto(d) {
         if (!ajustesActivo()) { renderMenuAdmin(); renderExentas(); } cargarCategoria(categoriaActiva);
         try { actualizarReportes(); } catch(e) { console.warn('Reporte remoto omitido:', e.message); }
         actualizarPanelCaja();
+        try { renderProveedores(); } catch(e) {}
         try { guardarEstado(); } catch(e) { console.warn('Guardado remoto omitido:', e.message); }
         avisarCierreRemoto();
     } finally { setTimeout(() => { aplicandoRemoto = false; }, 250); }
@@ -5141,6 +5130,7 @@ function eliminarPlato(id) {
 
 // ================= AJUSTES: INVENTARIO CONTINUO =================
 function renderInventario() {
+    if (!document.getElementById('inv-select')) return;
     const tracked = menuItems.filter(p => !p.eliminado && p.stock !== null && p.stock !== undefined);
     document.getElementById('inv-select').innerHTML = tracked.length
         ? tracked.map(p => `<option value="${p.id}">${p.nombre} (Stock: ${p.stock})</option>`).join('')
@@ -5886,6 +5876,7 @@ function faltaInsumo(p) {
 }
 const agregarBase = agregarAlCarrito;
 agregarAlCarrito = function(id) {
+    menuItems.forEach(p => { p.stock = null; });
     const p = menuItems.find(x => x.id === id); if (!p) return;
     let bloquear = false; bloquear = bloqueoInsumo;
     if (bloquear && faltaInsumo(p)) { alert('Sin insumos para ' + nombreCorto(p.nombre)); return; }
@@ -6008,13 +5999,14 @@ function separarVariante(i) {
 }
 // Disponibles según el insumo más escaso
 function dispDe(p) {
-    let d = typeof p.stock === 'number' ? p.stock : Infinity;
+    let d = Infinity;
     const r = recetas.find(x => x.platoId === p.id);
     if (r) r.insumos.forEach(i => { const v = insumos.find(x => x.id === i.insumoId); if (v && i.cantidad > 0) d = Math.min(d, Math.floor((v.cantidad || 0) / i.cantidad)); });
     return d;
 }
 const categoriaBase = cargarCategoria;
 cargarCategoria = function(c) {
+    menuItems.forEach(p => { p.stock = null; });
     categoriaBase(c);
     document.querySelectorAll('[onclick*="agregarAlCarrito("]').forEach(el => {
         const p = menuItems.find(x => x.id === Number((el.getAttribute('onclick').match(/agregarAlCarrito\((\d+)/) || [])[1]));
@@ -6059,6 +6051,65 @@ function renderSalon(pendientes) {
     }).join('');
     document.getElementById('btn-salon').textContent = '🏪 Salón / Barra (' + total + ')';
     document.getElementById('cola-salon').innerHTML = html || '<p>Nada pendiente en Salón / Barra.</p>';
+}
+// ===== v23: proveedores, sonido y stock solo por insumos =====
+var vozReset = 0, vozPrueba = 0, vozPruebaVista = null;
+const hoyISO = () => new Date().toLocaleDateString('en-CA');
+function totalesProv(p) { const ab = p.abonos.reduce((s, a) => s + a.monto, 0); return {ab, saldo: Math.max(0, Math.round((p.deuda - ab) * 100) / 100)}; }
+renderProveedores = function() {
+    const html = !proveedores.length ? '<p>Sin proveedores registrados.</p>' : '<div style="overflow-x:auto"><table style="width:100%"><tr><th>Proveedor</th><th>Contacto</th><th>Total Compras</th><th>Total Abonado</th><th>Saldo Pendiente</th><th></th></tr>' +
+        proveedores.map(p => { const t = totalesProv(p); return `<tr><td><a href="#" onclick="historialProv(${p.id});return false">${esc(p.nombre)}</a></td><td>${esc(p.contacto || '—')}</td><td>$${p.deuda.toFixed(2)}</td><td>$${t.ab.toFixed(2)}</td><td><b style="color:${t.saldo ? '#dc2626' : '#059669'}">$${t.saldo.toFixed(2)}</b></td><td><button class="btn-mini azul" onclick="registrarCompraProv(${p.id})">➕ Compra</button> <button class="btn-mini gris" onclick="registrarAbonoProv(${p.id})">💵 Abonar</button></td></tr>`; }).join('') + '</table></div>';
+    ['lista-proveedores', 'reporte-proveedores'].forEach(i => { const c = document.getElementById(i); if (c) c.innerHTML = html; });
+};
+registrarAbonoProv = function(id) {
+    const p = proveedores.find(x => x.id === id); if (!p) return;
+    ventana(`<h3>💵 Abonar a ${esc(p.nombre)}</h3><p>Saldo: $${totalesProv(p).saldo.toFixed(2)}</p>
+    <p>Monto <input id="ab-monto" type="number" min="0" step="0.01"></p>
+    <p>Método <select id="ab-metodo"><option>Efectivo de Caja</option><option>Transferencia Banco</option></select></p>
+    <p>Fecha <input id="ab-fecha" type="date" value="${hoyISO()}"></p><p>Nota / Comprobante <input id="ab-nota"></p>
+    <button class="btn btn-verde" onclick="guardarAbono(${id})">Guardar abono</button>`);
+};
+function guardarAbono(id) {
+    const p = proveedores.find(x => x.id === id), val = i => document.getElementById(i).value;
+    const monto = Math.round(parseFloat(val('ab-monto')) * 100) / 100, metodo = val('ab-metodo');
+    if (!(monto > 0) || monto > totalesProv(p).saldo) { alert('Ingrese un monto mayor a cero y que no supere el saldo.'); return; }
+    if (metodo === 'Efectivo de Caja' && !cajaAbierta()) { alert('Abra la caja para pagar en efectivo.'); return; }
+    p.abonos.push({monto: monto, metodo: metodo, fecha: val('ab-fecha') || hoyISO(), comento: val('ab-nota').trim()});
+    auditar(`Abono $${monto.toFixed(2)} a ${p.nombre} (${metodo})`);
+    if (metodo === 'Efectivo de Caja') registrarGastoBase('Abono proveedor ' + p.nombre, monto);
+    ventana(''); guardarEstado(); renderProveedores();
+}
+function historialProv(id) {
+    const p = proveedores.find(x => x.id === id);
+    const h = p.compras.map(c => [c.fecha, `Compra: ${c.concepto} +$${c.monto.toFixed(2)}`]).concat(p.abonos.map(a => [a.fecha, `Abono ${a.metodo || ''}: −$${a.monto.toFixed(2)} ${a.comento || ''}`])).sort((a, b) => a[0].localeCompare(b[0]));
+    const inicial = p.deuda - p.compras.reduce((s, c) => s + c.monto, 0);
+    ventana(`<h3>${esc(p.nombre)}</h3>` + (inicial > 0.001 ? `<p>Deuda inicial: $${inicial.toFixed(2)}</p>` : '') + h.map(x => `<p>${esc(x[0])} · ${esc(x[1])}</p>`).join(''));
+}
+const provBase = agregarProveedor;
+agregarProveedor = function() {
+    const c = document.getElementById('prov-contacto'), n = proveedores.length; provBase();
+    if (proveedores.length > n) { proveedores[n].contacto = c.value.trim(); c.value = ''; guardarEstado(); renderProveedores(); }
+};
+const vistaBase = cambiarVista;
+cambiarVista = function(v) { vistaBase(v); if (v === 'ajustes' || v === 'reportes') renderProveedores(); };
+// Voz predeterminada en todos los equipos
+function resetearVoz() {
+    if (!confirm('¿Borrar la voz grabada en todos los equipos?')) return;
+    vozReset = Date.now(); aplicarVoz({vozReset: vozReset});
+    try { if (fbDb) fbDb.ref('config/vozPersonalizada').remove().catch(() => {}); } catch(e) {}
+    guardarEstado(); mostrarToast('✅ Voz predeterminada restaurada');
+}
+function probarEnTodos() { vozPrueba = vozPruebaVista = Date.now(); guardarEstado(); probarVoz(); }
+function aplicarVoz(d) {
+    if (d.vozReset) {
+        vozReset = Math.max(vozReset, d.vozReset);
+        try { if (localStorage.getItem('pos_voz_reset') !== String(vozReset)) { localStorage.removeItem('pos_aviso_voz'); localStorage.setItem('pos_voz_reset', String(vozReset)); } } catch(e) {}
+    }
+    if (d.vozPrueba !== undefined) {
+        const nueva = vozPruebaVista !== null && d.vozPrueba > vozPruebaVista;
+        vozPrueba = vozPruebaVista = Math.max(d.vozPrueba, vozPruebaVista || 0);
+        if (nueva && rolActual) probarVoz();
+    }
 }
 cargarCategoria(categoriaActiva);
 marcarCambiosMenu();
