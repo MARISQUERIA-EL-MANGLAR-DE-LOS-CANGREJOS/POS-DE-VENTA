@@ -449,6 +449,21 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
   #ticket-print,#ticket-print *{visibility:visible;}
   #ticket-print{position:absolute;left:0;top:0;width:100%;}
 }
+.kiosco #barra nav{display:none!important}
+.compacta .plato-foto,.compacta .plato-icon{display:none}
+.compacta .plato-card{padding:6px}
+.compacta .cuenta-tab{padding:1px 6px!important}
+.ciego [id^="aq-"]{visibility:hidden}
+#bloque-head{padding:4px 8px!important}
+#bloque-head .cuenta-tab{padding:2px 6px!important;font-size:11px}
+#bloque-foot{padding:4px 8px!important}
+#bloque-foot .fila-total{margin:0!important;padding:0!important;font-size:.75rem;line-height:1.25}
+#bloque-foot .fila-total.grande{padding-top:2px!important;border-top-width:1px}
+#bloque-foot .fila-total.grande{font-size:1.05rem}
+#bloque-foot .pago-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0}
+#bloque-foot .btn-pago{display:flex;flex-direction:row;justify-content:center;gap:3px;padding:6px 4px!important;font-size:.72rem;white-space:nowrap;min-height:0}
+#bloque-foot .btn-mini.azul,#bloque-foot .btn-mini.gris{margin:0}
+#pendientes-panel{max-height:56px;overflow:auto}
 </style>
 <!-- Firebase: sincronización en tiempo real entre dispositivos (Dueño, Caja, Cocina) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -482,6 +497,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
     <h1>El Manglar de los Cangrejos</h1>
     <nav>
         <ul class="tabs">
+            <li><button id="btn-salon" onclick="cambiarVista('salon')" class="tab">🏪 Salón / Barra (0)</button></li>
             <li><button id="tab1" onclick="cambiarVista('caja')" class="tab activo">💳 Caja</button></li>
             <li><button id="tab2" onclick="cambiarVista('cocina')" class="tab">🍳 Cocina</button></li>
             <li><button id="tab5" onclick="cambiarVista('cuadre')" class="tab">🧾 Cuadre</button></li>
@@ -511,22 +527,14 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                 </div>
             <div class="carrito">
                 <div class="carrito-head" id="bloque-head">
-                    <h3>🛒 Pedido</h3>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                        <span class="firma-chip" id="firma-chip">👤 Sin firma</span>
+                    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                        <b>🛒 Pedido</b><span class="firma-chip" id="firma-chip">👤 Sin firma</span><span id="canal-chip-carrito" class="badge-canal-chip salon" style="display:none"></span>
+                        <span class="cuenta-tabs" style="margin:0"><button class="cuenta-tab activa" id="ctab0" onclick="setCuenta(0)">A (0)</button><button class="cuenta-tab" id="ctab1" onclick="setCuenta(1)">B (0)</button><button class="cuenta-tab" id="ctab2" onclick="setCuenta(2)">C (0)</button></span>
+                        <button class="btn-mini azul" onclick="guardarPendiente()">⏳ Pendiente</button><button onclick="vaciarCarrito()" class="btn-vaciar">Vaciar</button>
                     </div>
-                    <div class="fila-sinmesa">
-                        <span id="canal-chip-carrito" class="badge-canal-chip salon">🏪 Salón</span>
-                    </div>
-                    <div class="cuenta-tabs">
-                        <button class="cuenta-tab activa" id="ctab0" onclick="setCuenta(0)">Cuenta A (0)</button>
-                        <button class="cuenta-tab" id="ctab1" onclick="setCuenta(1)">Cuenta B (0)</button>
-                        <button class="cuenta-tab" id="ctab2" onclick="setCuenta(2)">Cuenta C (0)</button>
-                        <button class="btn-mini azul" style="margin-left:auto;" onclick="guardarPendiente()" title="Dejar esta cuenta guardada y cobrarla después">⏳ Pendiente</button>
-                    </div>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                        <label class="toggle" title="Marca en masa los platos no exentos como Para Llevar"><input type="checkbox" id="todo-llevar" onchange="toggleTodoLlevar(this.checked)"> 📦 Todo para llevar</label> <label class="toggle"><input type="checkbox" id="cubiertos-salon"> 🥄 Con cubiertos/cuchara (para llevar)</label>
-                        <button onclick="vaciarCarrito()" class="btn-vaciar">Vaciar</button>
+                    <div style="display:flex;gap:10px;font-size:11px;">
+                        <label class="toggle"><input type="checkbox" id="todo-llevar" onchange="toggleTodoLlevar(this.checked)"> 📦 Todo llevar</label>
+                        <label class="toggle"><input type="checkbox" id="cubiertos-salon"> 🥄 Cubiertos</label>
                     </div>
                 </div>
                 <div id="items-carrito" class="carrito-items bloque-cart">
@@ -604,6 +612,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
     </div>
 
     <!-- COCINA (vista exclusiva, sin datos financieros) -->
+    <div id="salon" class="vista"><h2>🏪 Salón / Barra</h2><div id="cola-salon" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;"></div></div>
     <div id="cocina" class="vista">
         <div class="cocina-view">
             <button id="btn-cocina-inicio" class="btn btn-gris" style="display:none;" onclick="volverAlInicio()">🏠 Volver a Inicio (Selección de Equipo)</button>
@@ -1034,6 +1043,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
                             <div class="grupo"><label>Costo unitario ($):</label><input type="number" id="ins-costo" min="0" step="0.01" value="0"></div>
                             <button onclick="agregarInsumo()" class="btn btn-verde" style="width:100%;">Agregar insumo</button>
                         </div>
+                        <div id="control-insumos"></div>
                         <div id="lista-insumos" style="margin-bottom:14px;"></div>
                         <div style="border:1px dashed var(--borde);border-radius:10px;padding:10px;">
                             <strong>🍳 Definir receta: qué insumos y cuántos consume cada plato</strong>
@@ -1595,7 +1605,7 @@ let pendienteReferencia = null;
 function exenta(categoria) { return exentasEmpaque.includes(categoria); }
 
 var firmasPlato = {};
-function firmaPlato(p) { return JSON.stringify([p.categoria, p.nombre, p.precio, p.tiempo, p.area || '', p.activo, p.stock, !!p.eliminado, p.opcionesSopa || '', p.opcionesSegundo || '', p.precioUber || 0, !!p.habilitadoUber, (p.foto || '').length]); }
+function firmaPlato(p) { return JSON.stringify([p.variantes || '', p.categoria, p.nombre, p.precio, p.tiempo, p.area || '', p.activo, p.stock, !!p.eliminado, p.opcionesSopa || '', p.opcionesSegundo || '', p.precioUber || 0, !!p.habilitadoUber, (p.foto || '').length]); }
 function marcarCambiosMenu() {
     menuItems.forEach(p => {
         const f = firmaPlato(p);
@@ -1606,7 +1616,7 @@ function marcarCambiosMenu() {
 function guardarEstado() {
     marcarCambiosMenu();
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {mod:p.mod || 0, categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {mod:p.mod || 0, variantes:p.variantes || '', categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     const datos = {
         ventas: historialVentas,
         gastos: gastos,
@@ -1646,7 +1656,7 @@ function guardarEstado() {
         fotosPlato: fotosPlato,
         empresas: empresas,
         uberLiquidaciones: uberLiquidaciones,
-        movimientosConvenio: movimientosConvenio
+        movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo
     };
     if (!supresionLocalGuardado) { try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {} }
     subirFirebase();
@@ -1677,6 +1687,7 @@ function cargarEstado() {
                     const p = menuItems.find(x => x.id === id);
                     if (p) {
                         p.mod = c.mod || 0;
+                        if (c.variantes !== undefined) p.variantes = c.variantes;
                         if (c.categoria !== undefined) p.categoria = c.categoria;
                         if (c.nombre !== undefined) p.nombre = c.nombre;
                         if (c.precio !== undefined) p.precio = c.precio;
@@ -1703,6 +1714,8 @@ function cargarEstado() {
             if (d.menuDiaBasura && Array.isArray(d.menuDiaBasura.segundos)) menuDiaBasura.segundos = d.menuDiaBasura.segundos;
             if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
+            if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
+            if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
             if (typeof d.minSegundo === 'number' && d.minSegundo > 0) minSegundo = d.minSegundo;
             caja = d.caja || null;
@@ -1729,7 +1742,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v19-20261225";
+const APP_VERSION = "v22-20261227";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1839,7 +1852,7 @@ function iniciarPanelDiagnostico() {
 }
 function snapshotEstado() {
     const menuCfg = {};
-    menuItems.forEach(p => { menuCfg[p.id] = {mod:p.mod || 0, categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
+    menuItems.forEach(p => { menuCfg[p.id] = {mod:p.mod || 0, variantes:p.variantes || '', categoria:p.categoria, nombre:p.nombre, precio:p.precio, tiempo:p.tiempo, area:p.area || '', activo:p.activo, stock:p.stock, eliminado:!!p.eliminado, opcionesSopa:p.opcionesSopa || '', opcionesSegundo:p.opcionesSegundo || '', foto:p.foto || '', precioUber:(typeof p.precioUber === 'number' ? p.precioUber : null), habilitadoUber:!!p.habilitadoUber}; });
     return {
         ventas: dedupePorGid(historialVentas), gastos: gastos, usuarios: usuarios, menuCfg: menuCfg,
         categorias: CATEGORIAS,
@@ -1850,7 +1863,7 @@ function snapshotEstado() {
         menuDiaBasura: menuDiaBasura, preciosAlmuerzo: preciosAlmuerzo,
         caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: true, volumen: volumenAlarma, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca,
         canal: cajaCanal, sinMesa: sinMesaMode, preciosUber: preciosUber, fotosPlato: fotosPlato,
-        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio
+        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo
     };
 }
 function fetchConTimeout(url, opts, ms) {
@@ -2005,7 +2018,7 @@ function aplicarMenuCfgRemoto(cfg) {
         if (!p) {
             nuevos.push({mod: c.mod || 0, id:id, categoria:c.categoria || 'entradas', nombre:c.nombre || 'Plato', precio:typeof c.precio === 'number' ? c.precio : 0, tiempo:c.tiempo || 10, stock:(c.stock === undefined ? null : c.stock), activo:c.activo !== false, eliminado:!!c.eliminado, opcionesSopa:c.opcionesSopa || '', opcionesSegundo:c.opcionesSegundo || '', foto:c.foto || '', precioUber:(typeof c.precioUber === 'number' ? c.precioUber : null), habilitadoUber:!!c.habilitadoUber});
         } else {
-            ['area','categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo','foto','precioUber','habilitadoUber'].forEach(k => { if (c[k] !== undefined) p[k] = c[k]; });
+            ['variantes','area','categoria','nombre','precio','tiempo','activo','stock','eliminado','opcionesSopa','opcionesSegundo','foto','precioUber','habilitadoUber'].forEach(k => { if (c[k] !== undefined) p[k] = c[k]; });
             if (c.foto) { p.foto = c.foto; fotosPlato[id] = c.foto; }
             if (typeof c.precioUber === 'number') { p.precioUber = c.precioUber; preciosUber[id] = c.precioUber; }
             if (typeof c.habilitadoUber === 'boolean') p.habilitadoUber = c.habilitadoUber;
@@ -2151,7 +2164,9 @@ function aplicarRemoto(d) {
         if (Array.isArray(d.clientes)) clientes = mergeArrById(clientes, d.clientes);
         if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
-        if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
+        if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
+            if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
+            if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
         if (!esReset && d.caja) caja = d.caja;
         if (d.horario) horarioPrecios = Object.assign(horarioPrecios, d.horario);
         if (d.impresion) ajustesImpresion = Object.assign(ajustesImpresion, d.impresion);
@@ -2217,6 +2232,7 @@ window.onload = function() {
     const modoCocinaURL = paramsURL.get('modo') === 'cocina' || location.search.indexOf('cocina=1') >= 0;
     if (modoCocinaURL) {
         kioscoCocina = true;
+        document.body.classList.add('kiosco');
         // Modo exclusivo tablet Cocina: oculta Administrador y Team Salón en la pantalla de inicio.
         const bA = document.getElementById('btn-login-admin');
         const bS = document.getElementById('btn-login-salon');
@@ -2290,17 +2306,18 @@ function cerrarSesion() {
 
 // ================= NAVEGACIÓN =================
 function cambiarVista(vista) {
-    const permitidas = rolActual === 'Admin'  ? ['caja','cocina','cuadre','reportes','ajustes']
-                    : rolActual === 'Salon' ? ['caja','cocina','cuadre']
+    const permitidas = rolActual === 'Admin'  ? ['salon','caja','cocina','cuadre','reportes','ajustes']
+                    : rolActual === 'Salon' ? ['salon','caja','cocina','cuadre']
                     : rolActual === 'Cocina' ? ['cocina'] : [];
     if (!permitidas.includes(vista)) return;
     document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('activo'));
     document.getElementById(vista).classList.add('activa');
-    const tabMap = {'caja':'tab1','cocina':'tab2','cuadre':'tab5','reportes':'tab3','ajustes':'tab4'};
+    const tabMap = {'salon':'btn-salon','caja':'tab1','cocina':'tab2','cuadre':'tab5','reportes':'tab3','ajustes':'tab4'};
     document.getElementById(tabMap[vista]).classList.add('activo');
     if (vista === 'caja' && rolActual === 'Salon' && !usuarioActual) abrirModalFirma();
-    if (vista === 'cocina') actualizarVistaCocina();
+    if (vista === 'cocina' || vista === 'salon') actualizarVistaCocina();
+    if (vista === 'ajustes') renderInsumos();
     if (vista === 'cuadre') actualizarPanelCaja();
     if (vista === 'reportes') actualizarReportes();
     if (vista === 'ajustes') {
@@ -2429,7 +2446,7 @@ function leerAviso() { try { return localStorage.getItem(LS_AVISO); } catch(e) {
 // El aviso grabado suena por el mismo canal que la alarma, sin depender de la voz del navegador.
 async function avisarPedidoNuevo(p) {
     const grabado = leerAviso();
-    if (grabado && audioCtxKds) {
+    if (grabado && audioCtxKds && !(p && p.correccion)) {
         try {
             await audioCtxKds.resume();
             const bytes = await (await fetch(grabado)).arrayBuffer();
@@ -2466,6 +2483,7 @@ document.addEventListener('pointerdown', () => {
     if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); }
 }, {once: true});
 function textoAnuncioPedido(p) {
+    if (p && p.correccion) return p.correccion.replace(/[❌⚠️#]/g, '');
     if (!p) return '¡Nuevo pedido en cocina!';
     if (p.canal === 'uber' || /uber/i.test(String(p.mesa || ''))) return '¡Nuevo pedido de Uber Eats!';
     if (p.canal === 'convenio') return '¡Nuevo pedido de convenio empresarial!';
@@ -2568,8 +2586,8 @@ function cargarCategoria(cat) {
         let badge = '';
         if (p.stock !== null && p.stock !== undefined) {
             badge = p.stock <= 5
-                ? `<span class="stock-badge bajo">Stock: ${p.stock}</span>`
-                : `<span class="stock-badge ok">Stock ${p.stock}</span>`;
+                ? `<span class="stock-badge bajo">Disp: ${p.stock}</span>`
+                : `<span class="stock-badge ok">Disp: ${p.stock}</span>`;
         }
         if (cajaCanal === 'uber' && platoHabilitadoUber(p)) badge += '<span class="stock-badge ok" style="background:#111827;color:#6ee7b7;">🛵 Uber</span>';
         const sub = detalleLargo(p.nombre) ? `<div style="font-size:.68rem;color:var(--texto-claro);margin-top:2px;">${detalleLargo(p.nombre)}</div>` : '';
@@ -2660,7 +2678,7 @@ function paquetesItem(it) {
         // Un solo empaque por plato de almuerzo, sin importar sopa o segundo
         return (it.sopaLlevar || it.segundoLlevar) ? 1 * it.cantidad : 0;
     }
-    return it.llevar ? it.cantidad : 0;
+    return it.llevar ? it.cantidad : Math.min(it.nLlevar || 0, it.cantidad);
 }
 function costoEmpaqueItem(it) {
     return paquetesItem(it) * valorEmpaque;
@@ -2801,7 +2819,7 @@ function actualizarCarrito() {
             const sub = subTxt ? `<br><small style="color:var(--texto-claro);">${subTxt}</small>` : '';
         const notaVal = (it.nota || '').replace(/"/g, '&quot;');
         return `<div class="item-row">
-            <div><strong>${it.categoria === 'almuerzos' && it.incluyeSopa === false ? '🍛 Solo segundo del día' : nombreCorto(it.nombre)}</strong>${sub}<br><small>$${precioUnitarioItem(it).toFixed(2)} c/u</small>${controles}
+            <div><strong>${it.categoria === 'almuerzos' && it.incluyeSopa === false ? '🍛 Solo segundo del día' : nombreCorto(it.nombre)}</strong>${sub}${botonesTarifa(it)}${controlLlevar(it)}${selectorVariante(it)}<br><small>$${precioUnitarioItem(it).toFixed(2)} c/u</small>${controles}
                 <input class="item-nota" maxlength="70" placeholder="📝 Nota del plato (sin cebolla, aparte la salsa…)", value="${notaVal}" onchange="setNotaItem(${idx},this.value)">
             </div>
             <div class="cant-controls">
@@ -2964,7 +2982,7 @@ function cuentaEsParaLlevar() {
     const platos = lista.filter(it => !exenta(it.categoria) && !it.esEmpaque);
     return platos.length > 0 && platos.every(it => it.categoria === 'almuerzos'
         ? (it.incluyeSopa === false || it.sopaLlevar === true) && (it.incluyeSegundo === false || it.segundoLlevar === true)
-        : it.llevar === true);
+        : it.llevar === true || (it.nLlevar || 0) >= it.cantidad);
 }
 function cajaAbierta() { return !!(caja && !caja.cerrado); }
 function avisarCajaCerrada() {
@@ -3057,6 +3075,12 @@ function procesarUbicacion(mesa, banco) {
 // ================= PRECIO EFECTIVO SEGÚN HORARIO (almuerzo / noche / feriado) =================
 function esNoche() { const h = new Date().getHours(); return h >= 18 && h < 23; }
 function esFeriado() { const iso = new Date().toISOString().slice(0, 10); return (horarioPrecios.feriados || []).some(f => f === iso); }
+function ponerTarifa(i, v) { const it = carritoActivo()[i]; if (it) { it.tarifa = v; actualizarCarrito(); } }
+function botonesTarifa(it) {
+    if (it.categoria !== 'almuerzos' || it.incluyeSopa === false || it.incluyeSegundo === false) return '';
+    const i = carritoActivo().indexOf(it);
+    return '<div>' + [['Normal', 0], ['Especial $3.25', 3.25], ['Medio $2.25', 2.25]].map(t => `<button class="btn-mini" style="border:1px solid #999;${(it.tarifa || 0) === t[1] ? 'background:#2563eb;color:#fff;' : ''}" onclick="ponerTarifa(${i},${t[1]})">${t[0]}</button>`).join(' ') + '</div>';
+}
 function precioVenta(it) {
     let p = it.precio;
     
@@ -3074,6 +3098,7 @@ function precioVenta(it) {
     } else if (esNoche() && horarioPrecios.nocheRecargo > 0) {
         p = p * (1 + horarioPrecios.nocheRecargo / 100);
     }
+    if (it.tarifa && it.incluyeSopa !== false && it.incluyeSegundo !== false) p = it.tarifa;
     if (esFeriado() && horarioPrecios.feriadoRecargo > 0) p = p * (1 + horarioPrecios.feriadoRecargo / 100);
     return Math.round(p * 100) / 100;
 }
@@ -3269,6 +3294,7 @@ function finalizarPedido(mesa, banco, pagoExtra) {
 
 // ================= COCINA / KDS =================
 function badgeEmpaqueKDS(it, mesa, parte) {
+    if (it.categoria !== 'almuerzos' && !it.llevar && it.nLlevar) return `<span class="tkt-tag servir">🍽 ${it.cantidad - Math.min(it.nLlevar, it.cantidad)} mesa</span><span class="tkt-tag llevar">📦 ${Math.min(it.nLlevar, it.cantidad)} llevar</span>`;
     if (it.categoria === 'bebidas') return '<span class="tkt-tag bebida">🥤 Bebida</span>';
     const esLlevar = typeof mesa === 'string' && /uber/i.test(mesa);
     if (it.categoria === 'almuerzos') {
@@ -3289,6 +3315,7 @@ function venderStock(items) {
         try { if (fbDb) fbDb.ref('caja-cocina/estado/menuCfg/' + m.id + '/stock').transaction(v => v === null ? v : Math.max(0, v - it.cantidad), () => {}, false); } catch(e) {}
         m.stock = nuevo;
     });
+    descontarRecetaStock((items || []).filter(it => !it.esEmpaque));
     try { cargarCategoria(categoriaActiva); } catch(e) {}
 }
 function areaDe(it) {
@@ -3299,25 +3326,28 @@ function areaDe(it) {
 function pendientesDeArea(p, area) {
     return clavesKDS(p).filter(c => c.area === area && !(p.despachos || {})[c.key] && !despachoPorItem[c.key] && !tachados.has(c.key));
 }
-function renderSalon(pendientes) {
-    let btn = document.getElementById('btn-salon'), panel = document.getElementById('panel-salon');
-    if (!btn) {
-        document.body.insertAdjacentHTML('beforeend', '<button id="btn-salon" class="btn btn-azul" style="position:fixed;right:12px;bottom:12px;z-index:40;"></button><div id="panel-salon" style="display:none;position:fixed;right:12px;bottom:64px;z-index:40;width:320px;max-height:70vh;overflow:auto;background:#fff;color:#111;border:2px solid #2563eb;border-radius:10px;padding:10px;"></div>');
-        btn = document.getElementById('btn-salon'); panel = document.getElementById('panel-salon');
-        btn.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
-    }
-    let total = 0;
-    const html = pendientes.map(p => {
-        const lista = pendientesDeArea(p, 'salon'); total += lista.length;
-        return lista.length ? `<div><b>Comanda #${p.num}</b> <small>${p.mesa || ''}</small>` + lista.map(c => {
-            const it = (p.itemsCocina || p.items)[parseInt(c.key.split('-')[1], 10)];
-            return `<div class="tkt-item" onclick="document.getElementById('panel-salon').style.display='none';abrirIniciales(${p.gid},'${c.key}')">⬜ ${it.cantidad}× ${nombreCorto(it.nombre)}</div>`;
-        }).join('') + '</div>' : '';
-    }).join('');
-    btn.textContent = '🥤 Salón / Barra (' + total + ')';
-    btn.style.display = rolActual ? '' : 'none';
-    panel.innerHTML = '<b>🥤 Pendientes de Salón / Barra</b>' + (html || '<p>Nada pendiente.</p>');
+function alternarVista() {
+    const c = document.body.classList.toggle('compacta');
+    try { localStorage.setItem('pos_compacta', c ? '1' : ''); } catch(e) {}
 }
+function minutosDe(items) {
+    let lento = 0, n = 0;
+    (items || []).forEach(it => {
+        if (it.esEmpaque || areaDe(it) === 'salon') return;
+        const m = menuItems.find(x => x.id === it.id);
+        lento = Math.max(lento, m && typeof m.tiempo === 'number' ? m.tiempo : 10); n += it.cantidad;
+    });
+    return n ? lento + n - 1 : 0;
+}
+function actualizarSemaforo() {
+    const ul = document.querySelector('#barra .tabs'); if (!ul) return;
+    if (!document.getElementById('semaforo')) document.getElementById('bloque-head').insertAdjacentHTML('beforebegin', '<div id="semaforo" style="font-size:11px;padding:2px 8px;"></div>');
+    const cola = pedidosCocina.filter(p => !p.horaFin && pendientesDeArea(p, 'cocina').length);
+    const atraso = Math.max(0, ...cola.map(p => minutosDe(p.itemsCocina || p.items) - (Date.now() - new Date(p.horaInicio).getTime()) / 60000));
+    const t = Math.round(atraso + 3.5 * cola.length + minutosDe(carritoActivo()));
+    document.getElementById('semaforo').textContent = (t <= 12 ? '🟢 Fluido' : t <= 22 ? '🟡 Moderado' : '🔴 Alta demanda') + ' (~' + t + ' min)';
+}
+setInterval(() => { if (rolActual && !kioscoCocina) actualizarSemaforo(); }, 3000);
 function clavesKDS(p) {
     const out = [];
     (p.itemsCocina || p.items || []).forEach((it, idx) => {
@@ -3376,8 +3406,8 @@ function actualizarVistaCocina() {
                 }
                 return html;
             }
-            if (areaDe(it) === 'salon') return `<div class="tkt-item ${hecho ? 'hecho' : ''}" style="opacity:.55;cursor:default;">${it.cantidad}× ${nombreCorto(it.nombre)} <small>(entrega Salón)</small>${desp}</div>`;
-            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},'${kBase}')">${it.cantidad}× ${nombreCorto(it.nombre)}${notaTxt}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
+            if (areaDe(it) === 'salon') return `<div class="tkt-item ${hecho ? 'hecho' : ''}" style="opacity:.55;cursor:default;">${it.cantidad}× ${nombreKDS(it)} <small>(entrega Salón)</small>${desp}</div>`;
+            return `<div class="tkt-item ${hecho ? 'hecho' : ''}" onclick="abrirIniciales(${p.gid},'${kBase}')">${it.cantidad}× ${nombreKDS(it)}${notaTxt}${badgeEmpaqueKDS(it, p.mesa)}${desp}</div>`;
         }).join('');
         let etiquetaMesa = '';
         if (typeof p.mesa === 'number' || String(p.mesa).indexOf('Mesa') === 0) etiquetaMesa = '📍 ' + p.mesa;
@@ -3889,7 +3919,11 @@ function descontarRecetaStock(itemsVenta) {
             const inv = insumos.find(x => x.id === ins.insumoId);
             if (!inv) return;
             const uso = ins.cantidad * item.cantidad;
-            inv.cantidad = Math.max(0, (inv.cantidad || 0) - uso);
+            const antes = inv.cantidad || 0;
+            inv.cantidad = Math.max(0, antes - uso);
+            const hoy = new Date().toDateString(); if (inv.usoFecha !== hoy) { inv.usoFecha = hoy; inv.uso = 0; }
+            inv.uso += antes - inv.cantidad;
+            if (inv.minimo && inv.cantidad <= inv.minimo) mostrarToast('⚠️ Stock mínimo: ' + inv.nombre + ' (' + inv.cantidad + ')');
             if (inv.cantidad === 0) faltante.push(inv.nombre);
         });
     });
@@ -3911,7 +3945,6 @@ function bajarStockDespacho(ped, key) {
         const m = menuItems.find(x => x.id === it.id);
         
     }
-    descontarRecetaStock([it]);
 }
 // Pareja sopa + segundo de almuerzo enviados por separado: se cobra el precio del almuerzo completo.
 function normalizarParejaAlmuerzo(items) {
@@ -4451,9 +4484,9 @@ function renderMesasEstado() {
             mins = Math.max(0, Math.floor((ahora - inicio) / 60000));
         }
         const cls = !pend.length ? 'libre' : (mins > 60 ? 'ocupada' : mins > 30 ? 'amarilla' : 'ocupada');
-        html += `<div class="mesa-card ${cls}"><strong>Mesa ${n}</strong><br>` +
+        html += `<div class="mesa-card ${cls}" onclick="usarMesa(${n})"><strong>Mesa ${n}</strong><br>` +
             (pend.length
-                ? `<span class="mesa-tiempo">⏱ ${mins} min ocupada(s)</span><br>${pend.length} comanda(s)<br><button class="btn-mini gris" onclick="liberarMesa(${n})">🪑 Mesa Desocupada</button>`
+                ? `<span class="mesa-tiempo">⏱ ${mins} min ocupada(s)</span><br>${pend.length} comanda(s)<br><button class="btn-mini gris" onclick="event.stopPropagation();liberarMesa(${n})">🪑 Mesa Desocupada</button>`
                 : '🟢 Libre') + '</div>';
     }
     targets.forEach(cont => { cont.innerHTML = html; });
@@ -4831,6 +4864,7 @@ function renderHistorial() {
                 <div>
                     <strong>#${p.num}</strong> · 👤 ${p.cajero || '—'} — ${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : (/sin mesa|consumo/i.test(String(p.mesa || '')) ? '' : p.mesa)} — ${hora}${anulada ? ' — ANULADA' : ''}<br>
                     <small>${detalle}</small><br>
+                    ${anulada ? '<b style="color:red">ANULADA</b>' : `<button class="btn-mini gris" onclick="modificarVenta(${p.gid})">✏️ Modificar comanda</button>`}<br>
                     ${p.despachos && Object.keys(p.despachos).length ? `<small>👨‍🍳 Despachó: ${[...new Set(Object.values(p.despachos))].join(', ')}</small><br>` : ''}
                     ${p.recibido != null ? `<small>💵 Recibido $${numN(p.recibido).toFixed(2)} · Vuelto $${numN(p.vuelto).toFixed(2)}</small><br>` : ''}
                     ${p.motivoAnulacion ? `<small style="color:var(--rojo);">Motivo: ${p.motivoAnulacion}</small><br>` : ''}
@@ -5014,6 +5048,7 @@ function renderMenuAdmin() {
         const optsCat = CATEGORIAS.filter(c=>!c.eliminado || c.id===p.categoria).map(c => `<option value="${c.id}" ${p.categoria === c.id ? 'selected' : ''}>${c.icon} ${c.nombre}</option>`).join('');
         return `<div class="admin-row">
             <select data-id="${p.id}" data-k="categoria" onchange="guardarFilaAdmin(this)" title="Categoría">${optsCat}</select>
+            <input data-id="${p.id}" data-k="variantes" value="${esc(p.variantes)}" placeholder="Variantes: Fanta, Sprite" onchange="guardarFilaAdmin(this)">
             <select data-id="${p.id}" data-k="area" onchange="guardarFilaAdmin(this)" title="Área de despacho"><option value="cocina" ${areaDe(p) === 'cocina' ? 'selected' : ''}>🍳 Cocina</option><option value="salon" ${areaDe(p) === 'salon' ? 'selected' : ''}>🏪 Salón / Barra</option></select>
             <input data-id="${p.id}" data-k="nombre" value="${p.nombre.replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">
             <input data-id="${p.id}" data-k="precio" type="number" step="0.01" min="0" value="${p.precio}" onchange="guardarFilaAdmin(this)">
@@ -5039,6 +5074,8 @@ function guardarFilaAdmin(inp) {
     else if (k === 'precio') { const valPrecio = parseFloat(inp.value); if (Number.isFinite(valPrecio)) p.precio = Math.max(0, valPrecio); }
     else if (k === 'categoria') p.categoria = inp.value;
     else if (k === 'area') p.area = inp.value;
+    else if (k === 'variantes') p.variantes = inp.value;
+    if (k === 'precio') auditar(`Cambió precio de ${p.nombre}: $${p.precio} → $${inp.value}`);
     else if (k === 'activo') p.activo = inp.checked;
     else if (k === 'opcionesSopa') p.opcionesSopa = inp.value;
     else if (k === 'opcionesSegundo') p.opcionesSegundo = inp.value;
@@ -5831,6 +5868,199 @@ function renderEstrategia() {
     html += '</tbody></table><small style="font-size:.76rem;color:var(--texto-claro);">Los platos sin receta de insumos no computan costo; margen bajo = utilidad menor al 15% del costo.</small>';
     cont.innerHTML = html;
 }
+// ===== FASE 2 =====
+var bitacora = [], mesaPreferida = null;
+const esc = t => String(t || '').replace(/[<>&"']/g, c => '&#' + c.charCodeAt(0) + ';');
+function auditar(txt) { bitacora.push({id: generarUid(), t: Date.now(), u: usuarioActual ? usuarioActual.inicial : rolActual, txt}); }
+function ventana(html) {
+    let v = document.getElementById('ventana2');
+    if (!v) { document.body.insertAdjacentHTML('beforeend', '<div id="ventana2" style="position:fixed;inset:0;background:#0008;z-index:60;overflow:auto;padding:20px;"></div>'); v = document.getElementById('ventana2'); }
+    v.innerHTML = html ? `<div style="background:#fff;color:#111;max-width:620px;margin:auto;padding:14px;border-radius:10px;">${html}<p><button class="btn btn-gris" onclick="ventana('')">Cerrar</button></p></div>` : '';
+    v.style.display = html ? 'block' : 'none';
+}
+// Variantes e insumo en cero
+function faltaInsumo(p) {
+    const r = recetas.find(x => x.platoId === p.id); if (!r) return false;
+    const enCarrito = carritoActivo().reduce((t, x) => t + (x.id === p.id ? x.cantidad : 0), 0);
+    return r.insumos.some(i => { const v = insumos.find(x => x.id === i.insumoId); return v && (v.cantidad || 0) < i.cantidad * (enCarrito + 1); });
+}
+const agregarBase = agregarAlCarrito;
+agregarAlCarrito = function(id) {
+    const p = menuItems.find(x => x.id === id); if (!p) return;
+    let bloquear = false; bloquear = bloqueoInsumo;
+    if (bloquear && faltaInsumo(p)) { alert('Sin insumos para ' + nombreCorto(p.nombre)); return; }
+    const ops = p.categoria === 'almuerzos' ? [] : listaOpciones(p.variantes);
+    if (ops.length) agregarVariante(id, 0); else agregarBase(id);
+};
+function agregarVariante(id, i) {
+    const p = menuItems.find(x => x.id === id), v = listaOpciones(p.variantes)[i], lista = carritoActivo();
+    if (p.stock !== null && p.stock !== undefined && p.stock <= lista.reduce((t, x) => t + (x.id === id ? x.cantidad : 0), 0)) { alert('Sin stock disponible'); return; }
+    let l = lista.find(x => x.id === id && x.variante === v);
+    if (l) l.cantidad++;
+    else { l = Object.assign({}, p, {cantidad: 1, variante: v, nombre: nombreCorto(p.nombre) + ' — ' + v}); lista.push(l); if (marcado('todo-llevar')) marcarLlevarItem(l); }
+    actualizarCarrito();
+}
+// Mesa + llevar en una sola línea
+function partirLlevar(i, d) {
+    const it = carritoActivo()[i]; if (!it) return;
+    const n = Math.max(0, Math.min(it.cantidad, (it.llevar ? it.cantidad : it.nLlevar || 0) + d));
+    it.llevar = false; it.nLlevar = n; actualizarCarrito();
+}
+function controlLlevar(it) {
+    if (it.categoria === 'almuerzos' || exenta(it.categoria) || it.cantidad < 2) return '';
+    const i = carritoActivo().indexOf(it), n = it.llevar ? it.cantidad : Math.min(it.nLlevar || 0, it.cantidad);
+    return `<div><small>🍽 ${it.cantidad - n} mesa · 📦 ${n} llevar</small> <button class="btn-mini" style="border:1px solid #999;" onclick="partirLlevar(${i},-1)">−</button> <button class="btn-mini" style="border:1px solid #999;" onclick="partirLlevar(${i},1)">+</button></div>`;
+}
+const quitarBase = quitarDelCarrito;
+quitarDelCarrito = function(i) { const it = carritoActivo()[i]; if (it) { auditar(`Quitó del carrito ${it.cantidad}× ${it.nombre}`); guardarEstado(); } quitarBase(i); };
+const cantidadBase = cambiarCantidad;
+cambiarCantidad = function(i, d) { const it = carritoActivo()[i]; if (it && d > 0 && bloqueoInsumo && faltaInsumo(it)) { alert('Sin stock suficiente'); return; } if (it && d < 0) { auditar('Restó del carrito 1× ' + it.nombre); guardarEstado(); } cantidadBase(i, d); };
+// Anulación y corrección de comandas
+function devolverStock(items) {
+    items.forEach(it => {
+        if (it.esEmpaque) return;
+        const m = menuItems.find(x => x.id === it.id);
+        if (m && typeof m.stock === 'number') m.stock += it.cantidad;
+        const r = recetas.find(x => x.platoId === it.id);
+        if (r) r.insumos.forEach(i => { const v = insumos.find(x => x.id === i.insumoId); if (v) { v.cantidad = (v.cantidad || 0) + i.cantidad * it.cantidad; if (v.usoFecha === new Date().toDateString()) v.uso -= i.cantidad * it.cantidad; } });
+    });
+    cargarCategoria(categoriaActiva);
+}
+function comandasDe(v) { return pedidosCocina.filter(p => !p.correccion && (p.gid === v.gid || p.gid === v.gid - 1 && p.canal === 'convenio')); }
+function avisarCocina(v, texto) { pedidosCocina.push({gid: Date.now(), uid: generarUid(), num: v.num, mesa: v.mesa, correccion: texto, items: [], horaInicio: new Date(), horaFin: null, despachos: {}}); }
+function lugar(v) { return typeof v.mesa === 'number' ? 'MESA ' + v.mesa : String(v.mesa || 'MOSTRADOR'); }
+const anularBase = confirmarAnulacionMotivo;
+confirmarAnulacionMotivo = function() {
+    const v = historialVentas.find(x => x.gid === anulacionGid), m = document.getElementById('motivo-texto').value.trim();
+    if (v && m && v.estado !== 'anulada') {
+        comandasDe(v).forEach(p => { p.estado = 'anulada'; p.horaFin = new Date(); cerradosGids.add(p.gid); });
+        devolverStock(v.items || []);
+        avisarCocina(v, `❌ ANULADA ${lugar(v)} (comanda #${v.num})`);
+        auditar(`Anuló venta #${v.num}: ${m}`);
+    }
+    anularBase(); actualizarVistaCocina();
+};
+function modificarVenta(gid) {
+    const v = historialVentas.find(x => x.gid === gid);
+    if (!v || v.estado === 'anulada' || v.canal === 'convenio') { alert('Esta venta no se puede modificar. Anúlela.'); return; }
+    ventana('<h3>✏️ Restar un plato</h3>' + v.items.map((it, i) => it.esEmpaque || !it.cantidad ? '' : `<p>${it.cantidad}× ${esc(it.nombre)} <button class="btn-mini rojo" onclick="restarPlato(${gid},${i})">−1</button></p>`).join(''));
+}
+function restarPlato(gid, i) {
+    const v = historialVentas.find(x => x.gid === gid), it = v.items[i];
+    if (!confirm('¿Restar 1× ' + it.nombre + ' y avisar a cocina?')) return;
+    const uno = Object.assign({}, it, {cantidad: 1});
+    const empaque = costoEmpaqueItem(it);
+    comandasDe(v).forEach(p => [p.items, p.itemsCocina].forEach(l => {
+        const x = l && l.find(y => y !== it && y.id === it.id && y.nombre === it.nombre && y.cantidad > 0); if (x) x.cantidad--;
+    }));
+    it.cantidad--;
+    const baja = numN(it.precio) + Math.max(0, empaque - costoEmpaqueItem(it));
+    v.total = Math.max(0, Math.round((numN(v.total) - baja) * 100) / 100);
+    devolverStock([uno]);
+    avisarCocina(v, `⚠️ CORRECCIÓN ${lugar(v)}: -1 ${it.nombre}`);
+    auditar(`Modificó venta #${v.num}: -1 ${it.nombre} ($${baja.toFixed(2)})`);
+    guardarEstado(); actualizarReportes(); actualizarVistaCocina(); ventana('');
+    alert('Devolver al cliente o descontar: $' + baja.toFixed(2));
+}
+function renderCorrecciones() {
+    let c = document.getElementById('correcciones');
+    if (!c) { const cola = document.getElementById('cola-cocina'); if (!cola) return; cola.insertAdjacentHTML('beforebegin', '<div id="correcciones"></div>'); c = document.getElementById('correcciones'); }
+    c.innerHTML = pedidosCocina.filter(p => p.correccion && !p.horaFin).map(p => `<div style="background:#dc2626;color:#fff;padding:10px;border-radius:8px;margin-bottom:8px;font-weight:bold;">${esc(p.correccion)} <button class="btn-mini" onclick="enterado(${p.gid})">Enterado</button></div>`).join('');
+}
+function enterado(gid) { const p = pedidosCocina.find(x => x.gid === gid); if (p) { p.horaFin = new Date(); cerradosGids.add(gid); guardarEstado(); actualizarVistaCocina(); } }
+// Mesas
+function usarMesa(n) { mesaPreferida = n; cambiarVista('caja'); mostrarToast(`Mesa ${n} elegida: toque la forma de pago para asignarla.`); }
+const mesasBase = abrirMesas;
+abrirMesas = function(f) { mesasBase(f); if (mesaPreferida) { const n = mesaPreferida; mesaPreferida = null; procesarUbicacion(n, null); } };
+function irCanal(c) { cambiarVista('caja'); setCajaCanal(c); }
+setInterval(() => {
+    const ul = document.querySelector('#barra .tabs'); if (!ul || !rolActual) return;
+    document.body.classList.toggle('ciego', rolActual !== 'Admin' && !(caja && caja.cerrado));
+    renderCorrecciones();
+}, 1500);
+// ===== v22 =====
+var bloqueoInsumo = false;
+function nombreKDS(it) { return it.variante ? `<b style="font-size:1.15em">${nombreCorto(it.nombre)}</b>` : nombreCorto(it.nombre); }
+function selectorVariante(it) {
+    const m = menuItems.find(x => x.id === it.id), ops = m ? listaOpciones(m.variantes) : [];
+    if (!ops.length || it.categoria === 'almuerzos') return '';
+    const i = carritoActivo().indexOf(it);
+    return `<div><select onchange="cambiarVariante(${i},this.selectedIndex)">${ops.map(o => `<option ${o === it.variante ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${it.cantidad > 1 ? ` <button class="btn-mini" style="border:1px solid #999;" onclick="separarVariante(${i})">✂ Separar 1</button>` : ''}</div>`;
+}
+function ponerVariante(it, v) {
+    const m = menuItems.find(x => x.id === it.id);
+    it.variante = v; it.nombre = nombreCorto(m.nombre) + ' — ' + v;
+}
+function cambiarVariante(i, n) {
+    const lista = carritoActivo(), it = lista[i], v = listaOpciones(menuItems.find(x => x.id === it.id).variantes)[n];
+    const igual = lista.find(x => x !== it && x.id === it.id && x.variante === v);
+    if (igual) { igual.cantidad += it.cantidad; igual.nLlevar = (igual.nLlevar || 0) + (it.nLlevar || 0); lista.splice(i, 1); }
+    else ponerVariante(it, v);
+    actualizarCarrito();
+}
+function separarVariante(i) {
+    const lista = carritoActivo(), it = lista[i], m = menuItems.find(x => x.id === it.id);
+    const otra = listaOpciones(m.variantes).find(v => !lista.some(x => x.id === it.id && x.variante === v));
+    if (!otra) { mostrarToast('Ya están todas las opciones: cambie la cantidad con + y −'); return; }
+    it.cantidad--; it.nLlevar = Math.min(it.nLlevar || 0, it.cantidad);
+    const n = Object.assign({}, it, {cantidad: 1, nLlevar: 0}); ponerVariante(n, otra); lista.splice(i + 1, 0, n);
+    actualizarCarrito();
+}
+// Disponibles según el insumo más escaso
+function dispDe(p) {
+    let d = typeof p.stock === 'number' ? p.stock : Infinity;
+    const r = recetas.find(x => x.platoId === p.id);
+    if (r) r.insumos.forEach(i => { const v = insumos.find(x => x.id === i.insumoId); if (v && i.cantidad > 0) d = Math.min(d, Math.floor((v.cantidad || 0) / i.cantidad)); });
+    return d;
+}
+const categoriaBase = cargarCategoria;
+cargarCategoria = function(c) {
+    categoriaBase(c);
+    document.querySelectorAll('[onclick*="agregarAlCarrito("]').forEach(el => {
+        const p = menuItems.find(x => x.id === Number((el.getAttribute('onclick').match(/agregarAlCarrito\((\d+)/) || [])[1]));
+        if (!p) return;
+        const d = dispDe(p); if (d === Infinity) return;
+        let b = el.querySelector('.stock-badge');
+        if (!b) { b = document.createElement('span'); b.className = 'stock-badge'; el.appendChild(b); }
+        b.textContent = 'Disp: ' + d;
+    });
+};
+// Insumos y recetas en Ajustes
+function renderControlInsumos() {
+    const c = document.getElementById('control-insumos'); if (!c) return;
+    const hoy = new Date().toDateString();
+    c.innerHTML = `<label class="toggle"><input type="checkbox" ${bloqueoInsumo ? 'checked' : ''} onchange="bloqueoInsumo=this.checked;guardarEstado()"> Impedir vender si el stock llega a 0</label>
+    <div style="overflow-x:auto"><table style="width:100%"><tr><th>Insumo</th><th>Inicial</th><th>Consumido hoy</th><th>Stock actual</th><th>Stock mínimo</th></tr>` +
+    insumos.map((v, i) => { const u = v.usoFecha === hoy ? v.uso : 0; return `<tr><td>${esc(v.nombre)}</td><td>${(v.cantidad || 0) + u}</td><td>${u}</td><td style="${(v.cantidad || 0) <= (v.minimo || 0) ? 'color:red;font-weight:bold' : ''}">${v.cantidad || 0}</td><td><input type="number" style="width:65px" value="${v.minimo || 0}" onchange="insumos[${i}].minimo=Number(this.value);guardarEstado();renderControlInsumos()"></td></tr>`; }).join('') +
+    '</table></div><details><summary>📜 Bitácora</summary>' + bitacora.slice(-150).reverse().map(x => `<div><small>${new Date(x.t).toLocaleString()} · ${esc(x.u)} · ${esc(x.txt)}</small></div>`).join('') + '</details>';
+}
+const insumosBase = renderInsumos;
+renderInsumos = function() { insumosBase(); renderControlInsumos(); };
+// Pantalla Salón / Barra
+function despacharSalon(gid) {
+    const p = pedidosCocina.find(x => x.gid === gid), faltan = p ? pendientesDeArea(p, 'salon') : [];
+    if (!faltan.length) return;
+    contextoBatchDespacho = {gid: gid, faltan: faltan.map(c => c.key)};
+    abrirIniciales(gid, faltan[0].key);
+    document.getElementById('inicial-titulo').textContent = '✅ Despachar todo Salón #' + p.num;
+    document.getElementById('inicial-desc').textContent = 'Elija la inicial de quien entrega.';
+}
+function renderSalon(pendientes) {
+    let total = 0;
+    const html = pendientes.map(p => {
+        const filas = clavesKDS(p).filter(c => c.area === 'salon');
+        const faltan = pendientesDeArea(p, 'salon'); if (!faltan.length) return '';
+        total += faltan.length;
+        return `<div class="ticket-kds" style="min-width:260px;background:#fff;color:#111;border-top:5px solid #2563eb;border-radius:10px;padding:10px;"><b>Comanda #${p.num}</b><br><small>${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : esc(p.mesa)} · 👤 ${esc(p.cajero || '—')}</small>` + filas.map(c => {
+            const it = (p.itemsCocina || p.items)[parseInt(c.key.split('-')[1], 10)];
+            const quien = (p.despachos || {})[c.key] || despachoPorItem[c.key];
+            return `<div class="tkt-item ${quien ? 'hecho' : ''}" style="font-size:1.15rem;cursor:pointer;" onclick="abrirIniciales(${p.gid},'${c.key}')">${it.cantidad}× ${esc(nombreCorto(it.nombre))} ${badgeEmpaqueKDS(it, p.mesa)}${quien ? ` <small>✔ ${esc(quien)}</small>` : ''}</div>`;
+        }).join('') + `<button class="btn btn-verde" style="width:100%;margin-top:8px;" onclick="despacharSalon(${p.gid})">✅ Despachar Todo</button></div>`;
+    }).join('');
+    document.getElementById('btn-salon').textContent = '🏪 Salón / Barra (' + total + ')';
+    document.getElementById('cola-salon').innerHTML = html || '<p>Nada pendiente en Salón / Barra.</p>';
+}
+cargarCategoria(categoriaActiva);
 marcarCambiosMenu();
 </script>
 
