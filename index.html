@@ -467,6 +467,19 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 .card-rep{overflow-x:auto}
 #reportes table{width:100%;border-collapse:collapse}
 #reportes .card-rep th,#reportes .card-rep td{text-align:left;padding:7px;border-bottom:1px solid #e5e7eb}
+.lib-solo,#lib-barra{display:none}
+.libreta #barra nav,.libreta #bloque-foot .pago-grid,.libreta #bloque-foot .btn-mini,.libreta .canal-tabs{display:none!important}
+.libreta #lib-barra{display:block;position:sticky;top:0;z-index:30;background:#fff;color:#111;padding:8px}
+.libreta .lib-solo{display:block;width:100%}
+.libreta *:has(> .carro-lib){display:block!important}
+.libreta *:has(> .plato-card){display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:6px}
+.libreta #caja{padding-bottom:130px}
+.libreta .carro-lib{position:fixed!important;left:0;right:0;bottom:0;z-index:35;background:#fff;color:#111;max-height:110px;overflow:hidden;height:auto!important;width:auto!important;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.libreta .carro-lib>*:not(.lib-solo){display:none}
+.libreta.cajon .carro-lib{max-height:80vh;overflow:auto}
+.libreta.cajon .carro-lib>*{display:block}
+#pendientes-panel{display:none!important}
+.rol-libreta #barra{display:none!important}
 </style>
 <!-- Firebase: sincronización en tiempo real entre dispositivos (Dueño, Caja, Cocina) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1651,7 +1664,7 @@ function guardarEstado() {
         fotosPlato: fotosPlato,
         empresas: empresas,
         uberLiquidaciones: uberLiquidaciones,
-        movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
+        movimientosConvenio: movimientosConvenio, bitacora: bitacora, corteJornada: corteJornada, provBorrados: provBorrados, menuDiaMod: menuDiaMod, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
     };
     if (!supresionLocalGuardado) { try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {} }
     subirFirebase();
@@ -1739,7 +1752,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v27-20261227";
+const APP_VERSION = "v30-20261229";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1860,7 +1873,7 @@ function snapshotEstado() {
         menuDiaBasura: menuDiaBasura, preciosAlmuerzo: preciosAlmuerzo,
         caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: true, volumen: volumenAlarma, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca,
         canal: cajaCanal, sinMesa: sinMesaMode, preciosUber: preciosUber, fotosPlato: fotosPlato,
-        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
+        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, corteJornada: corteJornada, provBorrados: provBorrados, menuDiaMod: menuDiaMod, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
     };
 }
 function fetchConTimeout(url, opts, ms) {
@@ -1881,6 +1894,7 @@ async function fusionarRemotosAntesDeSubir() {
         if (!res.ok) return;
         const d = await res.json();
         if (!d) return;
+        aplicarCorte(d);
         if (d.insumos) unirInsumos(d.insumos);
         unirEstrellas(d.estrellas);
         if (Array.isArray(d.proveedores)) proveedores = unirProveedores(proveedores, d.proveedores);
@@ -2112,6 +2126,7 @@ function aplicarRemoto(d) {
     if (aplicandoRemoto) return;
     aplicandoRemoto = true;
     try {
+        aplicarCorte(d);
         const esReset = !!(d && d.resetTs && Number(d.resetTs) > (resetMarca || 0));
         if (esReset) {
             resetMarca = Number(d.resetTs);
@@ -3251,8 +3266,9 @@ function finalizarPedido(mesa, banco, pagoExtra) {
         // - pendiente que YA fue enviado a cocina: solo se genera el cobro, NUEVA comanda nunca.
         // - pendiente no enviado: se genera la comanda correspondiente al cobrar.
         // - componentes de almuerzo enviados antes (sopa/segundo): se reutilizan.
-        const yaEnviado = !!(pendienteReferencia && pendienteReferencia.pedidoGid);
-        const refPedido = yaEnviado ? pedidosCocina.find(x => x.gid === pendienteReferencia.pedidoGid) : null;
+        const gidRef = pendienteReferencia && pendienteReferencia.pedidoGid;
+        const refPedido = gidRef ? pedidosCocina.find(x => x.gid === gidRef && x.estado !== 'anulada') : null;
+        const yaEnviado = !!(refPedido || (gidRef && cerradosGids.has(gidRef)));
         const ticketsPre = [];
         itemsVenta.forEach(it => (it._gidsCocina || []).forEach(g => {
             const tp = pedidosCocina.find(x => x.gid === g);
@@ -3438,7 +3454,7 @@ function actualizarLote() {
     if (!cont) return;
     if (!loteHabilitado) { if (panel) panel.style.display = 'none'; actualizarLote._grupos = []; return; }
     const grupos = {};
-    pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada').forEach(p => {
+    pedidosCocina.filter(p => !p.horaFin && p.estado !== 'anulada' && !cerradosGids.has(p.gid)).forEach(p => {
         const items = p.itemsCocina || p.items || [];
         clavesKDS(p).forEach(c => {
             if (c.area === 'salon') return;
@@ -5053,7 +5069,7 @@ function renderMenuAdmin() {
         const optsCat = CATEGORIAS.filter(c=>!c.eliminado || c.id===p.categoria).map(c => `<option value="${c.id}" ${p.categoria === c.id ? 'selected' : ''}>${c.icon} ${c.nombre}</option>`).join('');
         return `<div class="admin-row">
             <select data-id="${p.id}" data-k="categoria" onchange="guardarFilaAdmin(this)" title="Categoría">${optsCat}</select>
-            <input data-id="${p.id}" data-k="variantes" value="${esc(p.variantes)}" placeholder="Variantes: Fanta, Sprite" onchange="guardarFilaAdmin(this)">
+            <input data-id="${p.id}" data-k="variantes" value="${esc(p.variantes)}" placeholder="Fanta, Sprite  ó  Bebida: Café, Leche; Seco: Pollo, Guata" onchange="guardarFilaAdmin(this)">
             <select data-id="${p.id}" data-k="area" onchange="guardarFilaAdmin(this)" title="Área de despacho"><option value="cocina" ${areaDe(p) === 'cocina' ? 'selected' : ''}>🍳 Cocina</option><option value="salon" ${areaDe(p) === 'salon' ? 'selected' : ''}>🏪 Salón / Barra</option></select>
             <input data-id="${p.id}" data-k="nombre" value="${p.nombre.replace(/"/g, '&quot;')}" onchange="guardarFilaAdmin(this)">
             <input data-id="${p.id}" data-k="precio" type="number" step="0.01" min="0" value="${p.precio}" onchange="guardarFilaAdmin(this)">
@@ -6198,7 +6214,7 @@ modificarVenta = function(gid) {
     const sel = (id, lista, act) => `<select id="${id}">${unicosLista(lista.concat(act || [])).map(o => `<option ${o === act ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     ventana(`<h3>✏️ Modificar comanda #${v.num}</h3>` + v.items.map((it, i) => {
         if (it.esEmpaque || !it.cantidad) return '';
-        const m = menuItems.find(x => x.id === it.id) || {}, ops = listaOpciones(m.variantes), alm = it.categoria === 'almuerzos';
+        const m = menuItems.find(x => x.id === it.id) || {}, ops = esGrupos(m.variantes) ? [] : listaOpciones(m.variantes), alm = it.categoria === 'almuerzos';
         const tipo = it.incluyeSopa === false ? 'segundo' : it.incluyeSegundo === false ? 'sopa' : 'completo';
         return `<div style="border-top:1px solid #ccc;padding:6px 0"><b>${it.cantidad}× ${esc(it.nombre)}</b><br>` +
             (alm ? `<select id="ed-t${i}">${[['completo', 'Completo'], ['sopa', 'Solo sopa'], ['segundo', 'Solo segundo']].map(o => `<option value="${o[0]}" ${o[0] === tipo ? 'selected' : ''}>${o[1]}</option>`).join('')}</select> Sopa ${sel('ed-s' + i, menuDia.sopas, it.sopaElegida)} Segundo ${sel('ed-g' + i, menuDia.segundos, it.segundoElegida)}<br>` : '') +
@@ -6375,6 +6391,346 @@ async function descargaInicial() {
         setTimeout(descargaInicial, 4000);
     }
 }
+// ===== v28: cierre limpio de turno y borrado de proveedores =====
+var corteJornada = 0, provBorrados = [];
+function vaciarTurno() {
+    historialVentas = []; gastos = []; pedidosCocina = []; pendientes = []; pendientesEliminados = {}; pagosParciales = [];
+    carritos = [[], [], []]; carritoActiva = 0; numDiario = 1; tachados.clear(); cerradosGids.clear();
+    Object.keys(despachoPorItem).forEach(k => delete despachoPorItem[k]);
+    caja = {fondo: 0, apertura: null, cerrado: true, abierta: false, cierreReal: 0, movimientos: []};
+}
+// Un equipo que no vio el cierre no puede devolver el turno anterior
+function aplicarCorte(d) {
+    if (!d) return;
+    provBorrados = [...new Set(provBorrados.concat(Object.values(d.provBorrados || {})))];
+    proveedores = proveedores.filter(p => !provBorrados.includes(p.id));
+    const c = Number(d.corteJornada || 0);
+    if (c > corteJornada) { corteJornada = c; vaciarTurno(); }
+    else if (c < corteJornada) ['ventas', 'gastos', 'pedidos', 'caja', 'pendientes', 'num', 'cerradosGids', 'pagosParciales'].forEach(k => delete d[k]);
+}
+const unirProvBase = unirProveedores;
+unirProveedores = (a, b) => unirProvBase(a, b).filter(p => !provBorrados.includes(p.id));
+const archivarBase = archivarJornada;
+archivarJornada = function() {
+    const antes = historialJornadas.length, corte = Date.now(), hoy = new Date().toDateString();
+    const contado = caja && caja.cerrado ? Number(caja.cierreReal) || 0 : null;
+    const esperado = esperadoCaja(), validas = historialVentas.filter(v => v.estado !== 'anulada');
+    const extra = {
+        egresos: gastos.map(g => Object.assign({}, g)),
+        arqueoCiego: {esperado: esperado, contado: contado}, diferenciaCaja: contado === null ? null : Math.round((contado - esperado) * 100) / 100,
+        estrellas: sumaEstrellas(new Date().toLocaleDateString('en-CA'), corteJornada),
+        consumoInsumos: insumos.filter(v => v.usoFecha === hoy && v.uso).map(v => ({nombre: v.nombre, consumido: v.uso, quedan: v.cantidad})),
+        abonosProveedores: proveedores.reduce((l, p) => l.concat(p.abonos.filter(a => !a.jornada).map(a => Object.assign({proveedor: p.nombre}, a))), []),
+        uber: validas.filter(v => v.canal === 'uber'), convenios: validas.filter(v => v.canal === 'convenio')
+    };
+    archivarBase();
+    if (historialJornadas.length === antes) return;
+    Object.assign(historialJornadas[historialJornadas.length - 1], extra);
+    proveedores.forEach(p => p.abonos.forEach(a => { if (!a.jornada) a.jornada = corte; }));
+    insumos.forEach(v => { v.uso = 0; });
+    corteJornada = corte; vaciarTurno();
+    try { localStorage.setItem(LS_JORNADAS, JSON.stringify(historialJornadas)); } catch(e) {}
+    guardarEstado(); subirFirebase(); subirJornadasFirebase(); actualizarVistaCocina(); actualizarReportes(); renderHistorialJornadas(); renderCajaPanel();
+};
+subirJornadasFirebase = async function() {
+    const url = FIREBASE_URL + '/caja-cocina/jornadas.json';
+    try {
+        const r = await fetchConTimeout(url, {cache: 'no-store'}, 8000); if (!r.ok) throw new Error(r.status);
+        const mapa = new Map(Object.values(await r.json() || {}).concat(historialJornadas).filter(Boolean).map(j => [j.fecha, j]));
+        historialJornadas = [...mapa.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
+        await fetchConTimeout(url, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(historialJornadas)}, 8000);
+    } catch(e) { mostrarToast('⚠️ El respaldo de la jornada quedó en este equipo; aún no subió a la nube.'); setTimeout(subirJornadasFirebase, 15000); }
+};
+const cerrarCajaBase = cerrarCaja;
+cerrarCaja = function(...a) { const antes = !!(caja && caja.cerrado); cerrarCajaBase(...a); if (!antes && caja && caja.cerrado) archivarJornada(); };
+// Estrellas: el marcador de Cocina es solo del turno
+sumaEstrellas = function(desde, despues) {
+    const r = {};
+    Object.keys(estrellas).filter(d => d >= desde).forEach(d => Object.keys(estrellas[d]).forEach(i => {
+        const v = Object.entries(estrellas[d][i]).filter(x => !despues || Number(x[0]) > despues).map(x => x[1]); if (!v.length) return;
+        r[i] = r[i] || {platos: 0, comandas: 0}; r[i].platos += v.reduce((s, n) => s + n, 0); r[i].comandas += v.length;
+    }));
+    return r;
+};
+const estrellasBase = pintarEstrellas;
+pintarEstrellas = function() {
+    estrellasBase();
+    const m = document.getElementById('marcador'); if (!m) return;
+    const r = sumaEstrellas(new Date().toLocaleDateString('en-CA'), corteJornada);
+    m.innerHTML = '<p><b>' + (Object.keys(r).map(i => `⭐ ${esc(i)}: ${r[i].platos} platos (${r[i].comandas} comandas)`).join(' | ') || 'Sin estrellas en este turno') + '</b></p>';
+};
+// El historial se descarga al abrir Reportes (también sin la librería de Firebase)
+const vistaJorBase = cambiarVista;
+cambiarVista = function(v) {
+    vistaJorBase(v); if (v !== 'reportes') return;
+    fetchConTimeout(FIREBASE_URL + '/caja-cocina/jornadas.json', {cache: 'no-store'}, 8000).then(r => r.ok ? r.json() : null).then(d => {
+        const l = Object.values(d || {}).filter(Boolean); if (!l.length) return;
+        historialJornadas = [...new Map(historialJornadas.concat(l).map(j => [j.fecha, j])).values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
+        renderHistorialJornadas();
+    }).catch(() => {});
+};
+// Borrar proveedor
+const tablaProvV = renderProveedores;
+renderProveedores = function() {
+    tablaProvV();
+    document.querySelectorAll('#lista-proveedores tr').forEach(tr => {
+        const m = tr.innerHTML.match(/registrarAbonoProv\((\d+)\)/);
+        if (m) tr.lastElementChild.insertAdjacentHTML('beforeend', ` <button class="btn-mini rojo" onclick="borrarProv(${m[1]})">🗑️</button>`);
+    });
+};
+function borrarProv(id) {
+    const p = proveedores.find(x => x.id === id); if (!p) return;
+    const saldo = totalesProv(p).saldo;
+    if (!saldo) { if (confirm('¿Eliminar a ' + p.nombre + '?')) eliminarProv(id); return; }
+    ventana(`<h3>🗑️ ${esc(p.nombre)}</h3><p>Este proveedor tiene una deuda pendiente de $${saldo.toFixed(2)}. ¿Seguro que deseas eliminarlo?</p><input id="clave-admin" type="password" placeholder="Contraseña de Administrador"> <button class="btn btn-gris" onclick="if(document.getElementById('clave-admin').value==='0913'){ventana('');eliminarProv(${id})}else alert('Contraseña incorrecta')">Eliminar</button>`);
+}
+function eliminarProv(id) {
+    const p = proveedores.find(x => x.id === id);
+    auditar(`Eliminó proveedor ${p.nombre} (saldo $${totalesProv(p).saldo.toFixed(2)})`);
+    provBorrados.push(id); proveedores = proveedores.filter(x => x.id !== id);
+    renderProveedores(); guardarEstado(); subirFirebase();
+}
+// ===== v29 =====
+// Menú del día: manda la lista editada más recientemente (Firebase omite listas vacías)
+var menuDiaMod = 0, firmaDia = null;
+function marcarDia() { const f = JSON.stringify(menuDia); if (firmaDia !== null && f !== firmaDia) menuDiaMod = Math.max(Date.now(), menuDiaMod + 1); firmaDia = f; }
+const marcarInsBase = marcarInsumos;
+marcarInsumos = function() { marcarInsBase(); marcarDia(); };
+const corteBase = aplicarCorte;
+aplicarCorte = function(d) {
+    corteBase(d); if (!d) return;
+    const m = Number(d.menuDiaMod || 0);
+    if (m > menuDiaMod) {
+        menuDiaMod = m;
+        menuDia.sopas = [...((d.menuDia || {}).sopas || [])]; menuDia.segundos = [...((d.menuDia || {}).segundos || [])];
+        menuDiaBasura = {sopas: [...((d.menuDiaBasura || {}).sopas || [])], segundos: [...((d.menuDiaBasura || {}).segundos || [])]};
+        firmaDia = JSON.stringify(menuDia); renderMenuDia();
+    }
+    if (menuDiaMod) { delete d.menuDia; delete d.menuDiaBasura; }
+};
+['quitarSopaDia', 'quitarSegundoDia', 'limpiarListasDia'].forEach(n => { const base = window[n]; window[n] = function(...a) { base(...a); guardarEstado(); subirFirebase(); }; });
+// Cierre: escritura directa, sin mezclar con lo que había en la nube
+const archivarV = archivarJornada;
+archivarJornada = async function() {
+    if (!nubeLista) { alert('Sin conexión con la nube: conecte el internet antes de archivar.'); return; }
+    const antes = corteJornada;
+    supresionSubida = true;
+    try { archivarV(); } finally { supresionSubida = false; }
+    if (corteJornada === antes) return;
+    activarBloqueoRemoto(10000);
+    try {
+        const r = await fetchConTimeout(FIREBASE_URL + '/caja-cocina/estado.json', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(snapshotEstado())}, 8000);
+        if (!r.ok) throw new Error(r.status);
+        mostrarToast('✅ Jornada en $0.00 en la nube');
+    } catch(e) { alert('El cierre quedó en este equipo pero no subió todavía. Mantenga el POS abierto con internet.'); setTimeout(subirFirebase, 11000); }
+};
+// Referencia de pendiente separada por cuenta A/B/C
+const refsCuenta = [null, null, null];
+const setCuentaBase = setCuenta;
+setCuenta = function(i) { refsCuenta[carritoActiva] = pendienteReferencia; pendienteReferencia = refsCuenta[i]; setCuentaBase(i); };
+const vaciarBase = vaciarCarrito;
+vaciarCarrito = function() { pendienteReferencia = refsCuenta[carritoActiva] = null; vaciarBase(); };
+// Variantes en botones
+const selectorBase = selectorVariante;
+selectorVariante = function(it) {
+    const m = menuItems.find(x => x.id === it.id), ops = m ? listaOpciones(m.variantes) : [];
+    if (ops.length <= 3 || it.categoria === 'almuerzos') return selectorBase(it);
+    const i = carritoActivo().indexOf(it);
+    return '<div style="display:flex;flex-wrap:wrap;gap:4px">' + ops.map((o, n) => `<button class="btn-mini" style="border:1px solid #999;padding:6px 9px;${o === it.variante ? 'background:#2563eb;color:#fff' : ''}" onclick="cambiarVariante(${i},${n})">${esc(o)}</button>`).join('') + `<button class="btn-mini verde" onclick="otroSabor(${i})">+ Otro sabor</button></div>`;
+};
+function otroSabor(i) {
+    const lista = carritoActivo(), it = lista[i], m = menuItems.find(x => x.id === it.id);
+    const otra = listaOpciones(m.variantes).find(v => !lista.some(x => x.id === it.id && x.variante === v));
+    if (!otra) { mostrarToast('Ya están todos los sabores en el pedido'); return; }
+    if (bloqueoInsumo && faltaInsumo(m)) { alert('Sin stock suficiente'); return; }
+    const n = Object.assign({}, it, {cantidad: 1, nLlevar: 0}); ponerVariante(n, otra); lista.splice(i + 1, 0, n); actualizarCarrito();
+}
+// Libreta móvil y mesas por cobrar (cada libreta es una ficha independiente en la nube)
+const URL_LIBRETAS = () => FIREBASE_URL + '/caja-cocina/libretas';
+let libretas = [], enviandoLibreta = false;
+async function leerLibretas() {
+    if (!rolActual) return;
+    try { const r = await fetchConTimeout(URL_LIBRETAS() + '.json', {cache: 'no-store'}, 6000); if (r.ok) libretas = Object.values(await r.json() || {}); } catch(e) {}
+    const b = document.getElementById('btn-libretas'); if (b) b.textContent = `📋 Mesas por Cobrar (${libretas.length})`;
+}
+var idLibretas = setInterval(leerLibretas, 4000);
+async function enviarLibreta() {
+    const mesa = parseInt(document.getElementById('lib-mesa').value, 10), items = carritoActivo();
+    if (enviandoLibreta || faltanOpciones()) return;
+    if (!(mesa > 0) || !items.length) { alert('Escriba la mesa y anote al menos un plato.'); return; }
+    enviandoLibreta = true;
+    const id = generarUid();
+    try {
+        const r = await fetchConTimeout(`${URL_LIBRETAS()}/${id}.json`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: id, mesa: mesa, t: Date.now(), quien: usuarioActual ? usuarioActual.inicial : rolActual, items: items})}, 8000);
+        if (!r.ok) throw new Error(r.status);
+        vaciarCarrito(); document.getElementById('lib-mesa').value = ''; document.body.classList.remove('cajon'); mostrarToast('📤 Enviado a Caja: Mesa ' + mesa);
+    } catch(e) { alert('No se envió. Revise el internet e intente otra vez.'); }
+    enviandoLibreta = false;
+}
+function verLibretas() {
+    ventana('<h3>📋 Mesas por Cobrar</h3>' + (libretas.length ? libretas.map(l => `<p><button class="btn btn-azul" onclick="cargarLibreta('${l.id}')">Mesa ${l.mesa}</button> ${esc(l.quien)} · ${l.items.map(i => i.cantidad + '× ' + esc(i.nombre)).join(', ')} <button class="btn-mini rojo" onclick="borrarLibreta('${l.id}',true)">🗑️</button></p>`).join('') : '<p>No hay mesas pendientes.</p>'));
+}
+function cargarLibreta(id) {
+    const l = libretas.find(x => x.id === id); if (!l) return;
+    if (carritoActivo().length) { alert('La cuenta actual tiene platos. Cambie a una cuenta vacía (A, B o C).'); return; }
+    cambiarVista('caja'); setCajaCanal('salon');
+    pendienteReferencia = null;
+    l.items.forEach(i => carritoActivo().push(Object.assign({}, i, {_libreta: id})));
+    mesaPreferida = l.mesa; ventana(''); actualizarCarrito();
+    mostrarToast(`Mesa ${l.mesa}: confirme con el cliente y toque la forma de pago.`);
+}
+async function borrarLibreta(id, preguntar) {
+    if (preguntar && !confirm('¿Eliminar este pedido sin cobrar?')) return;
+    libretas = libretas.filter(x => x.id !== id); if (preguntar) verLibretas();
+    try { await fetchConTimeout(`${URL_LIBRETAS()}/${id}.json`, {method: 'DELETE'}, 8000); } catch(e) {}
+}
+const cobrarBase = finalizarPedido;
+finalizarPedido = function(...a) {
+    if (document.body.classList.contains('libreta')) return;
+    const ids = [...new Set(carritoActivo().map(i => i._libreta).filter(Boolean))], n = historialVentas.length;
+    const r = cobrarBase(...a);
+    if (historialVentas.length > n) { pendienteReferencia = refsCuenta[carritoActiva] = null; ids.forEach(id => borrarLibreta(id)); }
+    return r;
+};
+function modoLibreta() {
+    cambiarVista('caja'); setCajaCanal('salon'); document.body.classList.add('libreta');
+    const panel = document.getElementById('bloque-head').parentElement; panel.id = panel.id || 'panel-carro'; panel.classList.add('carro-lib');
+    if (!document.getElementById('lib-barra')) {
+        document.getElementById('caja').insertAdjacentHTML('afterbegin', '<div id="lib-barra"><b>📱 Libreta</b> Mesa <input id="lib-mesa" type="number" min="1" inputmode="numeric" style="width:70px;font-size:16px"> <button class="btn-mini gris" onclick="document.body.classList.remove(\'libreta\',\'cajon\')">Salir</button></div>');
+        panel.insertAdjacentHTML('afterbegin', '<button class="lib-solo btn btn-gris" onclick="document.body.classList.toggle(\'cajon\')">🛒 Ver / ocultar pedido</button>');
+        panel.insertAdjacentHTML('beforeend', '<button class="lib-solo btn btn-verde" onclick="enviarLibreta()">📤 Enviar a Mesas por Cobrar</button>');
+    }
+}
+setInterval(() => {
+    const ul = document.querySelector('#barra .tabs'); if (!ul || !rolActual || rolActual === 'Cocina') return;
+    if (!document.getElementById('btn-libretas')) ul.insertAdjacentHTML('beforeend', '<li><button id="btn-libretas" class="tab" onclick="verLibretas()">📋 Mesas por Cobrar (0)</button></li>');
+    }, 1000);
+// ===== v30 =====
+// Varios grupos de opciones: "Bebida: Café, Leche; Huevos: Fritos, Revueltos; Seco: Pollo, Chancho"
+const esGrupos = t => /[;:]/.test(t || '');
+function gruposDe(p) {
+    return String(p.variantes || '').split(';').map((g, i) => {
+        const k = g.indexOf(':');
+        return {nombre: k >= 0 ? g.slice(0, k).trim() : 'Opción ' + (i + 1), ops: listaOpciones(g.slice(k + 1))};
+    }).filter(g => g.ops.length);
+}
+function platoDe(it) { return menuItems.find(x => x.id === it.id) || {}; }
+function textoOpcion(g, o) { return /^seco/i.test(g) ? 'Seco de ' + o : /^(bebida|opción)/i.test(g) ? o : g + ' ' + o; }
+function lineaGrupos(p) { return Object.assign({}, p, {cantidad: 1, grupos: gruposDe(p).map(() => ''), nombre: nombreCorto(p.nombre)}); }
+function elegirGrupo(i, g, n) {
+    const it = carritoActivo()[i], p = platoDe(it), gr = gruposDe(p);
+    it.grupos = gr.map((x, k) => k === g ? x.ops[n] : (it.grupos || [])[k] || '');
+    const t = it.grupos.map((o, k) => o ? textoOpcion(gr[k].nombre, o) : '').filter(Boolean).join(' • ');
+    it.variante = t; it.nombre = nombreCorto(p.nombre) + (t ? ' [' + t + ']' : '');
+    actualizarCarrito();
+}
+function otroCombo(i) {
+    const lista = carritoActivo(), p = platoDe(lista[i]);
+    if (bloqueoInsumo && faltaInsumo(p)) { alert('Sin stock suficiente'); return; }
+    lista.splice(i + 1, 0, Object.assign(lineaGrupos(p), {llevar: lista[i].llevar})); actualizarCarrito();
+}
+const selectorV = selectorVariante;
+selectorVariante = function(it) {
+    const p = platoDe(it);
+    if (it.categoria === 'almuerzos' || !esGrupos(p.variantes)) return selectorV(it);
+    const i = carritoActivo().indexOf(it);
+    return gruposDe(p).map((g, k) => `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;align-items:center"><small>${esc(g.nombre)}:</small>` + g.ops.map((o, n) => `<button class="btn-mini" style="border:1px solid #999;padding:6px 8px;${(it.grupos || [])[k] === o ? 'background:#2563eb;color:#fff' : ''}" onclick="elegirGrupo(${i},${k},${n})">${esc(o)}</button>`).join('') + '</div>').join('') + `<button class="btn-mini verde" onclick="otroCombo(${i})">+ Otro igual con distintas opciones</button>`;
+};
+const agregarG = agregarAlCarrito;
+agregarAlCarrito = function(id) {
+    const p = menuItems.find(x => x.id === id);
+    if (!p || p.categoria === 'almuerzos' || !esGrupos(p.variantes)) return agregarG(id);
+    if (bloqueoInsumo && faltaInsumo(p)) { alert('Sin insumos para ' + nombreCorto(p.nombre)); return; }
+    const l = lineaGrupos(p); carritoActivo().push(l); if (marcado('todo-llevar')) marcarLlevarItem(l); actualizarCarrito();
+};
+function faltanOpciones() {
+    const it = carritoActivo().find(x => { const p = platoDe(x); return x.categoria !== 'almuerzos' && esGrupos(p.variantes) && gruposDe(p).some((g, k) => !(x.grupos || [])[k]); });
+    if (it) alert('Falta elegir opciones en: ' + it.nombre);
+    return !!it;
+}
+const mesasG = abrirMesas;
+abrirMesas = function(f) { if (!faltanOpciones()) mesasG(f); };
+const cobrarG = finalizarPedido;
+finalizarPedido = function(...a) { if (faltanOpciones()) { habilitarBotonesPago(true); return; } return cobrarG(...a); };
+// Todo lo que está en espera vive en Mesas por Cobrar
+async function subirLibreta(ficha) {
+    const r = await fetchConTimeout(`${URL_LIBRETAS()}/${ficha.id}.json`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(ficha)}, 8000);
+    if (!r.ok) throw new Error(r.status);
+    libretas.push(ficha); pintarContador();
+}
+const porCobrar = () => pendientes.map((p, i) => ({p: p, i: i})).filter(x => !x.p.cobrado && !pendientesEliminados[x.p.id]);
+function pintarContador() { const b = document.getElementById('btn-libretas'); if (b) b.textContent = `📋 Mesas por Cobrar (${libretas.length + porCobrar().length})`; }
+const leerBase = leerLibretas;
+leerLibretas = async function() { await leerBase(); pintarContador(); };
+clearInterval(idLibretas); setInterval(leerLibretas, 4000);
+guardarPendiente = async function() {
+    const items = carritoActivo();
+    if (!items.length) { alert('La cuenta está vacía.'); return; }
+    if (faltanOpciones() || enviandoLibreta) return;
+    const mesa = parseInt(prompt('Número de mesa (deje vacío si no tiene):') || '', 10) || 0, ref = pendienteReferencia;
+    enviandoLibreta = true;
+    try {
+        await subirLibreta({id: generarUid(), mesa: mesa, t: Date.now(), quien: usuarioActual ? usuarioActual.inicial : rolActual, items: items, ref: ref});
+        const viejo = ref && pendientes.find(x => x.id === ref.id); if (viejo) viejo.cobrado = true;
+        vaciarCarrito(); guardarEstado(); mostrarToast('⏳ Guardado en Mesas por Cobrar');
+    } catch(e) { alert('No se guardó. Revise el internet; los platos siguen en el carrito.'); }
+    enviandoLibreta = false;
+};
+const nombreMesa = m => m ? 'Mesa ' + m : 'Sin mesa';
+verLibretas = function() {
+    const fila = (titulo, quien, items, cargar, borrar) => `<div style="border:1px solid #ddd;border-radius:8px;padding:8px;margin:6px 0"><button class="btn btn-azul" onclick="${cargar}">${esc(titulo)}</button> ${esc(quien)} · ${items.map(i => i.cantidad + '× ' + esc(i.nombre)).join(', ')} <button class="btn-mini rojo" onclick="${borrar}">🗑️</button></div>`;
+    const html = libretas.map(l => fila(nombreMesa(l.mesa), l.quien || '', l.items, `cargarLibreta('${l.id}')`, `borrarLibreta('${l.id}',true)`)).concat(porCobrar().map(x => fila(String(x.p.mesa), '', x.p.items || [], `traerPendiente(${x.i})`, `borrarPendiente(${x.i});verLibretas()`))).join('');
+    ventana('<h3>📋 Mesas por Cobrar</h3>' + (html || '<p>No hay cuentas en espera.</p>'));
+};
+function traerPendiente(i) {
+    if (carritoActivo().length) { alert('La cuenta actual tiene platos. Cambie a una cuenta vacía (A, B o C).'); return; }
+    ventana(''); cambiarVista('caja'); setCajaCanal('salon'); restaurarPendiente(i);
+}
+const cargarL = cargarLibreta;
+cargarLibreta = function(id) {
+    const l = libretas.find(x => x.id === id), vacio = !carritoActivo().length;
+    cargarL(id);
+    if (vacio && l) { pendienteReferencia = l.ref || null; if (!l.mesa) mesaPreferida = null; }
+};
+// Rol independiente Libreta Móvil
+document.getElementById('btn-login-cocina').insertAdjacentHTML('afterend', '<button id="btn-login-libreta" onclick="ingresarAlSistema(\'Libreta\')" class="btn-rol"><span>📱</span>Libreta Móvil</button>');
+const ingresarG = ingresarAlSistema;
+ingresarAlSistema = function(rol) {
+    document.body.classList.remove('libreta', 'cajon', 'rol-libreta');
+    if (rol !== 'Libreta') return ingresarG(rol);
+    ingresarG('Salon'); rolActual = 'Libreta';
+    document.body.classList.add('rol-libreta'); modoLibreta();
+    const s = document.querySelector('#lib-barra button'); s.textContent = 'Salir'; s.onclick = () => { document.body.classList.remove('libreta', 'cajon', 'rol-libreta'); document.getElementById('btn-salir').click(); };
+};
+const vistaL = cambiarVista;
+cambiarVista = function(v) {
+    if (rolActual !== 'Libreta') return vistaL(v);
+    rolActual = 'Salon'; try { vistaL('caja'); } finally { rolActual = 'Libreta'; }
+};
+const sonarBase = revisarNuevasComandas;
+revisarNuevasComandas = function(p) { if (rolActual !== 'Libreta') sonarBase(p); };
+// Desglose diario: solo el turno activo, o la fecha exacta elegida
+const periodoBase = enPeriodoJornada;
+enPeriodoJornada = function(fecha, periodo) {
+    const dia = (document.getElementById('dia-jornada') || {}).value;
+    if (periodo !== 'diario') return periodoBase(fecha, periodo);
+    return !!dia && new Date(fecha).toLocaleDateString('en-CA') === dia;
+};
+const jornadasBase = renderHistorialJornadas;
+renderHistorialJornadas = function() {
+    const filtro = document.getElementById('filtro-jornadas');
+    if (filtro && !document.getElementById('dia-jornada')) filtro.insertAdjacentHTML('afterend', ' <input type="date" id="dia-jornada" onchange="renderHistorialJornadas()">');
+    const campo = document.getElementById('dia-jornada'); if (!campo) return jornadasBase();
+    const diario = filtro.value === 'diario'; campo.style.display = diario ? '' : 'none';
+    jornadasBase();
+    if (!diario || campo.value) return;
+    const v = historialVentas.filter(x => x.gid > corteJornada && x.estado !== 'anulada'), bruto = v.reduce((s, x) => s + numN(x.total), 0), g = totalEgresos();
+    document.getElementById('jornada-resumen').innerHTML = `<div class="tarjeta-resumen">Turno actual · ${v.length} cuentas · Brutos $${bruto.toFixed(2)} · Gastos $${g.toFixed(2)} · Utilidad $${(bruto - g).toFixed(2)}</div>`;
+    document.getElementById('lista-jornadas').innerHTML = '<p>Para ver un día cerrado, elija la fecha.</p>';
+};
+const corteG = aplicarCorte;
+aplicarCorte = function(d) { corteG(d); if (d && d.ventas && corteJornada) d.ventas = Object.values(d.ventas).filter(x => x && x.gid > corteJornada); };
+try { const g = JSON.parse(localStorage.getItem(LS_ESTADO)) || {}; corteJornada = Number(g.corteJornada) || 0; provBorrados = g.provBorrados || []; menuDiaMod = Number(g.menuDiaMod) || 0; } catch(e) {}
 marcarInsumos();
 descargaInicial();
 cargarCategoria(categoriaActiva);
