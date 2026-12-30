@@ -1752,7 +1752,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v30-20261229";
+const APP_VERSION = "v31-20261230";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -6730,6 +6730,29 @@ renderHistorialJornadas = function() {
 };
 const corteG = aplicarCorte;
 aplicarCorte = function(d) { corteG(d); if (d && d.ventas && corteJornada) d.ventas = Object.values(d.ventas).filter(x => x && x.gid > corteJornada); };
+// ===== v31: una caja cerrada antigua no puede cerrar la recién abierta =====
+var firmaCajaPrev = null;
+const firmaCaja = c => c ? JSON.stringify([c.apertura || '', !!c.cerrado, c.fondo || 0, c.cierreReal || 0, Object.values(c.movimientos || {}).length]) : '';
+const horaCaja = c => c ? Number(c.mod) || Date.parse(c.apertura) || 0 : 0;
+function marcarCaja() { const f = firmaCaja(caja); if (caja && firmaCajaPrev !== null && f !== firmaCajaPrev) caja.mod = Math.max(Date.now(), horaCaja(caja) + 1); firmaCajaPrev = f; }
+const marcarC = marcarInsumos;
+marcarInsumos = function() { marcarC(); marcarCaja(); };
+const vaciarC = vaciarTurno;
+vaciarTurno = function() { vaciarC(); caja.mod = corteJornada; firmaCajaPrev = firmaCaja(caja); };
+const corteC = aplicarCorte;
+aplicarCorte = function(d) {
+    corteC(d); if (!d || !d.caja) return;
+    marcarCaja();
+    d.caja.movimientos = Object.values(d.caja.movimientos || {});
+    if (horaCaja(d.caja) < horaCaja(caja)) { delete d.caja; setTimeout(subirFirebase, 500); }
+    else firmaCajaPrev = firmaCaja(d.caja);
+};
+const abrirC = abrirCaja;
+abrirCaja = function() {
+    if (!nubeLista) { alert('Todavía se están descargando los datos. Espere unos segundos con internet y vuelva a intentar.'); return; }
+    abrirC(); marcarCaja(); guardarEstado(); subirFirebase();
+};
+marcarCaja();
 try { const g = JSON.parse(localStorage.getItem(LS_ESTADO)) || {}; corteJornada = Number(g.corteJornada) || 0; provBorrados = g.provBorrados || []; menuDiaMod = Number(g.menuDiaMod) || 0; } catch(e) {}
 marcarInsumos();
 descargaInicial();
