@@ -488,6 +488,7 @@ details.acordeon>.acordeon-cuerpo{padding:0 12px 10px;}
 #barra .tabs li:has(#btn-salon){order:-2}
 #barra .tabs li:has(#btn-libretas){order:-1}
 #barra h1,#barra h2,#barra .logo{margin-left:28px!important}
+#barra h1,#barra h2,#barra .logo{display:none!important}
 </style>
 <!-- Firebase: sincronización en tiempo real entre dispositivos (Dueño, Caja, Cocina) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1672,7 +1673,7 @@ function guardarEstado() {
         fotosPlato: fotosPlato,
         empresas: empresas,
         uberLiquidaciones: uberLiquidaciones,
-        movimientosConvenio: movimientosConvenio, bitacora: bitacora, corteJornada: corteJornada, provBorrados: provBorrados, menuDiaMod: menuDiaMod, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
+        movimientosConvenio: movimientosConvenio, bitacora: bitacora, corteJornada: corteJornada, provBorrados: provBorrados, menuDiaMod: menuDiaMod, tiempos: tiempos, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
     };
     if (!supresionLocalGuardado) { try { localStorage.setItem(LS_ESTADO, JSON.stringify(datos)); } catch(e) {} }
     subirFirebase();
@@ -1731,7 +1732,7 @@ function cargarEstado() {
             if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
             aplicarVoz(d);
-            unirEstrellas(d.estrellas);
+            unirEstrellas(d.estrellas); tiempos = Object.assign({}, d.tiempos, tiempos);
             if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
             if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
@@ -1760,7 +1761,7 @@ const FIREBASE_URL = "https://caja-cocina-cdc89-default-rtdb.firebaseio.com";
 // URL directa : https://caja-cocina-cdc89-default-rtdb.firebaseio.com/caja-cocina/estado.json
 // Consola     : https://console.firebase.google.com/project/caja-cocina-cdc89/database/caja-cocina-cdc89-default-rtdb/data/~2Fcaja-cocina
 // ============================================================
-const APP_VERSION = "v33-20261230";
+const APP_VERSION = "v34-20261230";
 let fbDb = null;
 let fbSyncing = false;
 let aplicandoRemoto = false;
@@ -1881,7 +1882,7 @@ function snapshotEstado() {
         menuDiaBasura: menuDiaBasura, preciosAlmuerzo: preciosAlmuerzo,
         caja: caja, horario: horarioPrecios, impresion: ajustesImpresion, sonido: true, volumen: volumenAlarma, minSegundo: minSegundo, menuDiaBasura: menuDiaBasura, ts: Date.now(), resetTs: resetMarca,
         canal: cajaCanal, sinMesa: sinMesaMode, preciosUber: preciosUber, fotosPlato: fotosPlato,
-        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, corteJornada: corteJornada, provBorrados: provBorrados, menuDiaMod: menuDiaMod, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
+        empresas: empresas, uberLiquidaciones: uberLiquidaciones, movimientosConvenio: movimientosConvenio, bitacora: bitacora, corteJornada: corteJornada, provBorrados: provBorrados, menuDiaMod: menuDiaMod, tiempos: tiempos, bloqueoInsumo: bloqueoInsumo, vozReset: vozReset, vozPrueba: vozPrueba, estrellas: estrellas
     };
 }
 function fetchConTimeout(url, opts, ms) {
@@ -1904,7 +1905,7 @@ async function fusionarRemotosAntesDeSubir() {
         if (!d) return;
         aplicarCorte(d);
         if (d.insumos) unirInsumos(d.insumos);
-        unirEstrellas(d.estrellas);
+        unirEstrellas(d.estrellas); tiempos = Object.assign({}, d.tiempos, tiempos);
         if (Array.isArray(d.proveedores)) proveedores = unirProveedores(proveedores, d.proveedores);
         marcarCambiosMenu();
         if (d.menuCfg) aplicarMenuCfgRemoto(d.menuCfg);
@@ -2190,7 +2191,7 @@ function aplicarRemoto(d) {
         if (d.menuDia && Array.isArray(d.menuDia.sopas)) menuDia.sopas = mergeMenuLista(menuDia.sopas, d.menuDia.sopas, menuDiaBasura.sopas);
         if (d.menuDia && Array.isArray(d.menuDia.segundos)) menuDia.segundos = mergeMenuLista(menuDia.segundos, d.menuDia.segundos, menuDiaBasura.segundos);
         aplicarVoz(d);
-            unirEstrellas(d.estrellas);
+            unirEstrellas(d.estrellas); tiempos = Object.assign({}, d.tiempos, tiempos);
             if (typeof d.bloqueoInsumo === 'boolean') bloqueoInsumo = d.bloqueoInsumo;
             if (Array.isArray(d.bitacora)) bitacora = [...new Map(bitacora.concat(d.bitacora).map(x => [x.id, x])).values()].sort((a, b) => a.t - b.t);
             if (d.preciosAlmuerzo) preciosAlmuerzo = Object.assign(preciosAlmuerzo, d.preciosAlmuerzo);
@@ -4904,7 +4905,7 @@ function renderHistorial() {
                 <div>
                     <strong>#${p.num}</strong> · 👤 ${p.cajero || '—'} — ${typeof p.mesa === 'number' ? 'Mesa ' + p.mesa : (/sin mesa|consumo/i.test(String(p.mesa || '')) ? '' : p.mesa)} — ${hora}${anulada ? ' — ANULADA' : ''}<br>
                     <small>${detalle}</small><br>
-                    ${anulada ? '<b style="color:red">ANULADA</b>' : `<button class="btn-mini gris" onclick="modificarVenta(${p.gid})">✏️ Modificar comanda</button>`}<br>
+                    ${anulada ? '<b style="color:red">ANULADA</b>' : `<button class="btn-mini gris" onclick="modificarVenta(${p.gid})">✏️ Modificar comanda</button> <button class="btn-mini gris" onclick="cambiarPago(${p.gid})">🔄 Cambiar pago</button>`}<br>
                     ${p.despachos && Object.keys(p.despachos).length ? `<small>👨‍🍳 Despachó: ${[...new Set(Object.values(p.despachos))].join(', ')}</small><br>` : ''}
                     ${p.recibido != null ? `<small>💵 Recibido $${numN(p.recibido).toFixed(2)} · Vuelto $${numN(p.vuelto).toFixed(2)}</small><br>` : ''}
                     ${p.motivoAnulacion ? `<small style="color:var(--rojo);">Motivo: ${p.motivoAnulacion}</small><br>` : ''}
@@ -6772,6 +6773,122 @@ abrirCaja = function() {
     abrirC(); marcarCaja(); guardarEstado(); subirFirebase();
 };
 marcarCaja();
+// ===== v34 =====
+// Efectivo esperado: solo cuenta lo cobrado en efectivo
+esperadoCaja = function() { if (!caja) return 0; return numN(caja.fondo) + historialVentas.filter(v => v.estado !== 'anulada').reduce((s, v) => s + montoForma(v, 'Efectivo'), 0) - totalEgresos(); };
+// Cambiar forma de pago sin anular
+function cambiarPago(gid) {
+    const v = historialVentas.find(x => x.gid === gid); if (!v || v.estado === 'anulada') return;
+    ventana(`<h3>🔄 Cambiar pago · venta #${v.num} ($${numN(v.total).toFixed(2)})</h3><p>Actual: ${esc(v.formaPago)}</p><select id="cp-forma" onchange="document.getElementById('cp-banco').style.display=this.value==='Transferencia'?'':'none'"><option>Efectivo</option><option>Deuna!</option><option>Transferencia</option><option>Tarjeta</option></select>
+    <select id="cp-banco" style="display:none"><option>Banco Pichincha</option><option>Banco Guayaquil</option><option>Produbanco</option></select> <button class="btn btn-verde" onclick="guardarPago(${gid})">Guardar</button>`);
+}
+function guardarPago(gid) {
+    const v = historialVentas.find(x => x.gid === gid), tipo = document.getElementById('cp-forma').value;
+    const forma = tipo === 'Transferencia' ? document.getElementById('cp-banco').value : tipo, antes = v.formaPago;
+    Object.assign(v, {formaPago: forma, banco: forma === 'Efectivo' ? null : forma, pagos: [{forma: forma, monto: numN(v.total)}], recibido: null, vuelto: null, editado: Date.now()});
+    auditar(`Cambió pago de venta #${v.num}: ${antes} → ${forma} ($${numN(v.total).toFixed(2)})`);
+    ventana(''); guardarEstado(); subirFirebase(); actualizarReportes(); renderCajaPanel(); mostrarToast('✅ Forma de pago actualizada');
+}
+const corteP = aplicarCorte;
+aplicarCorte = function(d) {
+    corteP(d); if (!d || !d.ventas) return;
+    d.ventas = Object.values(d.ventas).filter(Boolean).map(r => {
+        const l = historialVentas.find(x => x.gid === r.gid); if (!l) return r;
+        if ((l.editado || 0) > (r.editado || 0)) return l;
+        if ((r.editado || 0) > (l.editado || 0)) Object.assign(l, r);
+        return r;
+    });
+};
+// Estado de cuenta del proveedor
+historialProv = function(id) {
+    const p = normalizarProv(proveedores.find(x => x.id === id)), porFecha = (a, b) => String(a.fecha).localeCompare(String(b.fecha));
+    const sumaC = p.compras.reduce((s, c) => s + c.monto, 0), inicial = Math.max(0, p.deuda - sumaC);
+    let pagado = p.abonos.reduce((s, a) => s + a.monto, 0), saldo = p.deuda;
+    const compras = (inicial > 0.001 ? [{fecha: '—', concepto: 'Deuda inicial', monto: inicial}] : []).concat([...p.compras].sort(porFecha)).map(c => {
+        const cubre = Math.min(c.monto, pagado); pagado -= cubre;
+        return `<tr><td>${esc(c.fecha)}</td><td>${esc(c.concepto)}</td><td>$${c.monto.toFixed(2)}</td><td>${cubre >= c.monto - 0.001 ? 'Pagada' : cubre > 0 ? 'Parcial' : 'Pendiente'}</td></tr>`;
+    }).join('');
+    const abonos = [...p.abonos].sort(porFecha).map(a => { saldo -= a.monto; return `<tr><td>${esc(a.fecha)}</td><td>$${a.monto.toFixed(2)}</td><td>${esc(a.metodo || '—')}</td><td>$${Math.max(0, saldo).toFixed(2)}</td></tr>`; }).join('');
+    ventana(`<h3>${esc(p.nombre)}</h3><h4>Compras a crédito</h4><table style="width:100%"><tr><th>Fecha</th><th>Detalle</th><th>Monto</th><th>Estado</th></tr>${compras}</table><h4>Pagos y abonos</h4><table style="width:100%"><tr><th>Fecha</th><th>Monto</th><th>Forma de pago</th><th>Saldo restante</th></tr>${abonos}</table>`);
+};
+// Comparativos
+let periodoCmp = 'hoy';
+function rango(tipo, atras) {
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    let ini = new Date(h), fin = new Date(h); fin.setDate(fin.getDate() + 1);
+    if (tipo === 'ayer') { ini.setDate(ini.getDate() - 1); fin = new Date(h); }
+    if (tipo === 'semana') ini.setDate(ini.getDate() - (ini.getDay() + 6) % 7);
+    if (tipo === 'mes') ini.setDate(1);
+    if (tipo === 'anio') ini.setMonth(0, 1);
+    if (atras) [ini, fin].forEach(f => { if (tipo === 'semana') f.setDate(f.getDate() - 7); else if (tipo === 'mes') f.setMonth(f.getMonth() - 1, Math.min(f.getDate(), 28)); else if (tipo === 'anio') f.setFullYear(f.getFullYear() - 1); else f.setDate(f.getDate() - 1); });
+    return [ini, fin];
+}
+function cifras([ini, fin]) {
+    const dentro = t => { const d = new Date(t); return d >= ini && d < fin; };
+    let v = 0, g = 0, n = 0;
+    historialJornadas.filter(j => dentro(j.fecha)).forEach(j => { v += numN(j.brutos); g += numN(j.gastosTotal); n += numN(j.cant); });
+    if (dentro(Date.now())) { const l = historialVentas.filter(x => x.estado !== 'anulada'); v += l.reduce((s, x) => s + numN(x.total), 0); g += totalEgresos(); n += l.length; }
+    return [v, g, v - g, n ? v / n : 0];
+}
+function renderComparativo(tipo) {
+    periodoCmp = tipo || periodoCmp;
+    const rep = document.getElementById('reportes'); if (!rep) return;
+    let c = document.getElementById('comparativo');
+    if (!c) { rep.insertAdjacentHTML('afterbegin', '<div id="comparativo"></div>'); c = document.getElementById('comparativo'); }
+    const a = cifras(rango(periodoCmp)), b = cifras(rango(periodoCmp, true));
+    c.innerHTML = [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['semana', 'Semana Actual'], ['mes', 'Mes Actual'], ['anio', 'Año Actual']].map(x => `<button class="btn-mini ${x[0] === periodoCmp ? 'azul' : ''}" style="border:1px solid #999" onclick="renderComparativo('${x[0]}')">${x[1]}</button>`).join(' ') +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">' + ['Ventas Totales', 'Gastos', 'Utilidad Real', 'Ticket Promedio'].map((t, i) => {
+            const d = a[i] - b[i], bien = i === 1 ? d <= 0 : d >= 0, pct = b[i] ? `${d >= 0 ? '+' : ''}${Math.round(d / Math.abs(b[i]) * 100)}%` : 'sin base';
+            return `<div style="flex:1;min-width:150px;background:#fff;color:#111;border-radius:10px;padding:10px;box-shadow:0 2px 8px #0001"><small>${t}</small><div style="font-size:1.4rem;font-weight:bold">$${a[i].toFixed(2)}</div><small style="color:${bien ? '#059669' : '#dc2626'}">${d >= 0 ? '+' : '-'}$${Math.abs(d).toFixed(2)} / ${pct} vs. anterior</small></div>`;
+        }).join('') + '</div>';
+}
+const vistaCmp = cambiarVista;
+cambiarVista = function(v) { vistaCmp(v); if (v === 'reportes') { renderComparativo(); pintarEstrellas(); } };
+// Calificación 1 a 5: platos despachados y velocidad frente al líder
+var tiempos = {};
+const contarBase = contarEstrellas;
+contarEstrellas = function(celebrar) {
+    const cambio = contarBase(celebrar);
+    if (cambio && celebrar) pedidosCocina.forEach(p => {
+        const dia = new Date(p.horaInicio).toLocaleDateString('en-CA');
+        Object.keys(estrellas[dia] || {}).forEach(i => { if (estrellas[dia][i][p.gid]) { const t = tiempos[p.gid + '_' + i]; if (!t) tiempos[p.gid + '_' + i] = Math.max(1, Math.round((Date.now() - new Date(p.horaInicio)) / 60000)); } });
+    });
+    return cambio;
+};
+function calificar(desde, despues) {
+    const r = sumaEstrellas(desde, despues);
+    Object.keys(r).forEach(i => {
+        const t = [];
+        Object.keys(estrellas).filter(d => d >= desde).forEach(d => Object.keys(estrellas[d][i] || {}).forEach(g => { if ((!despues || Number(g) > despues) && tiempos[g + '_' + i]) t.push(tiempos[g + '_' + i]); }));
+        r[i].min = t.length ? t.reduce((s, x) => s + x, 0) / t.length : null;
+    });
+    const max = Math.max(1, ...Object.values(r).map(x => x.platos)), rapido = Math.min(...Object.values(r).map(x => x.min || Infinity));
+    Object.values(r).forEach(x => { x.puntos = (x.platos / max + (x.min ? rapido / x.min : 0.5)) / 2; });
+    const lider = Math.max(0, ...Object.values(r).map(x => x.puntos));
+    Object.values(r).forEach(x => { x.nota = x.puntos === lider ? 5 : Math.max(1, Math.min(4, Math.round(5 * x.puntos / lider))); });
+    return r;
+}
+const celda = x => x ? `${'⭐'.repeat(x.nota)}<br><small>${x.platos} platos · ${x.min ? x.min.toFixed(1) + ' min' : 'sin tiempo'}</small>` : '—';
+const pintarB = pintarEstrellas;
+pintarEstrellas = function() {
+    pintarB();
+    const hace = n => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA');
+    const m = document.getElementById('marcador'), t = calificar(hace(0), corteJornada);
+    if (m) m.innerHTML = '<p>' + (Object.keys(t).map(i => `<b>${esc(i)}</b> ${'⭐'.repeat(t[i].nota)} ${t[i].platos} platos · ${t[i].min ? t[i].min.toFixed(1) + ' min' : '—'}`).join(' | ') || 'Sin despachos en este turno') + '</p>';
+    const c = document.getElementById('rank-rep'); if (!c) return;
+    const r = [calificar(hace(0)), calificar(hace(6)), calificar(hace(29))];
+    c.innerHTML = '<table class="tabla-rep"><tr><th>Personal</th><th>Hoy</th><th>Últimos 7 días</th><th>Últimos 30 días</th></tr>' + Object.keys(r[2]).map(i => `<tr><td>${esc(i)}</td>${r.map(x => `<td>${celda(x[i])}</td>`).join('')}</tr>`).join('') + '</table>';
+};
+// Caja y destino de platos nuevos
+const abrirP = abrirCaja;
+abrirCaja = function() { abrirP(); if (caja && !caja.cerrado) activarBloqueoRemoto(8000); };
+const nuevoCat = document.getElementById('np-cat');
+if (nuevoCat) nuevoCat.closest('.grupo').insertAdjacentHTML('afterend', '<div class="grupo"><label>Destino:</label><select id="np-destino"><option value="cocina">🍳 Cocina</option><option value="salon">🏪 Salón / Barra</option></select></div>');
+const agregarPl = agregarPlato;
+agregarPlato = function() {
+    const n = menuItems.length, dest = document.getElementById('np-destino').value; agregarPl();
+    if (menuItems.length > n) { menuItems[menuItems.length - 1].area = dest; guardarEstado(); subirFirebase(); renderMenuAdmin(); }
+};
 try { const g = JSON.parse(localStorage.getItem(LS_ESTADO)) || {}; corteJornada = Number(g.corteJornada) || 0; provBorrados = g.provBorrados || []; menuDiaMod = Number(g.menuDiaMod) || 0; } catch(e) {}
 marcarInsumos();
 descargaInicial();
